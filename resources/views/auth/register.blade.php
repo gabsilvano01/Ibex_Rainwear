@@ -352,14 +352,42 @@
                             KATA SANDI
                         </label>
 
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            placeholder="Minimal 8 karakter"
-                            autocomplete="new-password"
-                            required
-                        >
+                        <div class="ibex-password-wrapper">
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Minimal 8 karakter"
+                                autocomplete="new-password"
+                                required
+                                minlength="8"
+                            >
+                            <button
+                                type="button"
+                                class="ibex-password-toggle"
+                                data-target="password"
+                                aria-label="Tampilkan kata sandi"
+                                title="Tampilkan kata sandi"
+                            >
+                                <svg class="ibex-eye-icon eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M2 12C3.8 8.2 7.4 6 12 6C16.6 6 20.2 8.2 22 12C20.2 15.8 16.6 18 12 18C7.4 18 3.8 15.8 2 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                                    <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
+                                </svg>
+                                <svg class="ibex-eye-icon eye-closed" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M3 3L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                    <path d="M10.6 6.2C11.05 6.07 11.52 6 12 6C16.6 6 20.2 8.2 22 12C21.36 13.35 20.42 14.5 19.26 15.4M8.3 8.3C6.1 9.02 4.3 10.42 2 12C3.8 15.8 7.4 18 12 18C13.38 18 14.65 17.78 15.8 17.35" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="ibex-password-requirements" id="passwordRequirements" aria-live="polite">
+                            <p class="ibex-password-requirements-title">Kata sandi harus memiliki:</p>
+                            <div class="ibex-password-rule" data-rule="length"><span class="rule-icon">✓</span><span>Minimal 8 karakter</span></div>
+                            <div class="ibex-password-rule" data-rule="uppercase"><span class="rule-icon">✓</span><span>Minimal 1 huruf besar (A-Z)</span></div>
+                            <div class="ibex-password-rule" data-rule="lowercase"><span class="rule-icon">✓</span><span>Minimal 1 huruf kecil (a-z)</span></div>
+                            <div class="ibex-password-rule" data-rule="number"><span class="rule-icon">✓</span><span>Minimal 1 angka (0-9)</span></div>
+                            <div class="ibex-password-rule" data-rule="symbol"><span class="rule-icon">✓</span><span>Minimal 1 tanda baca/simbol (!@#$%)</span></div>
+                        </div>
 
                     </div>
 
@@ -371,14 +399,32 @@
                             KONFIRMASI KATA SANDI
                         </label>
 
-                        <input
-                            type="password"
-                            id="password_confirmation"
-                            name="password_confirmation"
-                            placeholder="Ulangi kata sandi"
-                            autocomplete="new-password"
-                            required
-                        >
+                        <div class="ibex-password-wrapper">
+                            <input
+                                type="password"
+                                id="password_confirmation"
+                                name="password_confirmation"
+                                placeholder="Ulangi kata sandi"
+                                autocomplete="new-password"
+                                required
+                            >
+                            <button
+                                type="button"
+                                class="ibex-password-toggle"
+                                data-target="password_confirmation"
+                                aria-label="Tampilkan konfirmasi kata sandi"
+                                title="Tampilkan konfirmasi kata sandi"
+                            >
+                                <svg class="ibex-eye-icon eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M2 12C3.8 8.2 7.4 6 12 6C16.6 6 20.2 8.2 22 12C20.2 15.8 16.6 18 12 18C7.4 18 3.8 15.8 2 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                                    <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
+                                </svg>
+                                <svg class="ibex-eye-icon eye-closed" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M3 3L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                    <path d="M10.6 6.2C11.05 6.07 11.52 6 12 6C16.6 6 20.2 8.2 22 12C21.36 13.35 20.42 14.5 19.26 15.4M8.3 8.3C6.1 9.02 4.3 10.42 2 12C3.8 15.8 7.4 18 12 18C13.38 18 14.65 17.78 15.8 17.35" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </button>
+                        </div>
 
                     </div>
 
@@ -524,5 +570,267 @@
     </div>
 
 </section>
+
+
+{{-- ================================================================
+     PASSWORD UI - SHOW/HIDE + REALTIME PASSWORD REQUIREMENTS
+================================================================= --}}
+<style>
+    .ibex-password-wrapper {
+        position: relative;
+        width: 100%;
+    }
+
+    .ibex-password-wrapper input {
+        width: 100%;
+        padding-right: 52px !important;
+    }
+
+    .ibex-password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        transform: translateY(-50%);
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        background: transparent;
+        color: #777;
+        cursor: pointer;
+        padding: 0;
+        border-radius: 8px;
+        transition: color .2s ease, background .2s ease;
+        z-index: 2;
+    }
+
+    .ibex-password-toggle:hover {
+        color: #111;
+        background: #f3f3f3;
+    }
+
+    .ibex-password-toggle:focus-visible {
+        outline: 2px solid #e31b23;
+        outline-offset: 2px;
+    }
+
+    .ibex-eye-icon.eye-closed {
+        display: none;
+    }
+
+    .ibex-password-toggle.is-visible .eye-open {
+        display: none;
+    }
+
+    .ibex-password-toggle.is-visible .eye-closed {
+        display: block;
+    }
+
+    .ibex-password-requirements {
+        margin-top: 9px;
+        padding: 10px 12px;
+        border: 1px solid #e7e7e7;
+        border-radius: 8px;
+        background: #fafafa;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    .ibex-password-requirements-title {
+        margin: 0 0 5px;
+        font-weight: 700;
+        color: #333;
+        font-size: 11px;
+    }
+
+    .ibex-password-rule {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin: 3px 0;
+        color: #777;
+        transition: color .2s ease;
+    }
+
+    .ibex-password-rule .rule-icon {
+        width: 15px;
+        height: 15px;
+        flex: 0 0 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #bbb;
+        border-radius: 50%;
+        color: transparent;
+        font-size: 9px;
+        font-weight: 800;
+        transition: all .2s ease;
+    }
+
+    .ibex-password-rule.valid {
+        color: #16803c;
+    }
+
+    .ibex-password-rule.valid .rule-icon {
+        border-color: #16803c;
+        background: #16803c;
+        color: #fff;
+    }
+
+    .ibex-password-rule.invalid .rule-icon {
+        color: transparent;
+    }
+
+    .ibex-password-match {
+        display: none;
+        margin-top: 7px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .ibex-password-match.show {
+        display: block;
+    }
+
+    .ibex-password-match.match {
+        color: #16803c;
+    }
+
+    .ibex-password-match.no-match {
+        color: #d71920;
+    }
+
+    @media (max-width: 700px) {
+        .ibex-password-requirements {
+            font-size: 10px;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // ============================================================
+        // SHOW / HIDE PASSWORD
+        // ============================================================
+        document.querySelectorAll('.ibex-password-toggle').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const targetId = button.getAttribute('data-target');
+                const input = document.getElementById(targetId);
+
+                if (!input) return;
+
+                const isPassword = input.type === 'password';
+                input.type = isPassword ? 'text' : 'password';
+
+                button.classList.toggle('is-visible', isPassword);
+                button.setAttribute(
+                    'aria-label',
+                    isPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'
+                );
+                button.setAttribute(
+                    'title',
+                    isPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'
+                );
+            });
+        });
+
+        // ============================================================
+        // PASSWORD REQUIREMENTS REALTIME
+        // ============================================================
+        const password = document.getElementById('password');
+        const confirmation = document.getElementById('password_confirmation');
+        const form = document.querySelector('.ibex-register-form');
+
+        if (!password) return;
+
+        const rules = {
+            length: value => value.length >= 8,
+            uppercase: value => /[A-Z]/.test(value),
+            lowercase: value => /[a-z]/.test(value),
+            number: value => /[0-9]/.test(value),
+            symbol: value => /[^A-Za-z0-9]/.test(value)
+        };
+
+        function updatePasswordRules() {
+            const value = password.value;
+
+            Object.keys(rules).forEach(function (ruleName) {
+                const ruleElement = document.querySelector(
+                    '.ibex-password-rule[data-rule="' + ruleName + '"]'
+                );
+
+                if (!ruleElement) return;
+
+                const valid = rules[ruleName](value);
+                ruleElement.classList.toggle('valid', valid);
+                ruleElement.classList.toggle('invalid', !valid);
+            });
+
+            updatePasswordMatch();
+        }
+
+        function updatePasswordMatch() {
+            if (!confirmation) return;
+
+            let matchElement = document.getElementById('passwordMatchMessage');
+
+            if (!matchElement) {
+                matchElement = document.createElement('div');
+                matchElement.id = 'passwordMatchMessage';
+                matchElement.className = 'ibex-password-match';
+                confirmation.closest('.ibex-form-group').appendChild(matchElement);
+            }
+
+            if (!confirmation.value) {
+                matchElement.className = 'ibex-password-match';
+                matchElement.textContent = '';
+                return;
+            }
+
+            const matched = password.value === confirmation.value;
+            matchElement.className = 'ibex-password-match show ' + (matched ? 'match' : 'no-match');
+            matchElement.textContent = matched
+                ? '✓ Kata sandi cocok'
+                : '✕ Kata sandi belum cocok';
+        }
+
+        password.addEventListener('input', updatePasswordRules);
+
+        if (confirmation) {
+            confirmation.addEventListener('input', updatePasswordMatch);
+        }
+
+        // Cek sekali jika browser mengembalikan nilai lama.
+        updatePasswordRules();
+
+        // ============================================================
+        // CEGAH SUBMIT JIKA PASSWORD BELUM MEMENUHI SYARAT
+        // ============================================================
+        if (form) {
+            form.addEventListener('submit', function (event) {
+                const value = password.value;
+                const passwordValid = Object.keys(rules).every(function (ruleName) {
+                    return rules[ruleName](value);
+                });
+                const confirmationValid = confirmation && value === confirmation.value;
+
+                if (!passwordValid || !confirmationValid) {
+                    event.preventDefault();
+                    updatePasswordRules();
+                    if (confirmation) updatePasswordMatch();
+
+                    const requirements = document.getElementById('passwordRequirements');
+                    if (requirements) {
+                        requirements.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+
+                    password.focus();
+                }
+            });
+        }
+    });
+</script>
 
 @endsection

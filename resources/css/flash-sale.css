@@ -1,0 +1,374 @@
+/* =========================================================
+   IBEX FLASH SALE
+========================================================= */
+
+.ibex-flash-sale-page {
+    min-height: 100vh;
+    background: #fff;
+    padding: 50px 20px 80px;
+}
+
+.ibex-flash-sale-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.ibex-flash-sale-heading {
+    text-align: center;
+    margin-bottom: 42px;
+}
+
+.ibex-flash-sale-label {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 7px 14px;
+    border: 1px solid #ef233c;
+    border-radius: 20px;
+    color: #ef233c;
+    background: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.ibex-flash-sale-heading h1 {
+    margin: 0;
+    color: #111;
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+
+.ibex-flash-sale-heading h1 i {
+    color: #ef233c;
+    margin-right: 6px;
+}
+
+.ibex-flash-sale-heading p {
+    margin: 10px 0 0;
+    color: #777;
+    font-size: 14px;
+}
+
+/* =========================================================
+   PRODUCT GRID
+========================================================= */
+
+.ibex-flash-sale-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+}
+
+/* =========================================================
+   CARD
+========================================================= */
+
+.ibex-flash-sale-card {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #ececec;
+    border-radius: 16px;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.ibex-flash-sale-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* =========================================================
+   IMAGE
+========================================================= */
+
+.ibex-flash-sale-image {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: #f7f7f7;
+}
+
+.ibex-flash-sale-image a {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.ibex-flash-sale-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.ibex-flash-sale-card:hover
+.ibex-flash-sale-image img {
+    transform: scale(1.03);
+}
+
+/* =========================================================
+   BADGES
+========================================================= */
+
+.ibex-flash-sale-badge,
+.ibex-flash-sale-premium {
+    position: absolute;
+    z-index: 2;
+    top: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.ibex-flash-sale-badge {
+    left: 12px;
+    color: #fff;
+    background: #ef233c;
+}
+
+.ibex-flash-sale-premium {
+    right: 12px;
+    color: #111;
+    background: #fff;
+    border: 1px solid #e8e8e8;
+}
+
+/* =========================================================
+   INFORMATION
+========================================================= */
+
+.ibex-flash-sale-info {
+    padding: 18px;
+}
+
+.ibex-flash-sale-name {
+    display: block;
+    margin-bottom: 10px;
+    color: #111;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.ibex-flash-sale-name:hover {
+    color: #ef233c;
+}
+
+/* =========================================================
+   PRICE
+========================================================= */
+
+.ibex-flash-sale-price {
+    margin-bottom: 3px;
+    color: #ef233c;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.ibex-flash-sale-normal {
+    margin-bottom: 14px;
+    color: #999;
+    font-size: 12px;
+    text-decoration: line-through;
+}
+
+/* =========================================================
+   STOCK
+========================================================= */
+
+.ibex-flash-sale-stock {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 9px;
+    color: #666;
+    font-size: 12px;
+}
+
+.ibex-flash-sale-stock i {
+    color: #ef233c;
+}
+
+.ibex-flash-sale-stock strong {
+    color: #111;
+}
+
+/* =========================================================
+   PERIOD
+========================================================= */
+
+.ibex-flash-sale-period {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 17px;
+    color: #777;
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+.ibex-flash-sale-period i {
+    color: #ef233c;
+}
+
+.ibex-flash-sale-period strong {
+    color: #333;
+}
+
+/* =========================================================
+   BUTTON
+========================================================= */
+
+.ibex-flash-sale-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #111;
+    border-radius: 9px;
+    color: #111;
+    background: #fff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.ibex-flash-sale-button:hover {
+    border-color: #ef233c;
+    color: #fff;
+    background: #ef233c;
+}
+
+.ibex-flash-sale-button i {
+    font-size: 11px;
+}
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.ibex-flash-sale-empty {
+    max-width: 600px;
+    margin: 50px auto 0;
+    padding: 55px 30px;
+    text-align: center;
+    border: 1px solid #eee;
+    border-radius: 18px;
+    background: #fff;
+}
+
+.ibex-flash-sale-empty-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    color: #ef233c;
+    background: #fff0f2;
+    font-size: 25px;
+}
+
+.ibex-flash-sale-empty h2 {
+    margin: 0 0 10px;
+    color: #111;
+    font-size: 20px;
+}
+
+.ibex-flash-sale-empty p {
+    margin: 0 auto 24px;
+    max-width: 450px;
+    color: #777;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.ibex-flash-sale-back {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 20px;
+    border-radius: 9px;
+    color: #fff;
+    background: #111;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ibex-flash-sale-back:hover {
+    color: #fff;
+    background: #ef233c;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1000px) {
+    .ibex-flash-sale-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .ibex-flash-sale-page {
+        padding: 35px 15px 60px;
+    }
+
+    .ibex-flash-sale-heading {
+        margin-bottom: 30px;
+    }
+
+    .ibex-flash-sale-heading h1 {
+        font-size: 28px;
+    }
+
+    .ibex-flash-sale-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .ibex-flash-sale-info {
+        padding: 14px;
+    }
+
+    .ibex-flash-sale-price {
+        font-size: 17px;
+    }
+
+    .ibex-flash-sale-name {
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 480px) {
+    .ibex-flash-sale-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .ibex-flash-sale-card {
+        max-width: 380px;
+        width: 100%;
+        margin: 0 auto;
+    }
+}

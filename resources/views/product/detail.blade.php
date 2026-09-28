@@ -2,348 +2,143 @@
 
 @section('content')
 
-<style>
+{{-- =========================================================
+     PRODUCT DETAIL CSS
+     File berada di resources/css/product-detail.css
+========================================================= --}}
 
-.product-detail-page {
-    max-width: 1250px;
-    margin: 0 auto;
-    padding: 45px 30px 80px;
-    font-family: Arial, sans-serif;
-}
+@vite('resources/css/product-detail.css')
 
-/* =========================
-   MAIN PRODUCT
-========================= */
 
-.product-detail {
-    display: grid;
-    grid-template-columns: 52% 48%;
-    gap: 50px;
-}
+@php
 
-/* =========================
-   LEFT SIDE
-========================= */
+    /*
+    |--------------------------------------------------------------------------
+    | PRODUCT IMAGE
+    |--------------------------------------------------------------------------
+    */
 
-.product-gallery {
-    display: flex;
-    gap: 15px;
-}
+    $productImage = $product->image
+        ?: 'images/product/jaket1.png';
 
-.product-thumbnails {
-    width: 85px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
+    $productImageUrl = asset($productImage);
 
-.product-thumb {
-    width: 80px;
-    height: 80px;
-    border: 1px solid #ddd;
-    padding: 4px;
-    cursor: pointer;
-    background: white;
-}
 
-.product-thumb.active {
-    border: 2px solid #ee4d2d;
-}
+    /*
+    |--------------------------------------------------------------------------
+    | PRODUCT STOCK
+    |--------------------------------------------------------------------------
+    */
 
-.product-thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
+    $stock = max(
+        0,
+        (int) ($product->stock ?? 0)
+    );
 
-.product-main-image {
-    flex: 1;
-    height: 520px;
-    background: #f5f5f5;
-    overflow: hidden;
-}
 
-.product-main-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
+    /*
+    |--------------------------------------------------------------------------
+    | PRODUCT COLORS
+    |--------------------------------------------------------------------------
+    */
 
-/* =========================
-   RIGHT SIDE
-========================= */
+    $colors = collect(
+        explode(
+            ',',
+            (string) ($product->color ?? '')
+        )
+    )
+    ->map(function ($color) {
+        return trim($color);
+    })
+    ->filter()
+    ->values();
 
-.product-info {
-    padding: 5px 0;
-}
 
-.product-title {
-    font-size: 27px;
-    font-weight: 500;
-    line-height: 1.4;
-    margin: 0 0 15px;
-    color: #222;
-}
+    /*
+    |--------------------------------------------------------------------------
+    | PRODUCT PRICE
+    |--------------------------------------------------------------------------
+    */
 
-.product-rating {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 20px;
-}
+    $productPrice = (float) (
+        $product->price ?? 0
+    );
 
-.product-rating .stars {
-    color: #ffb400;
-    font-size: 19px;
-    letter-spacing: 2px;
-}
-
-.product-rating span {
-    color: #555;
-    font-size: 14px;
-}
-
-.product-price {
-    background: #fafafa;
-    padding: 22px 20px;
-    margin-bottom: 25px;
-}
-
-.product-price h2 {
-    margin: 0;
-    color: #ee4d2d;
-    font-size: 34px;
-}
-
-/* =========================
-   SHIPPING
-========================= */
-
-.product-row {
-    display: flex;
-    margin-bottom: 25px;
-}
-
-.product-label {
-    width: 120px;
-    color: #777;
-    font-size: 15px;
-}
-
-.product-value {
-    color: #333;
-}
-
-/* =========================
-   COLOR
-========================= */
-
-.product-option {
-    margin-bottom: 25px;
-}
-
-.option-title {
-    display: inline-block;
-    width: 120px;
-    color: #777;
-    font-size: 15px;
-}
-
-.color-buttons {
-    display: inline-flex;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.color-button {
-    background: white;
-    border: 1px solid #ccc;
-    padding: 11px 18px;
-    cursor: pointer;
-    font-size: 14px;
-    transition: .2s;
-}
-
-.color-button:hover {
-    border-color: #ee4d2d;
-}
-
-.color-button.active {
-    border: 2px solid #ee4d2d;
-    color: #ee4d2d;
-}
-
-/* =========================
-   QUANTITY
-========================= */
-
-.quantity-area {
-    display: flex;
-    align-items: center;
-    margin-bottom: 30px;
-}
-
-.quantity-title {
-    width: 120px;
-    color: #777;
-}
-
-.quantity-box {
-    display: flex;
-    border: 1px solid #ddd;
-}
-
-.quantity-box button {
-    width: 40px;
-    height: 38px;
-    border: none;
-    background: white;
-    cursor: pointer;
-    font-size: 20px;
-}
-
-.quantity-box input {
-    width: 50px;
-    height: 38px;
-    text-align: center;
-    border: none;
-    border-left: 1px solid #ddd;
-    border-right: 1px solid #ddd;
-    font-size: 16px;
-}
-
-/* =========================
-   BUTTON
-========================= */
-
-.product-actions {
-    display: flex;
-    gap: 15px;
-}
-
-.btn-cart,
-.btn-buy {
-    height: 52px;
-    padding: 0 30px;
-    font-size: 16px;
-    cursor: pointer;
-    transition: .2s;
-}
-
-.btn-cart {
-    background: #fff;
-    border: 1px solid #ee4d2d;
-    color: #ee4d2d;
-}
-
-.btn-cart:hover {
-    background: #fff4f1;
-}
-
-.btn-buy {
-    background: #ee4d2d;
-    border: 1px solid #ee4d2d;
-    color: white;
-    min-width: 190px;
-}
-
-.btn-buy:hover {
-    background: #d93f21;
-}
-
-/* =========================
-   GUARANTEE
-========================= */
-
-.product-guarantee {
-    margin-top: 35px;
-    padding-top: 25px;
-    border-top: 1px solid #eee;
-    display: flex;
-    gap: 25px;
-    color: #555;
-    font-size: 14px;
-}
-
-/* =========================
-   DESCRIPTION
-========================= */
-
-.product-description {
-    margin-top: 50px;
-    padding: 30px;
-    background: #fafafa;
-}
-
-.product-description h2 {
-    font-size: 20px;
-    margin-bottom: 20px;
-}
-
-.product-description p {
-    color: #555;
-    line-height: 1.8;
-}
-
-/* =========================
-   RESPONSIVE
-========================= */
-
-@media (max-width: 800px) {
-
-    .product-detail {
-        grid-template-columns: 1fr;
-    }
-
-    .product-main-image {
-        height: 400px;
-    }
-
-    .product-actions {
-        flex-direction: column;
-    }
-
-    .btn-cart,
-    .btn-buy {
-        width: 100%;
-    }
-
-}
-
-</style>
+@endphp
 
 
 <div class="product-detail-page">
 
+    {{-- =========================================================
+         BACK TO PRODUCT LIST
+    ========================================================== --}}
+
+    <div class="product-back-wrapper">
+
+        <a
+            href="{{ route('new') }}"
+            class="product-back-button"
+        >
+            <span class="product-back-arrow">←</span>
+            <span>Kembali ke Produk</span>
+        </a>
+
+    </div>
+
+
+    {{-- =========================================================
+         MAIN PRODUCT
+    ========================================================== --}}
+
     <div class="product-detail">
 
-        {{-- =========================
-             FOTO PRODUK
-        ========================== --}}
+
+        {{-- =====================================================
+             LEFT SIDE : PRODUCT IMAGE
+        ====================================================== --}}
 
         <div class="product-gallery">
 
+
+            {{-- THUMBNAIL --}}
+
             <div class="product-thumbnails">
 
-                @foreach($product['images'] as $index => $image)
+                <div
+                    class="product-thumb active"
+                    onclick="changeImage(
+                        @js($productImageUrl),
+                        this
+                    )"
+                >
 
-                    <div
-                        class="product-thumb {{ $index === 0 ? 'active' : '' }}"
-                        onclick="changeImage('{{ asset($image) }}', this)"
+                    <img
+                        src="{{ $productImageUrl }}"
+                        alt="{{ $product->name }}"
+                        onerror="
+                            this.onerror=null;
+                            this.src='{{ asset('images/product/jaket1.png') }}';
+                        "
                     >
-                        <img src="{{ asset($image) }}">
-                    </div>
 
-                @endforeach
+                </div>
 
             </div>
+
+
+            {{-- MAIN IMAGE --}}
 
             <div class="product-main-image">
 
                 <img
                     id="mainProductImage"
-                    src="{{ asset($product['image']) }}"
-                    alt="{{ $product['name'] }}"
+                    src="{{ $productImageUrl }}"
+                    alt="{{ $product->name }}"
+                    onerror="
+                        this.onerror=null;
+                        this.src='{{ asset('images/product/jaket1.png') }}';
+                    "
                 >
 
             </div>
@@ -351,20 +146,27 @@
         </div>
 
 
-        {{-- =========================
-             INFORMASI PRODUK
-        ========================== --}}
+        {{-- =====================================================
+             RIGHT SIDE : PRODUCT INFORMATION
+        ====================================================== --}}
 
         <div class="product-info">
 
+
+            {{-- PRODUCT NAME --}}
+
             <h1 class="product-title">
-                {{ $product['name'] }}
+                {{ $product->name }}
             </h1>
 
 
+            {{-- RATING --}}
+
             <div class="product-rating">
 
-                <strong>5.0</strong>
+                <strong>
+                    5.0
+                </strong>
 
                 <span class="stars">
                     ★★★★★
@@ -377,16 +179,25 @@
             </div>
 
 
+            {{-- PRICE --}}
+
             <div class="product-price">
 
                 <h2>
-                    Rp{{ number_format($product['price'], 0, ',', '.') }}
+                    Rp{{ number_format(
+                        $productPrice,
+                        0,
+                        ',',
+                        '.'
+                    ) }}
                 </h2>
 
             </div>
 
 
-            {{-- PENGIRIMAN --}}
+            {{-- =================================================
+                 SHIPPING
+            ================================================== --}}
 
             <div class="product-row">
 
@@ -400,7 +211,7 @@
 
                     <br>
 
-                    <small style="color:#777;">
+                    <small>
                         Estimasi pengiriman 2 - 5 hari
                     </small>
 
@@ -409,7 +220,9 @@
             </div>
 
 
-            {{-- JAMINAN --}}
+            {{-- =================================================
+                 GUARANTEE
+            ================================================== --}}
 
             <div class="product-row">
 
@@ -426,7 +239,9 @@
             </div>
 
 
-            {{-- WARNA --}}
+            {{-- =================================================
+                 COLOR
+            ================================================== --}}
 
             <div class="product-option">
 
@@ -434,26 +249,77 @@
                     WARNA
                 </span>
 
+
                 <div class="color-buttons">
 
-                    @foreach($product['colors'] as $index => $color)
+                    @forelse(
+                        $colors
+                        as $index => $color
+                    )
 
                         <button
                             type="button"
-                            class="color-button {{ $index === 0 ? 'active' : '' }}"
+                            class="
+                                color-button
+                                {{ $index === 0 ? 'active' : '' }}
+                            "
                             onclick="selectColor(this)"
                         >
                             {{ $color }}
                         </button>
 
-                    @endforeach
+                    @empty
+
+                        <span class="no-color">
+                            Tidak tersedia
+                        </span>
+
+                    @endforelse
 
                 </div>
 
             </div>
 
 
-            {{-- KUANTITAS --}}
+            {{-- =================================================
+                 STOCK
+            ================================================== --}}
+
+            <div class="product-row">
+
+                <div class="product-label">
+                    Stok
+                </div>
+
+                <div class="product-value">
+
+                    @if($stock > 0)
+
+                        {{ number_format(
+                            $stock,
+                            0,
+                            ',',
+                            '.'
+                        ) }}
+
+                        tersedia
+
+                    @else
+
+                        <span class="stock-empty">
+                            Stok habis
+                        </span>
+
+                    @endif
+
+                </div>
+
+            </div>
+
+
+            {{-- =================================================
+                 QUANTITY
+            ================================================== --}}
 
             <div class="quantity-area">
 
@@ -461,26 +327,45 @@
                     Kuantitas
                 </div>
 
+
                 <div class="quantity-box">
+
+
+                    {{-- MINUS --}}
 
                     <button
                         type="button"
                         onclick="decreaseQuantity()"
+                        aria-label="Kurangi jumlah"
+                        {{ $stock <= 0 ? 'disabled' : '' }}
                     >
                         −
                     </button>
 
+
+                    {{-- QUANTITY INPUT --}}
+
                     <input
                         type="number"
                         id="quantity"
-                        value="1"
-                        min="1"
+
+                        value="{{ $stock > 0 ? 1 : 0 }}"
+
+                        min="{{ $stock > 0 ? 1 : 0 }}"
+
+                        max="{{ $stock }}"
+
                         readonly
                     >
+
+
+                    {{-- PLUS --}}
 
                     <button
                         type="button"
                         onclick="increaseQuantity()"
+                        aria-label="Tambah jumlah"
+                        {{ $stock <= 0 ? 'disabled' : '' }}
                     >
                         +
                     </button>
@@ -490,38 +375,119 @@
             </div>
 
 
-            {{-- BUTTON --}}
+            {{-- =================================================
+                 PRODUCT BUTTONS
+            ================================================== --}}
 
             <div class="product-actions">
 
-                <button
-                    type="button"
-                    class="btn-cart"
-                    onclick="addToCart()"
-                >
-                    🛒 Masukkan Keranjang
-                </button>
 
-                <button
-                    type="button"
-                    class="btn-buy"
-                    onclick="buyNow()"
-                >
-                    Beli Sekarang
-                </button>
+                {{-- =================================================
+                     ADD TO CART
+                ================================================== --}}
+
+                @auth
+
+                    <form
+                        action="{{ route(
+                            'cart.add',
+                            $product->slug
+                        ) }}"
+                        method="POST"
+                        id="cartForm"
+                    >
+
+                        @csrf
+
+
+                        {{-- QUANTITY YANG DIKIRIM KE CART --}}
+
+                        <input
+                            type="hidden"
+                            name="quantity"
+                            id="cartQuantity"
+                            value="{{ $stock > 0 ? 1 : 0 }}"
+                        >
+
+
+                        <button
+                            type="submit"
+                            class="btn-cart"
+                            {{ $stock <= 0 ? 'disabled' : '' }}
+                        >
+
+                            🛒 Masukkan Keranjang
+
+                        </button>
+
+                    </form>
+
+                @else
+
+                    {{-- BELUM LOGIN --}}
+
+                    <a
+                        href="{{ route('login') }}"
+                        class="btn-cart btn-login-cart"
+                    >
+
+                        🛒 Masuk untuk Keranjang
+
+                    </a>
+
+                @endauth
+
+
+                {{-- =================================================
+                     BUY NOW
+                ================================================== --}}
+
+                @if($stock > 0)
+
+                    <button
+                        type="button"
+                        class="btn-buy"
+                        onclick="buyNow()"
+                    >
+
+                        Beli Sekarang
+
+                    </button>
+
+                @else
+
+                    <button
+                        type="button"
+                        class="btn-buy"
+                        disabled
+                    >
+
+                        Stok Habis
+
+                    </button>
+
+                @endif
 
             </div>
 
 
-            {{-- JAMINAN --}}
+            {{-- =================================================
+                 GUARANTEE
+            ================================================== --}}
 
             <div class="product-guarantee">
 
-                <span>✓ Produk Original</span>
+                <span>
+                    ✓ Produk Original
+                </span>
 
-                <span>✓ Pengiriman Aman</span>
+                <span>
+                    ✓ Pengiriman Aman
+                </span>
 
-                <span>✓ Customer Support</span>
+                <span>
+                    ✓ Customer Support
+                </span>
 
             </div>
 
@@ -530,9 +496,9 @@
     </div>
 
 
-    {{-- =========================
-         DESKRIPSI
-    ========================== --}}
+    {{-- =========================================================
+         PRODUCT DESCRIPTION
+    ========================================================== --}}
 
     <div class="product-description">
 
@@ -540,8 +506,11 @@
             DESKRIPSI PRODUK
         </h2>
 
+
         <p>
-            {{ $product['description'] }}
+            {{ $product->description
+                ?: 'Belum ada deskripsi produk.'
+            }}
         </p>
 
     </div>
@@ -549,63 +518,289 @@
 </div>
 
 
+{{-- =========================================================
+     JAVASCRIPT
+========================================================= --}}
+
 <script>
 
-function changeImage(image, element) {
 
-    document.getElementById('mainProductImage').src = image;
+/*
+|--------------------------------------------------------------------------
+| CHANGE PRODUCT IMAGE
+|--------------------------------------------------------------------------
+*/
 
-    document.querySelectorAll('.product-thumb')
-        .forEach(item => item.classList.remove('active'));
+function changeImage(image, element)
+{
 
-    element.classList.add('active');
-}
-
-
-function selectColor(button) {
-
-    document.querySelectorAll('.color-button')
-        .forEach(item => item.classList.remove('active'));
-
-    button.classList.add('active');
-}
+    const mainImage =
+        document.getElementById(
+            'mainProductImage'
+        );
 
 
-function increaseQuantity() {
-
-    let input = document.getElementById('quantity');
-
-    input.value = parseInt(input.value) + 1;
-}
+    if (mainImage)
+    {
+        mainImage.src = image;
+    }
 
 
-function decreaseQuantity() {
+    document
+        .querySelectorAll('.product-thumb')
+        .forEach(function(item)
+        {
+            item.classList.remove('active');
+        });
 
-    let input = document.getElementById('quantity');
 
-    if (parseInt(input.value) > 1) {
-        input.value = parseInt(input.value) - 1;
+    if (element)
+    {
+        element.classList.add('active');
     }
 
 }
 
 
-function addToCart() {
+/*
+|--------------------------------------------------------------------------
+| SELECT COLOR
+|--------------------------------------------------------------------------
+*/
 
-    alert('Produk berhasil dimasukkan ke keranjang!');
+function selectColor(button)
+{
+
+    document
+        .querySelectorAll('.color-button')
+        .forEach(function(item)
+        {
+            item.classList.remove('active');
+        });
+
+
+    button.classList.add('active');
 
 }
 
 
-function buyNow() {
+/*
+|--------------------------------------------------------------------------
+| INCREASE QUANTITY
+|--------------------------------------------------------------------------
+*/
 
-    let quantity = document.getElementById('quantity').value;
+function increaseQuantity()
+{
+
+    const input =
+        document.getElementById(
+            'quantity'
+        );
+
+
+    const cartQuantity =
+        document.getElementById(
+            'cartQuantity'
+        );
+
+
+    if (!input)
+    {
+        return;
+    }
+
+
+    const maxStock =
+        parseInt(
+            input.getAttribute('max')
+        ) || 0;
+
+
+    const currentValue =
+        parseInt(
+            input.value
+        ) || 0;
+
+
+    if (currentValue < maxStock)
+    {
+
+        const newValue =
+            currentValue + 1;
+
+
+        input.value =
+            newValue;
+
+
+        if (cartQuantity)
+        {
+            cartQuantity.value =
+                newValue;
+        }
+
+    }
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| DECREASE QUANTITY
+|--------------------------------------------------------------------------
+*/
+
+function decreaseQuantity()
+{
+
+    const input =
+        document.getElementById(
+            'quantity'
+        );
+
+
+    const cartQuantity =
+        document.getElementById(
+            'cartQuantity'
+        );
+
+
+    if (!input)
+    {
+        return;
+    }
+
+
+    const minQuantity =
+        parseInt(
+            input.getAttribute('min')
+        ) || 1;
+
+
+    const currentValue =
+        parseInt(
+            input.value
+        ) || minQuantity;
+
+
+    if (currentValue > minQuantity)
+    {
+
+        const newValue =
+            currentValue - 1;
+
+
+        input.value =
+            newValue;
+
+
+        if (cartQuantity)
+        {
+            cartQuantity.value =
+                newValue;
+        }
+
+    }
+
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| BUY NOW
+|--------------------------------------------------------------------------
+*/
+
+function buyNow()
+{
+
+    const input =
+        document.getElementById(
+            'quantity'
+        );
+
+
+    if (!input)
+    {
+        return;
+    }
+
+
+    const quantity =
+        parseInt(
+            input.value
+        ) || 0;
+
+
+    if (quantity < 1)
+    {
+
+        alert(
+            'Produk sedang tidak tersedia.'
+        );
+
+        return;
+
+    }
+
+
+    const checkoutUrl =
+        @json(
+            route(
+                'checkout',
+                [
+                    'product' =>
+                        $product->slug
+                ]
+            )
+        );
+
 
     window.location.href =
-        "{{ route('checkout', ['product' => request()->route('product')]) }}"
-        + "?quantity=" + quantity;
+        checkoutUrl +
+        '?quantity=' +
+        quantity;
 
 }
+
+
+/*
+|--------------------------------------------------------------------------
+| SYNC QUANTITY
+|--------------------------------------------------------------------------
+*/
+
+document.addEventListener(
+    'DOMContentLoaded',
+    function()
+    {
+
+        const quantityInput =
+            document.getElementById(
+                'quantity'
+            );
+
+
+        const cartQuantity =
+            document.getElementById(
+                'cartQuantity'
+            );
+
+
+        if (
+            quantityInput &&
+            cartQuantity
+        )
+        {
+
+            cartQuantity.value =
+                quantityInput.value;
+
+        }
+
+    }
+);
 
 </script>
 

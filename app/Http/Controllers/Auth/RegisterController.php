@@ -10,140 +10,97 @@ use Illuminate\Support\Facades\Auth;
 class RegisterController extends Controller
 {
     /**
-     * Menampilkan halaman register
+     * Menampilkan halaman register.
      */
     public function showRegistrationForm()
     {
         return view('auth.register');
     }
 
-
     /**
-     * Proses registrasi
+     * Proses registrasi member baru.
      */
     public function register(Request $request)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | VALIDASI
-        |--------------------------------------------------------------------------
-        */
+        $request->validate(
+            [
+                'first_name' => [
+                    'required',
+                    'string',
+                    'max:100',
+                ],
 
-        $request->validate([
-            'first_name' => [
-                'required',
-                'string',
-                'max:100',
+                'last_name' => [
+                    'required',
+                    'string',
+                    'max:100',
+                ],
+
+                'email' => [
+                    'required',
+                    'string',
+                    'email',
+                    'max:255',
+                    'unique:users,email',
+                ],
+
+                'date_of_birth' => [
+                    'required',
+                    'date',
+                ],
+
+                'cell_phone' => [
+                    'required',
+                    'string',
+                    'max:20',
+                ],
+
+                'password' => [
+                    'required',
+                    'string',
+                    'min:8',
+                    'confirmed',
+                    'regex:/[A-Z]/',
+                    'regex:/[a-z]/',
+                    'regex:/[0-9]/',
+                    'regex:/[^A-Za-z0-9]/',
+                ],
+
+                'advertisement_agreement' => [
+                    'nullable',
+                    'boolean',
+                ],
             ],
+            [
+                'password.min' => 'Kata sandi harus memiliki minimal 8 karakter.',
+                'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+                'password.regex' => 'Kata sandi harus mengandung huruf besar, huruf kecil, angka, dan tanda baca/simbol.',
+            ]
+        );
 
-            'last_name' => [
-                'required',
-                'string',
-                'max:100',
-            ],
-
-            'email' => [
-                'required',
-                'string',
-                'email',
-                'max:255',
-                'unique:users,email',
-            ],
-
-            'date_of_birth' => [
-                'required',
-                'date',
-            ],
-
-            'cell_phone' => [
-                'required',
-                'string',
-                'max:20',
-            ],
-
-            'password' => [
-                'required',
-                'string',
-                'min:8',
-                'confirmed',
-            ],
-
-            'advertisement_agreement' => [
-                'nullable',
-                'boolean',
-            ],
-        ]);
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | GABUNGKAN NAMA
-        |--------------------------------------------------------------------------
-        |
-        | Kolom "name" masih wajib di database.
-        | Jadi name dibuat otomatis dari first_name + last_name.
-        |
-        */
-
+        // Gabungkan nama depan dan nama belakang untuk kolom name lama.
         $fullName = trim(
             $request->first_name . ' ' . $request->last_name
         );
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | BUAT USER
-        |--------------------------------------------------------------------------
-        */
-
+        // Buat user baru.
         $user = User::create([
-
-            // Kolom name lama di database
             'name' => $fullName,
-
-            // Data nama
             'first_name' => $request->first_name,
             'last_name' => $request->last_name,
-
-            // Akun
             'email' => $request->email,
             'password' => $request->password,
-
-            // Data pribadi
             'date_of_birth' => $request->date_of_birth,
             'cell_phone' => $request->cell_phone,
-
-            // Persetujuan promo
-            'advertisement_agreement' =>
-                $request->boolean('advertisement_agreement'),
-
-            // Semua user baru otomatis Member
+            'advertisement_agreement' => $request->boolean('advertisement_agreement'),
             'role' => 'member',
-
-            // Belum pernah belanja
             'total_spent' => 0,
-
-            // Belum menjadi Agen
             'agen_since' => null,
         ]);
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | LOGIN OTOMATIS
-        |--------------------------------------------------------------------------
-        */
-
+        // Login otomatis setelah registrasi berhasil.
         Auth::login($user);
-
         $request->session()->regenerate();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | MASUK DASHBOARD MEMBER
-        |--------------------------------------------------------------------------
-        */
 
         return redirect()
             ->route('dashboard.member')

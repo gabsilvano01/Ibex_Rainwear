@@ -3,6 +3,37 @@
      resources/views/partials/navbar.blade.php
 ========================================================= --}}
 
+@php
+
+    /*
+    |--------------------------------------------------------------------------
+    | CART COUNT
+    |--------------------------------------------------------------------------
+    */
+
+    $cart = session('cart', []);
+
+    $cartCount = collect($cart)->sum(function ($item) {
+        return (int) ($item['quantity'] ?? 0);
+    });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | WISHLIST COUNT
+    |--------------------------------------------------------------------------
+    */
+
+    $wishlistCount = 0;
+
+    if (Auth::check()) {
+        $wishlistCount = Auth::user()
+            ->wishlists()
+            ->count();
+    }
+
+@endphp
+
 
 {{-- =========================================================
      TOP BAR
@@ -47,25 +78,27 @@
     <div class="navbar-ibex-container">
 
 
-        {{-- =====================================================
+        {{-- =================================================
              LOGO
-        ====================================================== --}}
+        ================================================== --}}
 
         <a
             href="{{ route('home') }}"
             class="navbar-ibex-brand"
         >
+
             <img
                 src="{{ asset('images/logo-ibex.png') }}"
                 alt="IBEX Rainwear"
                 class="navbar-ibex-logo"
             >
+
         </a>
 
 
-        {{-- =====================================================
+        {{-- =================================================
              DESKTOP MENU
-        ====================================================== --}}
+        ================================================== --}}
 
         <ul class="navbar-ibex-menu">
 
@@ -136,13 +169,9 @@
 
             {{-- =================================================
                  CUCI GUDANG
-                 Guest    -> Login
-                 Member   -> Premium
-                 Premium  -> Cuci Gudang
-                 Agen     -> Cuci Gudang
             ================================================== --}}
 
-            <li class="navbar-ibex-item">
+            <li class="navbar-ibex-item navbar-clearance-item">
 
                 @guest
 
@@ -166,12 +195,64 @@
 
             </li>
 
+
+            {{-- =================================================
+                 FLASH SALE
+                 MENU UTAMA NAVBAR
+            ================================================== --}}
+
+            <li class="navbar-ibex-item navbar-flash-sale-item">
+
+                @guest
+
+                    {{-- Guest → Login --}}
+
+                    <a
+                        href="{{ route('login', ['redirect' => url()->full()]) }}"
+                        class="navbar-ibex-link navbar-ibex-flash-sale"
+                    >
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>FLASH SALE</span>
+                    </a>
+
+                @else
+
+                    @if(Auth::user()->isPremium())
+
+                        {{-- Premium → Flash Sale --}}
+
+                        <a
+                            href="{{ url('/flash-sale') }}"
+                            class="navbar-ibex-link navbar-ibex-flash-sale {{ request()->is('flash-sale') ? 'active' : '' }}"
+                        >
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>FLASH SALE</span>
+                        </a>
+
+                    @else
+
+                        {{-- Member biasa → Upgrade Premium --}}
+
+                        <a
+                            href="{{ route('premium.upgrade') }}"
+                            class="navbar-ibex-link navbar-ibex-flash-sale"
+                        >
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>FLASH SALE</span>
+                        </a>
+
+                    @endif
+
+                @endguest
+
+            </li>
+
         </ul>
 
 
-        {{-- =====================================================
+        {{-- =================================================
              RIGHT ACTIONS
-        ====================================================== --}}
+        ================================================== --}}
 
         <div class="navbar-ibex-actions">
 
@@ -200,9 +281,10 @@
             ================================================== --}}
 
             <a
-                href="#"
-                class="navbar-ibex-icon"
+                href="{{ route('wishlist.index') }}"
+                class="navbar-ibex-icon navbar-wishlist-link"
                 title="Wishlist"
+                aria-label="Wishlist"
             >
 
                 <i class="fa-regular fa-heart"></i>
@@ -211,10 +293,10 @@
                     class="
                         navbar-ibex-badge
                         wishlist-badge
-                        {{ session('wishlist_count', 0) == 0 ? 'empty' : '' }}
+                        {{ $wishlistCount == 0 ? 'empty' : '' }}
                     "
                 >
-                    {{ session('wishlist_count', 0) }}
+                    {{ $wishlistCount }}
                 </span>
 
             </a>
@@ -224,25 +306,53 @@
                  CART
             ================================================== --}}
 
-            <a
-                href="#"
-                class="navbar-ibex-icon"
-                title="Shopping Cart"
-            >
+            @auth
 
-                <i class="fa-solid fa-bag-shopping"></i>
-
-                <span
-                    class="
-                        navbar-ibex-badge
-                        cart-badge
-                        {{ session('cart_count', 0) == 0 ? 'empty' : '' }}
-                    "
+                <a
+                    href="{{ route('cart.index') }}"
+                    class="navbar-ibex-icon navbar-cart-link"
+                    title="Shopping Cart"
+                    aria-label="Shopping Cart"
                 >
-                    {{ session('cart_count', 0) }}
-                </span>
 
-            </a>
+                    <i class="fa-solid fa-bag-shopping"></i>
+
+                    <span
+                        class="
+                            navbar-ibex-badge
+                            cart-badge
+                            {{ $cartCount == 0 ? 'empty' : '' }}
+                        "
+                    >
+                        {{ $cartCount }}
+                    </span>
+
+                </a>
+
+            @else
+
+                <a
+                    href="{{ route('login', ['redirect' => url()->full()]) }}"
+                    class="navbar-ibex-icon navbar-cart-link"
+                    title="Login untuk melihat keranjang"
+                    aria-label="Login untuk melihat keranjang"
+                >
+
+                    <i class="fa-solid fa-bag-shopping"></i>
+
+                    <span
+                        class="
+                            navbar-ibex-badge
+                            cart-badge
+                            empty
+                        "
+                    >
+                        0
+                    </span>
+
+                </a>
+
+            @endauth
 
 
             {{-- =================================================
@@ -250,10 +360,6 @@
             ================================================== --}}
 
             @guest
-
-                {{-- =================================================
-                     MEMBER DROPDOWN
-                ================================================== --}}
 
                 <div class="member-dropdown">
 
@@ -273,8 +379,6 @@
 
                     </button>
 
-
-                    {{-- MEMBER MENU --}}
 
                     <div class="member-dropdown-menu">
 
@@ -296,7 +400,7 @@
                                 </strong>
 
                                 <span>
-                                    Beli biasa tanpa diskon
+                                    Beli dengan harga normal
                                 </span>
 
                             </div>
@@ -317,11 +421,11 @@
                             <div class="member-dropdown-content">
 
                                 <strong>
-                                    Premium Bayar
+                                    Premium
                                 </strong>
 
                                 <span>
-                                    Akses Cuci Gudang + diskon 10%
+                                    Akses Flash Sale &amp; Cuci Gudang
                                 </span>
 
                             </div>
@@ -346,7 +450,7 @@
                                 </strong>
 
                                 <span>
-                                    Belanja Rp15.000.000 + diskon 25%
+                                    Harga khusus Agen
                                 </span>
 
                             </div>
@@ -358,9 +462,7 @@
                 </div>
 
 
-                {{-- =================================================
-                     LOGIN DESKTOP
-                ================================================== --}}
+                {{-- LOGIN --}}
 
                 <a
                     href="{{ route('login', ['redirect' => url()->full()]) }}"
@@ -370,9 +472,7 @@
                 </a>
 
 
-                {{-- =================================================
-                     DAFTAR DESKTOP
-                ================================================== --}}
+                {{-- DAFTAR --}}
 
                 <a
                     href="{{ route('register', ['redirect' => url()->full()]) }}"
@@ -409,19 +509,13 @@
                     </button>
 
 
-                    {{-- =================================================
-                         USER MENU
-                    ================================================== --}}
-
                     <ul
                         class="navbar-ibex-dropdown-menu"
                         aria-labelledby="userDropdown"
                     >
 
 
-                        {{-- =================================================
-                             MY PROFILE
-                        ================================================== --}}
+                        {{-- PROFILE --}}
 
                         <li>
 
@@ -441,14 +535,12 @@
                         </li>
 
 
-                        {{-- =================================================
-                             WISHLIST
-                        ================================================== --}}
+                        {{-- WISHLIST --}}
 
                         <li>
 
                             <a
-                                href="#"
+                                href="{{ route('wishlist.index') }}"
                                 class="navbar-ibex-dropdown-item"
                             >
 
@@ -463,9 +555,7 @@
                         </li>
 
 
-                        {{-- =================================================
-                             MY ORDERS
-                        ================================================== --}}
+                        {{-- ORDERS --}}
 
                         <li>
 
@@ -485,9 +575,35 @@
                         </li>
 
 
-                        {{-- =================================================
-                             DASHBOARD AGEN
-                        ================================================== --}}
+                        {{-- CART --}}
+
+                        <li>
+
+                            <a
+                                href="{{ route('cart.index') }}"
+                                class="navbar-ibex-dropdown-item"
+                            >
+
+                                <i class="fa-solid fa-cart-shopping"></i>
+
+                                <span>
+                                    Keranjang
+                                </span>
+
+                                @if($cartCount > 0)
+
+                                    <span class="navbar-dropdown-cart-count">
+                                        {{ $cartCount }}
+                                    </span>
+
+                                @endif
+
+                            </a>
+
+                        </li>
+
+
+                        {{-- DASHBOARD AGEN --}}
 
                         @if(Auth::user()->isAgen())
 
@@ -495,10 +611,7 @@
 
                                 <a
                                     href="{{ route('dashboard.agen') }}"
-                                    class="
-                                        navbar-ibex-dropdown-item
-                                        member-special
-                                    "
+                                    class="navbar-ibex-dropdown-item member-special"
                                 >
 
                                     <i class="fa-solid fa-crown"></i>
@@ -514,20 +627,19 @@
                         @endif
 
 
-                        {{-- =================================================
-                             CUCI GUDANG
-                        ================================================== --}}
+                        {{-- CUCI GUDANG --}}
 
-                        @if(Auth::user()->isPremium() || Auth::user()->isAgen())
+                        @if(
+                            Auth::user()->isPremium()
+                            ||
+                            Auth::user()->isAgen()
+                        )
 
                             <li>
 
                                 <a
                                     href="{{ route('cuci-gudang') }}"
-                                    class="
-                                        navbar-ibex-dropdown-item
-                                        member-special
-                                    "
+                                    class="navbar-ibex-dropdown-item member-special"
                                 >
 
                                     <i class="fa-solid fa-box-open"></i>
@@ -543,20 +655,35 @@
                         @endif
 
 
-                        {{-- =================================================
-                             UPGRADE KE PREMIUM
-                        ================================================== --}}
+                        {{-- PREMIUM STATUS --}}
 
-                        @if(Auth::user()->isMember())
+                        @if(Auth::user()->isPremium())
+
+                            <li>
+
+                                <div class="navbar-ibex-dropdown-item member-special">
+
+                                    <i class="fa-solid fa-star"></i>
+
+                                    <span>
+                                        Premium Aktif
+                                    </span>
+
+                                </div>
+
+                            </li>
+
+                        @elseif(
+                            Auth::user()->isMember()
+                            &&
+                            !Auth::user()->isAgen()
+                        )
 
                             <li>
 
                                 <a
                                     href="{{ route('premium.upgrade') }}"
-                                    class="
-                                        navbar-ibex-dropdown-item
-                                        member-special
-                                    "
+                                    class="navbar-ibex-dropdown-item member-special"
                                 >
 
                                     <i class="fa-solid fa-arrow-up"></i>
@@ -572,9 +699,7 @@
                         @endif
 
 
-                        {{-- =================================================
-                             DIVIDER
-                        ================================================== --}}
+                        {{-- DIVIDER --}}
 
                         <li>
 
@@ -583,9 +708,7 @@
                         </li>
 
 
-                        {{-- =================================================
-                             LOGOUT
-                        ================================================== --}}
+                        {{-- LOGOUT --}}
 
                         <li>
 
@@ -625,9 +748,9 @@
         </div>
 
 
-        {{-- =====================================================
+        {{-- =================================================
              MOBILE TOGGLE
-        ====================================================== --}}
+        ================================================== --}}
 
         <button
             class="navbar-ibex-toggler"
@@ -648,7 +771,7 @@
 
     {{-- =========================================================
          MOBILE MENU
-    ========================================================= --}}
+    ========================================================== --}}
 
     <div
         class="navbar-ibex-collapse collapse"
@@ -658,9 +781,7 @@
         <ul class="navbar-ibex-mobile-menu">
 
 
-            {{-- =================================================
-                 NEW
-            ================================================== --}}
+            {{-- NEW --}}
 
             <li>
 
@@ -677,9 +798,7 @@
             </li>
 
 
-            {{-- =================================================
-                 PONCHOS
-            ================================================== --}}
+            {{-- PONCHOS --}}
 
             <li>
 
@@ -693,9 +812,7 @@
             </li>
 
 
-            {{-- =================================================
-                 JACKET
-            ================================================== --}}
+            {{-- JACKET --}}
 
             <li>
 
@@ -709,9 +826,7 @@
             </li>
 
 
-            {{-- =================================================
-                 BESTSELLER
-            ================================================== --}}
+            {{-- BESTSELLER --}}
 
             <li>
 
@@ -725,12 +840,7 @@
             </li>
 
 
-            {{-- =================================================
-                 CUCI GUDANG
-                 Guest -> Login
-                 Member -> Premium
-                 Premium/Agen -> Cuci Gudang
-            ================================================== --}}
+            {{-- CUCI GUDANG --}}
 
             <li>
 
@@ -764,8 +874,113 @@
 
 
             {{-- =================================================
-                 DIVIDER
+                 FLASH SALE MOBILE
             ================================================== --}}
+
+            <li>
+
+                @guest
+
+                    <a
+                        href="{{ route('login', ['redirect' => url()->full()]) }}"
+                        class="
+                            navbar-ibex-mobile-link
+                            navbar-ibex-mobile-flash-sale
+                        "
+                    >
+
+                        <i class="fa-solid fa-bolt"></i>
+
+                        FLASH SALE
+
+                    </a>
+
+                @else
+
+                    @if(Auth::user()->isPremium())
+
+                        <a
+                            href="{{ url('/flash-sale') }}"
+                            class="
+                                navbar-ibex-mobile-link
+                                navbar-ibex-mobile-flash-sale
+                                {{ request()->is('flash-sale') ? 'active' : '' }}
+                            "
+                        >
+
+                            <i class="fa-solid fa-bolt"></i>
+
+                            FLASH SALE
+
+                        </a>
+
+                    @else
+
+                        <a
+                            href="{{ route('premium.upgrade') }}"
+                            class="
+                                navbar-ibex-mobile-link
+                                navbar-ibex-mobile-flash-sale
+                            "
+                        >
+
+                            <i class="fa-solid fa-bolt"></i>
+
+                            FLASH SALE
+
+                        </a>
+
+                    @endif
+
+                @endguest
+
+            </li>
+
+
+            {{-- CART MOBILE --}}
+
+            <li>
+
+                @auth
+
+                    <a
+                        href="{{ route('cart.index') }}"
+                        class="navbar-ibex-mobile-link"
+                    >
+
+                        <i class="fa-solid fa-bag-shopping"></i>
+
+                        Keranjang
+
+                        @if($cartCount > 0)
+
+                            <span class="mobile-cart-count">
+                                {{ $cartCount }}
+                            </span>
+
+                        @endif
+
+                    </a>
+
+                @else
+
+                    <a
+                        href="{{ route('login', ['redirect' => url()->full()]) }}"
+                        class="navbar-ibex-mobile-link"
+                    >
+
+                        <i class="fa-solid fa-bag-shopping"></i>
+
+                        Keranjang
+
+                    </a>
+
+                @endauth
+
+            </li>
+
+
+            {{-- DIVIDER --}}
 
             <li>
 
@@ -780,17 +995,10 @@
 
             @guest
 
-
-                {{-- =================================================
-                     MEMBER INFORMATION
-                ================================================== --}}
-
                 <li>
 
                     <div class="mobile-member-box">
 
-
-                        {{-- MEMBER TITLE --}}
 
                         <div class="mobile-member-title">
 
@@ -803,8 +1011,6 @@
                         </div>
 
 
-                        {{-- MEMBER GRATIS --}}
-
                         <div class="mobile-member-item">
 
                             <i class="fa-regular fa-user"></i>
@@ -816,15 +1022,13 @@
                                 </strong>
 
                                 <small>
-                                    Beli biasa tanpa diskon
+                                    Beli dengan harga normal
                                 </small>
 
                             </span>
 
                         </div>
 
-
-                        {{-- PREMIUM --}}
 
                         <div class="mobile-member-item">
 
@@ -833,19 +1037,17 @@
                             <span>
 
                                 <strong>
-                                    Premium Bayar
+                                    Premium
                                 </strong>
 
                                 <small>
-                                    Akses Cuci Gudang + Diskon 10%
+                                    Akses Flash Sale &amp; Cuci Gudang
                                 </small>
 
                             </span>
 
                         </div>
 
-
-                        {{-- AGEN --}}
 
                         <div class="mobile-member-item">
 
@@ -858,7 +1060,7 @@
                                 </strong>
 
                                 <small>
-                                    Diskon 25%
+                                    Harga khusus Agen
                                 </small>
 
                             </span>
@@ -870,9 +1072,7 @@
                 </li>
 
 
-                {{-- =================================================
-                     LOGIN MOBILE
-                ================================================== --}}
+                {{-- LOGIN --}}
 
                 <li>
 
@@ -886,9 +1086,7 @@
                 </li>
 
 
-                {{-- =================================================
-                     DAFTAR MOBILE
-                ================================================== --}}
+                {{-- DAFTAR --}}
 
                 <li>
 
@@ -905,9 +1103,7 @@
             @else
 
 
-                {{-- =================================================
-                     MY PROFILE
-                ================================================== --}}
+                {{-- PROFILE --}}
 
                 <li>
 
@@ -925,14 +1121,12 @@
                 </li>
 
 
-                {{-- =================================================
-                     WISHLIST
-                ================================================== --}}
+                {{-- WISHLIST --}}
 
                 <li>
 
                     <a
-                        href="#"
+                        href="{{ route('wishlist.index') }}"
                         class="navbar-ibex-mobile-link"
                     >
 
@@ -945,9 +1139,7 @@
                 </li>
 
 
-                {{-- =================================================
-                     MY ORDERS
-                ================================================== --}}
+                {{-- ORDERS --}}
 
                 <li>
 
@@ -965,9 +1157,33 @@
                 </li>
 
 
-                {{-- =================================================
-                     DASHBOARD AGEN
-                ================================================== --}}
+                {{-- CART --}}
+
+                <li>
+
+                    <a
+                        href="{{ route('cart.index') }}"
+                        class="navbar-ibex-mobile-link"
+                    >
+
+                        <i class="fa-solid fa-cart-shopping"></i>
+
+                        Keranjang
+
+                        @if($cartCount > 0)
+
+                            <span class="mobile-cart-count">
+                                {{ $cartCount }}
+                            </span>
+
+                        @endif
+
+                    </a>
+
+                </li>
+
+
+                {{-- DASHBOARD AGEN --}}
 
                 @if(Auth::user()->isAgen())
 
@@ -992,11 +1208,13 @@
                 @endif
 
 
-                {{-- =================================================
-                     CUCI GUDANG
-                ================================================== --}}
+                {{-- CUCI GUDANG --}}
 
-                @if(Auth::user()->isPremium() || Auth::user()->isAgen())
+                @if(
+                    Auth::user()->isPremium()
+                    ||
+                    Auth::user()->isAgen()
+                )
 
                     <li>
 
@@ -1019,11 +1237,58 @@
                 @endif
 
 
-                {{-- =================================================
-                     UPGRADE KE PREMIUM
-                ================================================== --}}
+                {{-- FLASH SALE MOBILE USER --}}
 
-                @if(Auth::user()->isMember())
+                @if(Auth::user()->isPremium())
+
+                    <li>
+
+                        <a
+                            href="{{ url('/flash-sale') }}"
+                            class="
+                                navbar-ibex-mobile-link
+                                mobile-special
+                                {{ request()->is('flash-sale') ? 'active' : '' }}
+                            "
+                        >
+
+                            <i class="fa-solid fa-bolt"></i>
+
+                            Flash Sale
+
+                        </a>
+
+                    </li>
+
+                @endif
+
+
+                {{-- PREMIUM STATUS --}}
+
+                @if(Auth::user()->isPremium())
+
+                    <li>
+
+                        <div
+                            class="
+                                navbar-ibex-mobile-link
+                                mobile-special
+                            "
+                        >
+
+                            <i class="fa-solid fa-star"></i>
+
+                            Premium Aktif
+
+                        </div>
+
+                    </li>
+
+                @elseif(
+                    Auth::user()->isMember()
+                    &&
+                    !Auth::user()->isAgen()
+                )
 
                     <li>
 
@@ -1046,9 +1311,7 @@
                 @endif
 
 
-                {{-- =================================================
-                     DIVIDER
-                ================================================== --}}
+                {{-- DIVIDER --}}
 
                 <li>
 
@@ -1057,9 +1320,7 @@
                 </li>
 
 
-                {{-- =================================================
-                     LOGOUT MOBILE
-                ================================================== --}}
+                {{-- LOGOUT --}}
 
                 <li>
 
@@ -1088,7 +1349,6 @@
 
                 </li>
 
-
             @endguest
 
         </ul>
@@ -1096,3 +1356,219 @@
     </div>
 
 </nav>
+
+
+{{-- =========================================================
+     FLASH SALE NAVBAR STYLE
+========================================================= --}}
+
+<style>
+
+    /* ---------------------------------------------------------
+       JARAK CUCI GUDANG → FLASH SALE
+    --------------------------------------------------------- */
+
+    .navbar-ibex-menu .navbar-clearance-item {
+        margin-right: 4px;
+    }
+
+    .navbar-ibex-menu .navbar-flash-sale-item {
+        margin-left: 4px;
+    }
+
+
+    /* ---------------------------------------------------------
+       FLASH SALE DESKTOP
+    --------------------------------------------------------- */
+
+    .navbar-ibex-menu .navbar-ibex-flash-sale {
+
+        display: inline-flex !important;
+
+        align-items: center;
+        justify-content: center;
+
+        gap: 7px;
+
+        padding: 10px 15px !important;
+
+        min-height: 42px;
+
+        border: 1px solid #ef233c !important;
+
+        border-radius: 24px !important;
+
+        background: #fff !important;
+
+        color: #ef233c !important;
+
+        text-decoration: none !important;
+
+        font-size: 13px;
+
+        font-weight: 600;
+
+        line-height: 1;
+
+        white-space: nowrap;
+
+        transition:
+            background-color .2s ease,
+            color .2s ease,
+            border-color .2s ease,
+            transform .2s ease;
+    }
+
+
+    /* ICON PETIR */
+
+    .navbar-ibex-menu .navbar-ibex-flash-sale i {
+
+        color: #ef233c;
+
+        font-size: 11px;
+
+        line-height: 1;
+
+    }
+
+
+    /* HOVER */
+
+    .navbar-ibex-menu .navbar-ibex-flash-sale:hover {
+
+        background: #ef233c !important;
+
+        border-color: #ef233c !important;
+
+        color: #fff !important;
+
+        transform: translateY(-1px);
+
+    }
+
+
+    .navbar-ibex-menu .navbar-ibex-flash-sale:hover i {
+
+        color: #fff;
+
+    }
+
+
+    /* ACTIVE */
+
+    .navbar-ibex-menu .navbar-ibex-flash-sale.active {
+
+        background: #ef233c !important;
+
+        border-color: #ef233c !important;
+
+        color: #fff !important;
+
+    }
+
+
+    .navbar-ibex-menu .navbar-ibex-flash-sale.active i {
+
+        color: #fff;
+
+    }
+
+
+    /* ---------------------------------------------------------
+       MOBILE FLASH SALE
+    --------------------------------------------------------- */
+
+    .navbar-ibex-mobile-flash-sale {
+
+        display: flex !important;
+
+        align-items: center;
+
+        gap: 8px;
+
+        color: #ef233c !important;
+
+        border: 1px solid #ef233c;
+
+        border-radius: 8px;
+
+        margin: 5px 12px;
+
+        padding: 11px 14px !important;
+
+        font-weight: 600;
+
+        text-decoration: none;
+
+    }
+
+
+    .navbar-ibex-mobile-flash-sale i {
+
+        color: #ef233c;
+
+    }
+
+
+    .navbar-ibex-mobile-flash-sale:hover,
+
+    .navbar-ibex-mobile-flash-sale.active {
+
+        background: #ef233c !important;
+
+        color: #fff !important;
+
+    }
+
+
+    .navbar-ibex-mobile-flash-sale:hover i,
+
+    .navbar-ibex-mobile-flash-sale.active i {
+
+        color: #fff;
+
+    }
+
+
+    /* ---------------------------------------------------------
+       RESPONSIVE
+    --------------------------------------------------------- */
+
+    @media (max-width: 1150px) {
+
+        .navbar-ibex-menu .navbar-clearance-item {
+            margin-right: 3px;
+        }
+
+        .navbar-ibex-menu .navbar-flash-sale-item {
+            margin-left: 3px;
+        }
+
+        .navbar-ibex-menu .navbar-ibex-flash-sale {
+
+            gap: 5px;
+
+            padding-left: 12px !important;
+            padding-right: 12px !important;
+
+            font-size: 12px;
+
+        }
+
+    }
+
+
+    @media (max-width: 991px) {
+
+        .navbar-ibex-menu .navbar-clearance-item,
+        .navbar-ibex-menu .navbar-flash-sale-item {
+
+            margin-left: 0;
+            margin-right: 0;
+
+        }
+
+    }
+
+</style>

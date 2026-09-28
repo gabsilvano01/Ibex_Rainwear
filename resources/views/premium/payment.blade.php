@@ -6,7 +6,9 @@
 
     <div class="premium-payment-container">
 
-        {{-- HEADER --}}
+        {{-- ==================================================
+             HEADER
+        ================================================== --}}
 
         <div class="premium-payment-header">
 
@@ -25,9 +27,41 @@
         </div>
 
 
-        {{-- PAYMENT CARD --}}
+        {{-- ==================================================
+             PAYMENT CARD
+        ================================================== --}}
 
         <div class="premium-payment-card">
+
+
+            {{-- ==================================================
+                 DEMO BADGE
+            ================================================== --}}
+
+            <div style="
+                display:inline-flex;
+                align-items:center;
+                gap:8px;
+                padding:7px 14px;
+                margin-bottom:20px;
+                border-radius:20px;
+                background:#fff3f3;
+                color:#d60000;
+                font-size:12px;
+                font-weight:700;
+                letter-spacing:.5px;
+            ">
+
+                <i class="fa-solid fa-flask"></i>
+
+                DEMO PAYMENT
+
+            </div>
+
+
+            {{-- ==================================================
+                 ICON
+            ================================================== --}}
 
             <div class="premium-payment-icon">
 
@@ -41,7 +75,9 @@
             </h2>
 
 
-            {{-- ORDER ID --}}
+            {{-- ==================================================
+                 ORDER ID
+            ================================================== --}}
 
             <div class="payment-row">
 
@@ -56,7 +92,9 @@
             </div>
 
 
-            {{-- MEMBERSHIP --}}
+            {{-- ==================================================
+                 MEMBERSHIP
+            ================================================== --}}
 
             <div class="payment-row">
 
@@ -71,7 +109,9 @@
             </div>
 
 
-            {{-- TOTAL --}}
+            {{-- ==================================================
+                 TOTAL
+            ================================================== --}}
 
             <div class="payment-total">
 
@@ -86,28 +126,237 @@
             </div>
 
 
-            {{-- PAYMENT BUTTON --}}
+            {{-- ==================================================
+                 PAYMENT METHOD
+            ================================================== --}}
 
-            <button
-                type="button"
-                id="pay-button"
-                class="pay-button"
+            <div
+                class="demo-payment-methods"
+                style="
+                    margin-top:28px;
+                    text-align:left;
+                "
             >
 
-                <i class="fa-solid fa-credit-card"></i>
+                <p style="
+                    margin-bottom:12px;
+                    font-size:13px;
+                    font-weight:700;
+                    color:#111;
+                ">
+                    PILIH METODE PEMBAYARAN
+                </p>
 
-                BAYAR SEKARANG
 
-            </button>
+                {{-- QRIS --}}
 
+                <label
+                    class="demo-payment-method"
+                    style="
+                        display:flex;
+                        align-items:center;
+                        gap:12px;
+                        padding:14px 16px;
+                        margin-bottom:10px;
+                        border:1px solid #ddd;
+                        border-radius:10px;
+                        cursor:pointer;
+                        transition:.2s;
+                    "
+                >
+
+                    <input
+                        type="radio"
+                        name="payment_method"
+                        value="qris"
+                        checked
+                    >
+
+                    <i class="fa-solid fa-qrcode"></i>
+
+                    <span>
+                        QRIS
+                    </span>
+
+                </label>
+
+
+                {{-- VIRTUAL ACCOUNT --}}
+
+                <label
+                    class="demo-payment-method"
+                    style="
+                        display:flex;
+                        align-items:center;
+                        gap:12px;
+                        padding:14px 16px;
+                        margin-bottom:10px;
+                        border:1px solid #ddd;
+                        border-radius:10px;
+                        cursor:pointer;
+                        transition:.2s;
+                    "
+                >
+
+                    <input
+                        type="radio"
+                        name="payment_method"
+                        value="va"
+                    >
+
+                    <i class="fa-solid fa-building-columns"></i>
+
+                    <span>
+                        Virtual Account
+                    </span>
+
+                </label>
+
+
+                {{-- E-WALLET --}}
+
+                <label
+                    class="demo-payment-method"
+                    style="
+                        display:flex;
+                        align-items:center;
+                        gap:12px;
+                        padding:14px 16px;
+                        margin-bottom:10px;
+                        border:1px solid #ddd;
+                        border-radius:10px;
+                        cursor:pointer;
+                        transition:.2s;
+                    "
+                >
+
+                    <input
+                        type="radio"
+                        name="payment_method"
+                        value="ewallet"
+                    >
+
+                    <i class="fa-solid fa-wallet"></i>
+
+                    <span>
+                        E-Wallet
+                    </span>
+
+                </label>
+
+
+                {{-- CARD --}}
+
+                <label
+                    class="demo-payment-method"
+                    style="
+                        display:flex;
+                        align-items:center;
+                        gap:12px;
+                        padding:14px 16px;
+                        margin-bottom:10px;
+                        border:1px solid #ddd;
+                        border-radius:10px;
+                        cursor:pointer;
+                        transition:.2s;
+                    "
+                >
+
+                    <input
+                        type="radio"
+                        name="payment_method"
+                        value="card"
+                    >
+
+                    <i class="fa-solid fa-credit-card"></i>
+
+                    <span>
+                        Kartu Debit / Kredit
+                    </span>
+
+                </label>
+
+            </div>
+
+
+            {{-- ==================================================
+                 PAYMENT FORM
+            ================================================== --}}
+
+            <form
+                id="demo-payment-form"
+                action="{{ route('premium.payment.process') }}"
+                method="POST"
+            >
+
+                @csrf
+
+
+                <input
+                    type="hidden"
+                    name="membership_id"
+                    value="{{ $membership->id }}"
+                >
+
+
+                <input
+                    type="hidden"
+                    name="payment_method"
+                    id="selected-payment-method"
+                    value="qris"
+                >
+
+
+                <button
+                    type="submit"
+                    id="pay-button"
+                    class="pay-button"
+                >
+
+                    <i class="fa-solid fa-lock"></i>
+
+                    BAYAR SEKARANG
+
+                </button>
+
+            </form>
+
+
+            {{-- ==================================================
+                 SECURITY NOTE
+            ================================================== --}}
 
             <p class="payment-note">
 
-                <i class="fa-solid fa-lock"></i>
+                <i class="fa-solid fa-shield-halved"></i>
 
-                Pembayaran aman melalui Midtrans
+                Pembayaran aman dan terenkripsi.
 
             </p>
+
+
+            {{-- ==================================================
+                 DEMO NOTE
+            ================================================== --}}
+
+            <div style="
+                margin-top:14px;
+                padding:12px;
+                border-radius:8px;
+                background:#f7f7f7;
+                color:#666;
+                font-size:12px;
+                line-height:1.6;
+            ">
+
+                <i class="fa-solid fa-circle-info"></i>
+
+                <strong>Demo Payment</strong><br>
+
+                Ini merupakan simulasi pembayaran.
+                Belum terhubung dengan Midtrans.
+
+            </div>
 
         </div>
 
@@ -117,113 +366,72 @@
 
 
 {{-- ==================================================
-     MIDTRANS SNAP
+     DEMO PAYMENT SCRIPT
 ================================================== --}}
-
-@if(config('midtrans.is_production'))
-
-    <script
-        src="https://app.midtrans.com/snap/snap.js"
-        data-client-key="{{ config('midtrans.client_key') }}"
-    ></script>
-
-@else
-
-    <script
-        src="https://app.sandbox.midtrans.com/snap/snap.js"
-        data-client-key="{{ config('midtrans.client_key') }}"
-    ></script>
-
-@endif
-
 
 <script>
 
 document.addEventListener('DOMContentLoaded', function () {
 
-    const payButton = document.getElementById('pay-button');
+    const paymentMethods =
+        document.querySelectorAll(
+            'input[name="payment_method"]'
+        );
 
-    if (!payButton) {
-        return;
-    }
+    const selectedPaymentMethod =
+        document.getElementById(
+            'selected-payment-method'
+        );
 
-    payButton.addEventListener('click', function () {
+    const paymentForm =
+        document.getElementById(
+            'demo-payment-form'
+        );
 
-        if (
-            typeof window.snap === 'undefined'
-        ) {
-
-            alert(
-                'Midtrans belum siap. Silakan refresh halaman.'
-            );
-
-            return;
-        }
-
-
-        payButton.disabled = true;
-
-        payButton.innerHTML =
-            '<i class="fa-solid fa-spinner fa-spin"></i> MEMBUKA PEMBAYARAN...';
+    const payButton =
+        document.getElementById(
+            'pay-button'
+        );
 
 
-        window.snap.pay(
-            @json($snapToken),
-            {
+    /*
+    |--------------------------------------------------------------------------
+    | PILIH METODE PEMBAYARAN
+    |--------------------------------------------------------------------------
+    */
 
-                onSuccess: function () {
+    paymentMethods.forEach(function (method) {
 
-                    alert(
-                        'Pembayaran berhasil. Membership Premium sedang diproses.'
-                    );
+        method.addEventListener(
+            'change',
+            function () {
 
-                    window.location.href =
-                        "{{ route('dashboard.member') }}";
-
-                },
-
-
-                onPending: function () {
-
-                    alert(
-                        'Pembayaran masih menunggu konfirmasi.'
-                    );
-
-                    payButton.disabled = false;
-
-                    payButton.innerHTML =
-                        '<i class="fa-solid fa-credit-card"></i> BAYAR SEKARANG';
-
-                },
-
-
-                onError: function () {
-
-                    alert(
-                        'Pembayaran gagal. Silakan coba lagi.'
-                    );
-
-                    payButton.disabled = false;
-
-                    payButton.innerHTML =
-                        '<i class="fa-solid fa-credit-card"></i> BAYAR SEKARANG';
-
-                },
-
-
-                onClose: function () {
-
-                    payButton.disabled = false;
-
-                    payButton.innerHTML =
-                        '<i class="fa-solid fa-credit-card"></i> BAYAR SEKARANG';
-
-                }
+                selectedPaymentMethod.value =
+                    this.value;
 
             }
         );
 
     });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | SUBMIT PEMBAYARAN
+    |--------------------------------------------------------------------------
+    */
+
+    paymentForm.addEventListener(
+        'submit',
+        function () {
+
+            payButton.disabled = true;
+
+            payButton.innerHTML =
+                '<i class="fa-solid fa-spinner fa-spin"></i> MEMPROSES PEMBAYARAN...';
+
+        }
+    );
 
 });
 

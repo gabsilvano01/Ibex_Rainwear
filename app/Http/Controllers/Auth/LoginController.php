@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Membership;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -15,57 +16,23 @@ class LoginController extends Controller
      *
      * Jika user datang dari tombol Login pada halaman tertentu,
      * parameter ?redirect=... akan disimpan sebagai intended URL.
-     *
-     * Contoh:
-     *
-     * /product/explorer
-     *      ↓
-     * /login?redirect=http://127.0.0.1:8000/product/explorer
-     *      ↓
-     * login berhasil
-     *      ↓
-     * /product/explorer
-     *
      */
     public function showLoginForm(Request $request)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | AMBIL REDIRECT URL
-        |--------------------------------------------------------------------------
-        */
-
         $redirectUrl = $request->query('redirect');
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | SIMPAN HALAMAN TERAKHIR
-        |--------------------------------------------------------------------------
-        */
-
         if ($redirectUrl) {
-
             $parsedUrl = parse_url($redirectUrl);
 
-
             /*
-            |--------------------------------------------------------------------------
-            | CEK URL
-            |--------------------------------------------------------------------------
-            |
-            | Hanya izinkan URL dari website sendiri.
-            | Ini untuk mencegah redirect ke website luar.
-            |
-            */
-
+             * Hanya izinkan URL dari website sendiri.
+             * Ini mencegah open redirect ke website luar.
+             */
             $isValidRedirect =
                 !isset($parsedUrl['host']) ||
                 $parsedUrl['host'] === $request->getHost();
 
-
             if ($isValidRedirect) {
-
                 $request->session()->put(
                     'url.intended',
                     $redirectUrl
@@ -73,30 +40,25 @@ class LoginController extends Controller
             }
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | TAMPILKAN LOGIN
-        |--------------------------------------------------------------------------
-        */
-
         return view('auth.login');
     }
-
 
     /**
      * =========================================================
      * PROSES LOGIN
      * =========================================================
+     *
+     * Jenis login:
+     * - member
+     * - premium
+     * - agen
+     *
+     * CATATAN:
+     * Premium TIDAK disimpan sebagai role di users.
+     * Premium ditentukan dari membership aktif di tabel memberships.
      */
     public function login(Request $request)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | VALIDASI
-        |--------------------------------------------------------------------------
-        */
-
         $request->validate([
             'email' => [
                 'required',
@@ -113,30 +75,20 @@ class LoginController extends Controller
             ],
         ]);
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | CREDENTIALS
-        |--------------------------------------------------------------------------
-        */
-
         $credentials = [
             'email' => $request->email,
             'password' => $request->password,
         ];
 
-
         /*
-        |--------------------------------------------------------------------------
-        | CEK LOGIN
-        |--------------------------------------------------------------------------
-        */
-
+         * =====================================================
+         * CEK EMAIL + PASSWORD
+         * =====================================================
+         */
         if (!Auth::attempt(
             $credentials,
             $request->boolean('remember')
         )) {
-
             return back()
                 ->withErrors([
                     'email' =>
@@ -150,43 +102,23 @@ class LoginController extends Controller
                 );
         }
 
-
         /*
-        |--------------------------------------------------------------------------
-        | REGENERATE SESSION
-        |--------------------------------------------------------------------------
-        */
-
+         * Regenerate session setelah login berhasil.
+         */
         $request->session()->regenerate();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | AMBIL USER
-        |--------------------------------------------------------------------------
-        */
 
         $user = Auth::user();
 
-
         /*
-        |--------------------------------------------------------------------------
-        | =====================================================
-        | MEMBER
-        | =====================================================
-        |--------------------------------------------------------------------------
-        */
-
+         * =====================================================
+         * MEMBER
+         * =====================================================
+         *
+         * Semua akun dengan role member tetap dapat login
+         * sebagai Member, termasuk Member yang sudah Premium.
+         */
         if ($request->login_type === 'member') {
-
-            /*
-            |--------------------------------------------------------------------------
-            | CEK ROLE
-            |--------------------------------------------------------------------------
-            */
-
             if ($user->role !== 'member') {
-
                 Auth::logout();
 
                 return back()
@@ -202,20 +134,6 @@ class LoginController extends Controller
                     );
             }
 
-
-            /*
-            |--------------------------------------------------------------------------
-            | REDIRECT
-            |--------------------------------------------------------------------------
-            |
-            | Jika ada halaman terakhir:
-            |     kembali ke halaman tersebut.
-            |
-            | Jika tidak ada:
-            |     masuk Dashboard Member.
-            |
-            */
-
             return redirect()
                 ->intended(
                     route('dashboard.member')
@@ -223,36 +141,51 @@ class LoginController extends Controller
                 ->with(
                     'success',
                     'Selamat datang kembali, ' .
-                    $user->full_name .
+                    ($user->full_name ?? $user->name) .
                     '!'
                 );
         }
 
-
         /*
-        |--------------------------------------------------------------------------
-        | =====================================================
-        | PREMIUM
-        | =====================================================
-        |--------------------------------------------------------------------------
-        */
-
+         * =====================================================
+         * PREMIUM
+         * =====================================================
+         *
+         * PREMIUM TIDAK dicek melalui:
+         *
+         *     $user->role === 'premium'
+         *
+         * Karena role database hanya menyimpan:
+         *
+         *     member / agen
+         *
+         * Premium ditentukan dari membership yang:
+         * - milik user tersebut
+         * - status = active
+         * - payment_status = paid
+         * - expired_at masih lebih besar dari waktu sekarang
+         */
         if ($request->login_type === 'premium') {
+            $premiumMembership = Membership::query()
+                ->where('user_id', $user->id)
+                ->where('status', 'active')
+                ->where('payment_status', 'paid')
+                ->whereNotNull('expired_at')
+                ->where('expired_at', '>', now())
+                ->latest('expired_at')
+                ->first();
 
             /*
-            |--------------------------------------------------------------------------
-            | CEK ROLE
-            |--------------------------------------------------------------------------
-            */
-
-            if ($user->role !== 'premium') {
-
+             * Jika tidak ada membership aktif,
+             * user bukan Premium atau Premium sudah expired.
+             */
+            if (!$premiumMembership) {
                 Auth::logout();
 
                 return back()
                     ->withErrors([
                         'login_type' =>
-                            'Akun ini bukan akun Premium. Silakan pilih jenis login yang sesuai.',
+                            'Akun ini belum memiliki Premium aktif atau masa Premium kamu sudah berakhir.',
                     ])
                     ->withInput(
                         $request->only(
@@ -262,13 +195,6 @@ class LoginController extends Controller
                     );
             }
 
-
-            /*
-            |--------------------------------------------------------------------------
-            | REDIRECT
-            |--------------------------------------------------------------------------
-            */
-
             return redirect()
                 ->intended(
                     route('dashboard.member')
@@ -276,30 +202,18 @@ class LoginController extends Controller
                 ->with(
                     'success',
                     'Selamat datang kembali, Premium Member ' .
-                    $user->full_name .
+                    ($user->full_name ?? $user->name) .
                     '!'
                 );
         }
 
-
         /*
-        |--------------------------------------------------------------------------
-        | =====================================================
-        | AGEN
-        | =====================================================
-        |--------------------------------------------------------------------------
-        */
-
+         * =====================================================
+         * AGEN
+         * =====================================================
+         */
         if ($request->login_type === 'agen') {
-
-            /*
-            |--------------------------------------------------------------------------
-            | CEK ROLE
-            |--------------------------------------------------------------------------
-            */
-
             if ($user->role !== 'agen') {
-
                 Auth::logout();
 
                 return back()
@@ -315,13 +229,6 @@ class LoginController extends Controller
                     );
             }
 
-
-            /*
-            |--------------------------------------------------------------------------
-            | REDIRECT
-            |--------------------------------------------------------------------------
-            */
-
             return redirect()
                 ->intended(
                     route('dashboard.agen')
@@ -329,18 +236,16 @@ class LoginController extends Controller
                 ->with(
                     'success',
                     'Selamat datang kembali, Agen ' .
-                    $user->full_name .
+                    ($user->full_name ?? $user->name) .
                     '!'
                 );
         }
 
-
         /*
-        |--------------------------------------------------------------------------
-        | FALLBACK
-        |--------------------------------------------------------------------------
-        */
-
+         * =====================================================
+         * FALLBACK
+         * =====================================================
+         */
         Auth::logout();
 
         return back()
@@ -351,7 +256,6 @@ class LoginController extends Controller
             ->withInput();
     }
 
-
     /**
      * =========================================================
      * LOGOUT
@@ -359,38 +263,17 @@ class LoginController extends Controller
      */
     public function logout(Request $request)
     {
-        /*
-        |--------------------------------------------------------------------------
-        | LOGOUT USER
-        |--------------------------------------------------------------------------
-        */
-
         Auth::logout();
 
-
         /*
-        |--------------------------------------------------------------------------
-        | HAPUS SESSION
-        |--------------------------------------------------------------------------
-        */
-
+         * Hapus session lama.
+         */
         $request->session()->invalidate();
 
-
         /*
-        |--------------------------------------------------------------------------
-        | BUAT TOKEN CSRF BARU
-        |--------------------------------------------------------------------------
-        */
-
+         * Buat CSRF token baru.
+         */
         $request->session()->regenerateToken();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | KEMBALI KE HOME
-        |--------------------------------------------------------------------------
-        */
 
         return redirect()
             ->route('home')

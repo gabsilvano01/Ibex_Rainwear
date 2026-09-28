@@ -1,228 +1,214 @@
 @extends('layouts.app')
 
+@section('title', 'IBEX Rainwear')
+
 @section('content')
 
+<div class="ibex-home-page">
 
-{{-- ==================================================
-     TOP VIDEO BANNER
-================================================== --}}
+    {{-- =========================================================
+         TOP VIDEO BANNER
+    ========================================================== --}}
 
-<section class="top-video-banner">
+    <section class="top-video-banner">
 
-    <video
-        class="top-video"
-        autoplay
-        muted
-        loop
-        playsinline
-        preload="auto"
-    >
-
-        <source
-            src="{{ asset('videos/banner.mp4') }}"
-            type="video/mp4"
+        <video
+            class="top-video"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="auto"
+            aria-label="IBEX Rainwear promotional video"
         >
 
-        Browser kamu tidak mendukung video.
-
-    </video>
-
-</section>
-
-
-
-{{-- ==================================================
-     BANNER UTAMA
-================================================== --}}
-
-@include('partials.hero')
-
-
-
-{{-- ==================================================
-     NEW ARRIVALS
-================================================== --}}
-
-@include('partials.new-arrival')
-
-
-
-{{-- ==================================================
-     BANNER 2
-================================================== --}}
-
-<section class="home-banner">
-
-    <a
-        href="{{ url('/shop') }}"
-        class="home-banner-link"
-    >
-
-        <img
-            src="{{ asset('images/banner/banner2.jpg') }}"
-            alt="IBEX Rainwear"
-            class="home-banner-image"
-        >
-
-    </a>
-
-</section>
-
-
-
-{{-- ==================================================
-     RECOMMENDED PRODUCT
-================================================== --}}
-
-@include('partials.recommended')
-
-
-
-{{-- ==================================================
-     MEMBERSHIP
-================================================== --}}
-
-@include('partials.membership')
-
-
-
-{{-- ==================================================
-     MEMBER POPUP
-     HANYA UNTUK USER YANG BELUM LOGIN
-================================================== --}}
-
-@guest
-
-<div
-    id="memberPopup"
-    class="member-popup"
-    aria-hidden="true"
->
-
-
-    {{-- ==================================================
-         POPUP OVERLAY
-    ================================================== --}}
-
-    <div
-        class="member-popup-overlay"
-        onclick="closeMemberPopup()"
-    ></div>
-
-
-
-    {{-- ==================================================
-         POPUP CONTENT
-    ================================================== --}}
-
-    <div
-        class="member-popup-content"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="memberPopupTitle"
-    >
-
-
-        {{-- ==================================================
-             CLOSE BUTTON
-        ================================================== --}}
-
-        <button
-            type="button"
-            class="member-popup-close"
-            onclick="closeMemberPopup()"
-            aria-label="Close popup"
-        >
-            &times;
-        </button>
-
-
-
-        {{-- ==================================================
-             POPUP IMAGE
-        ================================================== --}}
-
-        <div class="member-popup-image">
-
-            <img
-                src="{{ asset('images/member-popup.jpg') }}"
-                alt="Become a Member"
+            <source
+                src="{{ asset('videos/banner.mp4') }}"
+                type="video/mp4"
             >
 
-        </div>
+            Browser kamu tidak mendukung video.
+
+        </video>
+
+    </section>
 
 
+    {{-- =========================================================
+         MAIN HERO BANNER
+    ========================================================== --}}
 
-        {{-- ==================================================
-             POPUP BODY
-        ================================================== --}}
-
-        <div class="member-popup-body">
-
-
-            <h3 id="memberPopupTitle">
-                Become a member to get exclusive offers
-            </h3>
+    @include('partials.hero')
 
 
+    {{-- =========================================================
+         NEW ARRIVALS
+         DATA DARI config/new_arrivals.php
+    ========================================================== --}}
 
-            {{-- ==================================================
-                 MEMBER BENEFITS
+    @include('partials.new-arrival')
+
+
+    {{-- =========================================================
+         SECOND HOME BANNER
+    ========================================================== --}}
+
+    <section class="home-banner">
+
+        <a
+            href="{{ route('new') }}"
+            class="home-banner-link"
+            aria-label="Lihat koleksi terbaru IBEX Rainwear"
+        >
+
+            <img
+                src="{{ asset('images/banner/banner2.jpg') }}"
+                alt="IBEX Rainwear - Koleksi Terbaru"
+                class="home-banner-image"
+                loading="lazy"
+            >
+
+        </a>
+
+    </section>
+
+
+    {{-- =========================================================
+         RECOMMENDED PRODUCTS
+    ========================================================== --}}
+
+    @include('partials.recommended')
+
+
+    {{-- =========================================================
+         MEMBERSHIP
+    ========================================================== --}}
+
+    @include('partials.membership')
+
+
+    {{-- =========================================================
+         MEMBER POPUP
+         HANYA UNTUK USER YANG BELUM LOGIN
+    ========================================================== --}}
+
+    @guest
+
+        <div
+            id="memberPopup"
+            class="member-popup"
+            aria-hidden="true"
+        >
+
+            {{-- =================================================
+                 POPUP OVERLAY
             ================================================== --}}
 
-            <div class="member-benefits">
+            <div
+                class="member-popup-overlay"
+                onclick="closeMemberPopup()"
+            ></div>
 
-                <p>
-                    Exclusive benefit for all members
-                </p>
 
-                <p>
-                    Free shipping
-                </p>
+            {{-- =================================================
+                 POPUP CONTENT
+            ================================================== --}}
 
-                <p>
-                    News on new collections
-                </p>
+            <div
+                class="member-popup-content"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="memberPopupTitle"
+            >
+
+                {{-- CLOSE BUTTON --}}
+
+                <button
+                    type="button"
+                    class="member-popup-close"
+                    onclick="closeMemberPopup()"
+                    aria-label="Tutup popup"
+                >
+                    &times;
+                </button>
+
+
+                {{-- =================================================
+                     POPUP IMAGE
+                ================================================== --}}
+
+                <div class="member-popup-image">
+
+                    <img
+                        src="{{ asset('images/member-popup.jpg') }}"
+                        alt="IBEX Rainwear Member"
+                        loading="lazy"
+                    >
+
+                </div>
+
+
+                {{-- =================================================
+                     POPUP BODY
+                ================================================== --}}
+
+                <div class="member-popup-body">
+
+                    <h3 id="memberPopupTitle">
+                        Become a member to get exclusive offers
+                    </h3>
+
+
+                    {{-- MEMBER BENEFITS --}}
+
+                    <div class="member-benefits">
+
+                        <p>
+                            Exclusive benefit for all members
+                        </p>
+
+                        <p>
+                            Free shipping
+                        </p>
+
+                        <p>
+                            News on new collections
+                        </p>
+
+                    </div>
+
+
+                    {{-- CREATE ACCOUNT --}}
+
+                    <a
+                        href="{{ route('register') }}"
+                        class="member-popup-button"
+                        onclick="markMemberPopupAsSeen()"
+                    >
+                        CREATE ACCOUNT
+                    </a>
+
+                </div>
 
             </div>
 
-
-
-            {{-- ==================================================
-                 CREATE ACCOUNT
-            ================================================== --}}
-
-            <a
-                href="{{ route('register') }}"
-                class="member-popup-button"
-                onclick="markMemberPopupAsSeen()"
-            >
-                CREATE ACCOUNT
-            </a>
-
         </div>
 
-    </div>
+    @endguest
 
 </div>
 
 
-
-{{-- ==================================================
+{{-- =========================================================
      MEMBER POPUP SCRIPT
-================================================== --}}
+========================================================= --}}
+
+@guest
 
 <script>
-
 document.addEventListener('DOMContentLoaded', function () {
 
     const popup = document.getElementById('memberPopup');
-
-    /*
-    |--------------------------------------------------------------------------
-    | Jika popup tidak ditemukan
-    |--------------------------------------------------------------------------
-    */
 
     if (!popup) {
         return;
@@ -231,20 +217,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Cek apakah popup sudah pernah dilihat
+    | CEK APAKAH POPUP SUDAH PERNAH DILIHAT
     |--------------------------------------------------------------------------
     */
 
-    const popupAlreadySeen =
-        localStorage.getItem('ibex_member_popup_seen');
+    const popupAlreadySeen = localStorage.getItem(
+        'ibex_member_popup_seen'
+    );
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | Jika sudah pernah dilihat
-    | Jangan tampilkan lagi
-    |--------------------------------------------------------------------------
-    */
 
     if (popupAlreadySeen === 'true') {
         return;
@@ -253,7 +233,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /*
     |--------------------------------------------------------------------------
-    | Tampilkan popup setelah 500ms
+    | TAMPILKAN POPUP
     |--------------------------------------------------------------------------
     */
 
@@ -272,9 +252,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
         /*
-        |--------------------------------------------------------------------------
-        | Tandai popup sudah pernah ditampilkan
-        |--------------------------------------------------------------------------
+        | Simpan status popup
         */
 
         localStorage.setItem(
@@ -287,7 +265,6 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 
-
 /*
 |--------------------------------------------------------------------------
 | TUTUP POPUP
@@ -296,8 +273,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
 function closeMemberPopup() {
 
-    const popup =
-        document.getElementById('memberPopup');
+    const popup = document.getElementById(
+        'memberPopup'
+    );
 
 
     if (!popup) {
@@ -305,29 +283,27 @@ function closeMemberPopup() {
     }
 
 
-    popup.classList.remove('active');
+    popup.classList.remove(
+        'active'
+    );
+
 
     popup.setAttribute(
         'aria-hidden',
         'true'
     );
 
+
     document.body.classList.remove(
         'popup-open'
     );
-
 }
-
 
 
 /*
 |--------------------------------------------------------------------------
-| CREATE ACCOUNT
+| SIMPAN STATUS POPUP
 |--------------------------------------------------------------------------
-|
-| Tandai popup sudah pernah dilihat sebelum
-| user masuk ke halaman register.
-|
 */
 
 function markMemberPopupAsSeen() {
@@ -338,10 +314,8 @@ function markMemberPopupAsSeen() {
     );
 
 }
-
 </script>
 
 @endguest
-
 
 @endsection

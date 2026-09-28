@@ -1,0 +1,714 @@
+/* =========================================================
+   IBEX RAINWEAR
+   NEW COLLECTION
+========================================================= */
+
+.ibex-new-page {
+    width: 100%;
+    min-height: 100vh;
+    background: #fff;
+    color: #111;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.ibex-new-header {
+    width: 100%;
+    padding: 55px 20px 40px;
+    background: #fff;
+    text-align: center;
+}
+
+.ibex-new-header-inner {
+    width: min(1200px, 100%);
+    margin: 0 auto;
+}
+
+.ibex-new-eyebrow {
+    display: block;
+    margin-bottom: 12px;
+    color: #e60012;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.ibex-new-header h1 {
+    margin: 0;
+    color: #111;
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+}
+
+.ibex-new-header p {
+    margin: 12px 0 0;
+    color: #777;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   PRODUCT SECTION
+========================================================= */
+
+.ibex-new-products {
+    width: 100%;
+    padding: 10px 0 70px;
+    background: #fff;
+}
+
+.ibex-new-products-container {
+    width: min(1200px, calc(100% - 60px));
+    margin: 0 auto;
+}
+
+
+/* =========================================================
+   PRODUCT GRID
+========================================================= */
+
+.ibex-new-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px 22px;
+}
+
+
+/* =========================================================
+   PRODUCT CARD
+========================================================= */
+
+.ibex-product-card {
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+    background: #fff;
+}
+
+.ibex-product-image-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    background: #f5f5f5;
+}
+
+.ibex-product-image-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.ibex-product-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform .35s ease;
+}
+
+.ibex-product-card:hover .ibex-product-image {
+    transform: scale(1.03);
+}
+
+
+/* =========================================================
+   BADGE
+========================================================= */
+
+.ibex-product-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 2;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 27px;
+    padding: 0 10px;
+
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+
+    background: #111;
+    color: #fff;
+}
+
+.ibex-product-badge.new {
+    background: #e60012;
+}
+
+.ibex-product-badge.bestseller {
+    background: #111;
+}
+
+
+/* =========================================================
+   WISHLIST
+========================================================= */
+
+.ibex-product-wishlist {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 3;
+
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 0;
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, .96);
+    color: #111;
+
+    text-decoration: none;
+    cursor: pointer;
+
+    font-size: 18px;
+
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+
+    transition:
+        color .2s ease,
+        transform .2s ease;
+}
+
+.ibex-product-wishlist:hover {
+    color: #e60012;
+    transform: scale(1.05);
+}
+
+
+/* =========================================================
+   PRODUCT CONTENT
+========================================================= */
+
+.ibex-product-content {
+    padding: 16px 2px 0;
+}
+
+.ibex-product-brand {
+    margin-bottom: 6px;
+
+    color: #999;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.ibex-product-name {
+    display: block;
+
+    min-height: 42px;
+
+    color: #111;
+
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+
+    text-decoration: none;
+
+    transition: color .2s ease;
+}
+
+.ibex-product-name:hover {
+    color: #e60012;
+}
+
+
+/* =========================================================
+   PRICE
+========================================================= */
+
+.ibex-product-price {
+    margin-top: 9px;
+
+    color: #111;
+
+    font-size: 15px;
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   PREMIUM NOTE
+========================================================= */
+
+.ibex-premium-note {
+    margin-top: 12px;
+    padding: 10px 11px;
+
+    background: #fafafa;
+    border: 1px solid #eee;
+}
+
+.ibex-premium-note-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: #333;
+
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.ibex-premium-crown {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 18px;
+    height: 18px;
+
+    flex-shrink: 0;
+
+    color: #111;
+}
+
+.ibex-premium-note-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 8px;
+
+    margin-top: 6px;
+
+    color: #777;
+
+    font-size: 10px;
+}
+
+.ibex-premium-note-bottom strong {
+    color: #e60012;
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   PRODUCT META
+========================================================= */
+
+.ibex-product-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: 13px;
+
+    color: #777;
+
+    font-size: 10px;
+}
+
+.ibex-product-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.ibex-product-meta i {
+    color: #555;
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+
+.ibex-product-actions {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    margin-top: 15px;
+}
+
+.ibex-detail-button {
+    flex: 1;
+
+    min-height: 39px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 12px;
+
+    border: 1px solid #222;
+
+    background: #fff;
+    color: #111;
+
+    font-size: 11px;
+    font-weight: 500;
+
+    text-decoration: none;
+
+    transition:
+        background .2s ease,
+        color .2s ease;
+}
+
+.ibex-detail-button:hover {
+    background: #111;
+    color: #fff;
+}
+
+.ibex-cart-form {
+    margin: 0;
+}
+
+.ibex-cart-button {
+    width: 39px;
+    height: 39px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border: 1px solid #111;
+
+    background: #111;
+    color: #fff;
+
+    text-decoration: none;
+
+    cursor: pointer;
+
+    font-size: 13px;
+
+    transition:
+        background .2s ease,
+        color .2s ease,
+        border-color .2s ease;
+}
+
+.ibex-cart-button:hover {
+    background: #e60012;
+    border-color: #e60012;
+}
+
+.ibex-cart-button.disabled,
+.ibex-cart-button:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   EMPTY STATE
+========================================================= */
+
+.ibex-new-empty {
+    padding: 100px 20px;
+
+    text-align: center;
+}
+
+.ibex-new-empty-icon {
+    margin-bottom: 18px;
+
+    color: #aaa;
+
+    font-size: 34px;
+}
+
+.ibex-new-empty h2 {
+    margin: 0;
+
+    color: #222;
+
+    font-size: 22px;
+    font-weight: 500;
+}
+
+.ibex-new-empty p {
+    margin: 9px 0 0;
+
+    color: #888;
+
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   PREMIUM BANNER
+========================================================= */
+
+.ibex-premium-banner {
+    width: 100%;
+
+    margin-top: 10px;
+
+    padding: 25px 0;
+
+    background: #111;
+    color: #fff;
+}
+
+.ibex-premium-banner-inner {
+    width: min(1200px, calc(100% - 60px));
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+
+    gap: 18px;
+}
+
+.ibex-premium-banner-icon {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    border: 1px solid #444;
+    border-radius: 50%;
+
+    font-size: 15px;
+}
+
+.ibex-premium-banner-content {
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 4px;
+}
+
+.ibex-premium-banner-content strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ibex-premium-banner-content span {
+    color: #aaa;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.ibex-premium-banner-button {
+    min-height: 39px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 0 17px;
+
+    border: 1px solid #fff;
+
+    background: #fff;
+    color: #111;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    text-decoration: none;
+
+    white-space: nowrap;
+
+    transition:
+        background .2s ease,
+        color .2s ease;
+}
+
+.ibex-premium-banner-button:hover {
+    background: #e60012;
+    border-color: #e60012;
+    color: #fff;
+}
+
+.ibex-premium-active {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    color: #fff;
+
+    font-size: 11px;
+    font-weight: 500;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1000px) {
+
+    .ibex-new-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 700px) {
+
+    .ibex-new-header {
+        padding: 40px 20px 30px;
+    }
+
+    .ibex-new-header h1 {
+        font-size: 28px;
+    }
+
+    .ibex-new-products-container {
+        width: min(100% - 30px, 600px);
+    }
+
+    .ibex-new-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px 14px;
+    }
+
+    .ibex-product-content {
+        padding-top: 12px;
+    }
+
+    .ibex-product-name {
+        font-size: 13px;
+    }
+
+    .ibex-product-price {
+        font-size: 14px;
+    }
+
+    .ibex-premium-note {
+        padding: 9px;
+    }
+
+    .ibex-premium-note-top {
+        font-size: 9px;
+    }
+
+    .ibex-premium-note-bottom {
+        font-size: 9px;
+    }
+
+    .ibex-premium-note-bottom strong {
+        font-size: 10px;
+    }
+
+    .ibex-product-meta {
+        display: none;
+    }
+
+    .ibex-premium-banner-inner {
+        width: min(100% - 30px, 600px);
+        flex-wrap: wrap;
+    }
+
+    .ibex-premium-banner-content {
+        min-width: 0;
+    }
+
+    .ibex-premium-banner-button {
+        width: 100%;
+    }
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 450px) {
+
+    .ibex-new-header h1 {
+        font-size: 25px;
+    }
+
+    .ibex-new-header p {
+        font-size: 12px;
+    }
+
+    .ibex-new-grid {
+        gap: 20px 10px;
+    }
+
+    .ibex-product-badge {
+        top: 9px;
+        left: 9px;
+
+        min-height: 23px;
+        padding: 0 7px;
+
+        font-size: 8px;
+    }
+
+    .ibex-product-wishlist {
+        top: 9px;
+        right: 9px;
+
+        width: 34px;
+        height: 34px;
+
+        font-size: 15px;
+    }
+
+    .ibex-product-brand {
+        font-size: 8px;
+    }
+
+    .ibex-product-name {
+        min-height: 39px;
+        font-size: 12px;
+    }
+
+    .ibex-product-price {
+        font-size: 13px;
+    }
+
+    .ibex-detail-button {
+        font-size: 10px;
+    }
+
+    .ibex-cart-button {
+        width: 36px;
+        height: 36px;
+    }
+
+}

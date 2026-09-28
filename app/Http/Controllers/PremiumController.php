@@ -5,8 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Membership;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
-use Midtrans\Config;
-use Midtrans\Snap;
 
 class PremiumController extends Controller
 {
@@ -22,7 +20,7 @@ class PremiumController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | HANYA MEMBER BIASA YANG BOLEH UPGRADE
+        | CEK ROLE USER
         |--------------------------------------------------------------------------
         */
 
@@ -60,8 +58,12 @@ class PremiumController extends Controller
 
     /*
     |--------------------------------------------------------------------------
-    | BUAT PEMBAYARAN PREMIUM
+    | MEMBUAT PEMBAYARAN DEMO
     |--------------------------------------------------------------------------
+    |
+    | Untuk sementara belum menggunakan Midtrans.
+    | Transaksi hanya disimpan sebagai pending.
+    |
     */
 
     public function createPayment(Request $request)
@@ -70,7 +72,7 @@ class PremiumController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | HANYA MEMBER YANG BOLEH MEMBELI PREMIUM
+        | HANYA MEMBER
         |--------------------------------------------------------------------------
         */
 
@@ -89,10 +91,6 @@ class PremiumController extends Controller
         |--------------------------------------------------------------------------
         | HARGA PREMIUM
         |--------------------------------------------------------------------------
-        |
-        | Rp10.000
-        | Masa aktif 8 bulan
-        |
         */
 
         $price = 10000;
@@ -100,7 +98,7 @@ class PremiumController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | ORDER ID UNIK
+        | ORDER ID DEMO
         |--------------------------------------------------------------------------
         */
 
@@ -129,6 +127,13 @@ class PremiumController extends Controller
 
             'payment_status' => 'pending',
 
+            /*
+             * Untuk sementara field ini digunakan
+             * sebagai nomor transaksi demo.
+             *
+             * Nanti ketika Midtrans resmi digunakan,
+             * field ini akan menjadi Midtrans Order ID.
+             */
             'midtrans_order_id' => $orderId,
 
         ]);
@@ -136,119 +141,141 @@ class PremiumController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | KONFIGURASI MIDTRANS
+        | TAMPILKAN PAYMENT DEMO
         |--------------------------------------------------------------------------
         */
 
-        Config::$serverKey = config('midtrans.server_key');
+        return view('premium.payment', [
 
-        Config::$isProduction = config(
-            'midtrans.is_production',
-            false
-        );
+            'membership' => $membership,
 
-        Config::$isSanitized = true;
+        ]);
+    }
 
-        Config::$is3ds = true;
+
+    /*
+    |--------------------------------------------------------------------------
+    | PROSES PEMBAYARAN DEMO
+    |--------------------------------------------------------------------------
+    |
+    | Simulasi pembayaran berhasil.
+    |
+    */
+
+    public function processDemoPayment(Request $request)
+    {
+        $user = auth()->user();
+
+        /*
+        |--------------------------------------------------------------------------
+        | VALIDASI
+        |--------------------------------------------------------------------------
+        */
+
+        $validated = $request->validate([
+
+            'membership_id' => [
+                'required',
+                'integer',
+            ],
+
+            'payment_method' => [
+                'required',
+                'in:qris,va,ewallet,card',
+            ],
+
+        ]);
 
 
         /*
         |--------------------------------------------------------------------------
-        | DATA CUSTOMER
+        | CARI MEMBERSHIP
         |--------------------------------------------------------------------------
         */
 
-        $firstName = $user->first_name
-            ?: $user->name
-            ?: 'IBEX';
-
-        $lastName = $user->last_name ?: '';
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | PARAMETER MIDTRANS
-        |--------------------------------------------------------------------------
-        */
-
-        $params = [
-
-            'transaction_details' => [
-
-                'order_id' => $orderId,
-
-                'gross_amount' => $price,
-
-            ],
-
-            'customer_details' => [
-
-                'first_name' => $firstName,
-
-                'last_name' => $lastName,
-
-                'email' => $user->email,
-
-                'phone' => $user->cell_phone,
-
-            ],
-
-            'item_details' => [
-
-                [
-
-                    'id' => 'IBEX-PREMIUM-8-MONTHS',
-
-                    'price' => $price,
-
-                    'quantity' => 1,
-
-                    'name' => 'IBEX Premium Membership 8 Bulan',
-
-                ],
-
-            ],
-
-        ];
+        $membership = Membership::where('id', $validated['membership_id'])
+            ->where('user_id', $user->id)
+            ->where('status', 'pending')
+            ->first();
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | BUAT SNAP TOKEN
-        |--------------------------------------------------------------------------
-        */
+        if (!$membership) {
 
-        try {
-
-            $snapToken = Snap::getSnapToken($params);
-
-        } catch (\Throwable $e) {
-
-            $membership->update([
-
-                'status' => 'cancelled',
-
-                'payment_status' => 'failed',
-
-            ]);
-
-            return back()
+            return redirect()
+                ->route('premium.upgrade')
                 ->with(
                     'error',
-                    'Gagal membuat pembayaran. Silakan coba lagi.'
+                    'Data pembayaran tidak ditemukan atau sudah diproses.'
                 );
         }
 
 
         /*
         |--------------------------------------------------------------------------
-        | TAMPILKAN HALAMAN PEMBAYARAN
+        | AKTIFKAN PREMIUM
         |--------------------------------------------------------------------------
         */
 
-        return view('premium.payment', [
+        $membership->update([
 
-            'snapToken' => $snapToken,
+            'status' => 'active',
+
+            'payment_status' => 'paid',
+
+            'started_at' => now(),
+
+            'expired_at' => now()->addMonths(8),
+
+        ]);
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | REDIRECT KE SUCCESS
+        |--------------------------------------------------------------------------
+        */
+
+        return redirect()
+            ->route(
+                'premium.payment.success',
+                $membership->id
+            )
+            ->with(
+                'success',
+                'Pembayaran Premium berhasil.'
+            );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | HALAMAN PEMBAYARAN BERHASIL
+    |--------------------------------------------------------------------------
+    */
+
+    public function paymentSuccess($membershipId)
+    {
+        $user = auth()->user();
+
+        /*
+        |--------------------------------------------------------------------------
+        | CARI MEMBERSHIP
+        |--------------------------------------------------------------------------
+        */
+
+        $membership = Membership::where('id', $membershipId)
+            ->where('user_id', $user->id)
+            ->where('status', 'active')
+            ->firstOrFail();
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | TAMPILKAN SUCCESS
+        |--------------------------------------------------------------------------
+        */
+
+        return view('premium.success', [
 
             'membership' => $membership,
 
