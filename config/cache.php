@@ -22,9 +22,9 @@ return [
     | Cache Stores
     |--------------------------------------------------------------------------
     |
-    | Here you may define all of the cache "stores" for your application as
-    | well as their drivers. You may even define multiple stores for the
-    | same cache driver to group types of items stored in your caches.
+    | Here you may define all of the "stores" for your application as
+    | well as their drivers. You may even define multiple stores for
+    | the same cache driver to group types of items stored in your caches.
     |
     | Supported drivers: "array", "database", "file", "memcached",
     |                    "redis", "dynamodb", "storage", "octane",
@@ -52,6 +52,12 @@ return [
             'path' => storage_path('framework/cache/data'),
             'lock_path' => storage_path('framework/cache/data'),
         ],
+
+        /*
+        |--------------------------------------------------------------------------
+        | Storage Cache
+        |--------------------------------------------------------------------------
+        */
 
         'storage' => [
             'driver' => 'storage',
@@ -118,7 +124,10 @@ return [
     |
     */
 
-    'prefix' => env('CACHE_PREFIX', Str::slug((string) env('APP_NAME', 'laravel')).'-cache-'),
+    'prefix' => env(
+        'CACHE_PREFIX',
+        Str::slug((string) env('APP_NAME', 'laravel')) . '-cache-'
+    ),
 
     /*
     |--------------------------------------------------------------------------

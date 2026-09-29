@@ -1,6 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Auth\LoginController;
@@ -12,10 +14,24 @@ use App\Http\Controllers\PremiumController;
 use App\Http\Controllers\WishlistController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\FlashSaleController;
-
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 
 use App\Models\Product;
+use App\Models\Agent;
+use App\Models\User;
+
+/*
+|--------------------------------------------------------------------------
+| AUTH ROUTES
+|--------------------------------------------------------------------------
+|
+| Kalau routes/auth.php memang dipakai untuk Breeze/Fortify, biarkan.
+| Kalau login/register custom kamu sudah di bawah, routes/auth.php
+| tidak wajib dipanggil.
+|
+*/
+
+// require __DIR__ . '/auth.php';
 
 
 /*
@@ -44,7 +60,6 @@ Route::post('/register', [
     RegisterController::class,
     'register',
 ])->name('register.store');
-
 
 Route::get('/login', [
     LoginController::class,
@@ -168,10 +183,9 @@ Route::middleware('auth')->group(function () {
 Route::get('/cuci-gudang', function () {
 
     if (!Auth::check()) {
-        return redirect()
-            ->route('login', [
-                'redirect' => url()->full(),
-            ]);
+        return redirect()->route('login', [
+            'redirect' => url()->full(),
+        ]);
     }
 
     $user = Auth::user();
@@ -194,18 +208,6 @@ Route::get('/cuci-gudang', function () {
 |--------------------------------------------------------------------------
 | FLASH SALE
 |--------------------------------------------------------------------------
-|
-| Flash Sale hanya dapat digunakan oleh Premium.
-|
-| Guest:
-|   Navbar mengarahkan ke Login.
-|
-| Member biasa:
-|   Navbar mengarahkan ke Upgrade Premium.
-|
-| Premium:
-|   Masuk ke halaman Flash Sale.
-|
 */
 
 Route::get('/flash-sale', [
@@ -276,7 +278,7 @@ Route::post('/upgrade-to-agen', function () {
         ->route('dashboard.agen')
         ->with(
             'success',
-            'Selamat! Anda sekarang adalah Agen IBEX Rainwear! 🎉'
+            'Selamat! Anda sekarang adalah Agen IBEX Rainwear!'
         );
 
 })
@@ -286,94 +288,18 @@ Route::post('/upgrade-to-agen', function () {
 
 /*
 |--------------------------------------------------------------------------
-| ADMIN - PRODUCTS
-|--------------------------------------------------------------------------
-|
-| Admin dapat:
-| - Melihat produk
-| - Menambah produk
-| - Melihat detail produk
-| - Edit produk
-| - Menghapus produk
-| - Toggle NEW
-| - Toggle status
-| - Restock
-| - Mengatur Flash Sale Premium
-|
-*/
-
-Route::middleware(['auth', 'admin'])
-    ->prefix('admin')
-    ->name('admin.')
-    ->group(function () {
-
-        /*
-        |--------------------------------------------------------------------------
-        | PRODUCTS
-        |--------------------------------------------------------------------------
-        */
-
-        Route::resource(
-            'products',
-            AdminProductController::class
-        );
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | TOGGLE NEW
-        |--------------------------------------------------------------------------
-        */
-
-        Route::post(
-            '/products/{product}/toggle-new',
-            [
-                AdminProductController::class,
-                'toggleNew',
-            ]
-        )->name('products.toggle-new');
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | TOGGLE STATUS
-        |--------------------------------------------------------------------------
-        */
-
-        Route::post(
-            '/products/{product}/toggle-status',
-            [
-                AdminProductController::class,
-                'toggleStatus',
-            ]
-        )->name('products.toggle-status');
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | RESTOCK
-        |--------------------------------------------------------------------------
-        */
-
-        Route::post(
-            '/products/{product}/restock',
-            [
-                AdminProductController::class,
-                'restock',
-            ]
-        )->name('products.restock');
-
-    });
-
-
-/*
-|--------------------------------------------------------------------------
 | NEW COLLECTION
 |--------------------------------------------------------------------------
 */
 
 Route::get('/new', function () {
-    return view('new.index');
+
+    $products = config('new_arrivals', []);
+
+    return view('new', [
+        'products' => $products,
+    ]);
+
 })->name('new');
 
 
@@ -382,18 +308,12 @@ Route::get('/new', function () {
 | PRODUCT DETAIL
 |--------------------------------------------------------------------------
 |
-| Database menjadi sumber utama produk dan stok.
-| Config new_arrivals hanya menjadi fallback.
+| Database menjadi sumber utama.
+| Config new_arrivals menjadi fallback.
 |
 */
 
 Route::get('/product/{product}', function ($product) {
-
-    /*
-    |--------------------------------------------------------------------------
-    | DATABASE
-    |--------------------------------------------------------------------------
-    */
 
     $productModel = Product::query()
         ->where('slug', $product)
@@ -406,13 +326,6 @@ Route::get('/product/{product}', function ($product) {
         ]);
     }
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | FALLBACK CONFIG
-    |--------------------------------------------------------------------------
-    */
-
     $newArrival = collect(
         config('new_arrivals', [])
     )->first(function ($item) use ($product) {
@@ -423,17 +336,9 @@ Route::get('/product/{product}', function ($product) {
 
     });
 
-
     if (!$newArrival) {
         abort(404);
     }
-
-
-    /*
-    |--------------------------------------------------------------------------
-    | MODEL SEMENTARA
-    |--------------------------------------------------------------------------
-    */
 
     $productModel = new Product();
 
@@ -472,9 +377,7 @@ Route::get('/product/{product}', function ($product) {
         ?? 'Tersedia';
 
     $productModel->status = true;
-
     $productModel->is_new = true;
-
 
     return view('product.detail', [
         'product' => $productModel,
@@ -485,11 +388,22 @@ Route::get('/product/{product}', function ($product) {
 
 /*
 |--------------------------------------------------------------------------
-| AUTHENTICATED SHOPPING
+| AUTHENTICATED USER
 |--------------------------------------------------------------------------
 */
 
 Route::middleware('auth')->group(function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | USER DASHBOARD
+    |--------------------------------------------------------------------------
+    */
+
+    Route::get('/dashboard-user', function () {
+        return view('dashboard');
+    })->name('user.dashboard');
+
 
     /*
     |--------------------------------------------------------------------------
@@ -502,12 +416,10 @@ Route::middleware('auth')->group(function () {
         'index',
     ])->name('wishlist.index');
 
-
     Route::post('/wishlist/{product}/toggle', [
         WishlistController::class,
         'toggle',
     ])->name('wishlist.toggle');
-
 
     Route::delete('/wishlist/{product}', [
         WishlistController::class,
@@ -536,12 +448,6 @@ Route::middleware('auth')->group(function () {
         $cart = $cartModel->items ?? [];
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | SINKRONKAN STOK CART
-        |--------------------------------------------------------------------------
-        */
-
         foreach ($cart as $slug => &$item) {
 
             $product = Product::query()
@@ -564,19 +470,12 @@ Route::middleware('auth')->group(function () {
 
         unset($item);
 
-
         $cartModel->update([
             'items' => $cart,
         ]);
 
         session()->put('cart', $cart);
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | TOTAL
-        |--------------------------------------------------------------------------
-        */
 
         $total = collect($cart)->sum(function ($item) {
 
@@ -623,30 +522,16 @@ Route::middleware('auth')->group(function () {
         );
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | DATABASE
-        |--------------------------------------------------------------------------
-        */
-
         $productModel = Product::query()
             ->where('slug', $product)
             ->where('status', true)
             ->first();
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | FALLBACK CONFIG
-        |--------------------------------------------------------------------------
-        */
-
         if ($productModel) {
 
             $slug = $productModel->slug;
-
             $name = $productModel->name;
-
             $brand = 'IBEX Rainwear';
 
             $image =
@@ -671,11 +556,9 @@ Route::middleware('auth')->group(function () {
 
             });
 
-
             if (!$newArrival) {
                 abort(404);
             }
-
 
             $slug =
                 $newArrival['slug']
@@ -701,12 +584,6 @@ Route::middleware('auth')->group(function () {
         }
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | CEK STOK
-        |--------------------------------------------------------------------------
-        */
-
         if ($stock <= 0) {
 
             return back()->with(
@@ -715,12 +592,6 @@ Route::middleware('auth')->group(function () {
             );
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | CART
-        |--------------------------------------------------------------------------
-        */
 
         $cartModel = $user->cart()->first();
 
@@ -733,12 +604,6 @@ Route::middleware('auth')->group(function () {
 
         $cart = $cartModel->items ?? [];
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | QUANTITY
-        |--------------------------------------------------------------------------
-        */
 
         $currentQuantity =
             isset($cart[$slug])
@@ -757,12 +622,6 @@ Route::middleware('auth')->group(function () {
             );
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | UPDATE ITEM
-        |--------------------------------------------------------------------------
-        */
 
         if (isset($cart[$slug])) {
 
@@ -795,20 +654,11 @@ Route::middleware('auth')->group(function () {
         }
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | SIMPAN
-        |--------------------------------------------------------------------------
-        */
-
         $cartModel->update([
             'items' => $cart,
         ]);
 
-        session()->put(
-            'cart',
-            $cart
-        );
+        session()->put('cart', $cart);
 
 
         return back()->with(
@@ -859,12 +709,6 @@ Route::middleware('auth')->group(function () {
         }
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | DATABASE
-        |--------------------------------------------------------------------------
-        */
-
         $productModel = Product::query()
             ->where('slug', $product)
             ->where('status', true)
@@ -887,12 +731,6 @@ Route::middleware('auth')->group(function () {
 
         } else {
 
-            /*
-            |--------------------------------------------------------------------------
-            | FALLBACK CONFIG
-            |--------------------------------------------------------------------------
-            */
-
             $newArrival = collect(
                 config('new_arrivals', [])
             )->first(function ($item) use ($product) {
@@ -903,7 +741,6 @@ Route::middleware('auth')->group(function () {
 
             });
 
-
             if (!$newArrival) {
 
                 unset($cart[$product]);
@@ -912,10 +749,7 @@ Route::middleware('auth')->group(function () {
                     'items' => $cart,
                 ]);
 
-                session()->put(
-                    'cart',
-                    $cart
-                );
+                session()->put('cart', $cart);
 
                 return redirect()
                     ->route('cart.index')
@@ -929,12 +763,6 @@ Route::middleware('auth')->group(function () {
                 (int) ($newArrival['stock'] ?? 100);
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | CEK STOK
-        |--------------------------------------------------------------------------
-        */
 
         if ($stock <= 0) {
 
@@ -958,12 +786,6 @@ Route::middleware('auth')->group(function () {
         }
 
 
-        /*
-        |--------------------------------------------------------------------------
-        | UPDATE
-        |--------------------------------------------------------------------------
-        */
-
         $cart[$product]['quantity'] =
             $quantity;
 
@@ -975,10 +797,7 @@ Route::middleware('auth')->group(function () {
             'items' => $cart,
         ]);
 
-        session()->put(
-            'cart',
-            $cart
-        );
+        session()->put('cart', $cart);
 
 
         return redirect()
@@ -993,7 +812,7 @@ Route::middleware('auth')->group(function () {
 
     /*
     |--------------------------------------------------------------------------
-    | REMOVE PRODUCT
+    | REMOVE CART ITEM
     |--------------------------------------------------------------------------
     */
 
@@ -1004,8 +823,7 @@ Route::middleware('auth')->group(function () {
         $cartModel = $user->cart()->first();
 
         if (!$cartModel) {
-            return redirect()
-                ->route('cart.index');
+            return redirect()->route('cart.index');
         }
 
         $cart = $cartModel->items ?? [];
@@ -1016,10 +834,7 @@ Route::middleware('auth')->group(function () {
             'items' => $cart,
         ]);
 
-        session()->put(
-            'cart',
-            $cart
-        );
+        session()->put('cart', $cart);
 
 
         return redirect()
@@ -1110,12 +925,8 @@ Route::middleware('auth')->group(function () {
 
 
         $selected = collect($selected)
-            ->map(
-                fn ($slug) => (string) $slug
-            )
-            ->filter(
-                fn ($slug) => $slug !== ''
-            )
+            ->map(fn ($slug) => (string) $slug)
+            ->filter(fn ($slug) => $slug !== '')
             ->unique()
             ->values();
 
@@ -1133,11 +944,9 @@ Route::middleware('auth')->group(function () {
 
         $selectedCart = [];
 
-
         foreach ($selected as $slug) {
 
             if (isset($cart[$slug])) {
-
                 $selectedCart[$slug] =
                     $cart[$slug];
             }
@@ -1154,12 +963,6 @@ Route::middleware('auth')->group(function () {
                 );
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | UPDATE STOK DAN DATA PRODUK
-        |--------------------------------------------------------------------------
-        */
 
         foreach ($selectedCart as $slug => &$item) {
 
@@ -1183,12 +986,6 @@ Route::middleware('auth')->group(function () {
 
         unset($item);
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | TOTAL
-        |--------------------------------------------------------------------------
-        */
 
         $total = collect($selectedCart)
             ->sum(function ($item) {
@@ -1252,23 +1049,11 @@ Route::middleware('auth')->group(function () {
 
 Route::get('/checkout/{product}', function ($product) {
 
-    /*
-    |--------------------------------------------------------------------------
-    | DATABASE
-    |--------------------------------------------------------------------------
-    */
-
     $productModel = Product::query()
         ->where('slug', $product)
         ->where('status', true)
         ->first();
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | FALLBACK CONFIG
-    |--------------------------------------------------------------------------
-    */
 
     if (!$productModel) {
 
@@ -1325,28 +1110,15 @@ Route::get('/checkout/{product}', function ($product) {
             ?? 'Tersedia';
 
         $productModel->status = true;
-
         $productModel->is_new = true;
     }
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | QUANTITY
-    |--------------------------------------------------------------------------
-    */
 
     $quantity = max(
         1,
         (int) request('quantity', 1)
     );
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | CEK STOK
-    |--------------------------------------------------------------------------
-    */
 
     if ($productModel->stock < $quantity) {
 
@@ -1369,6 +1141,382 @@ Route::get('/checkout/{product}', function ($product) {
 
 /*
 |--------------------------------------------------------------------------
+| ADMIN AREA
+|--------------------------------------------------------------------------
+|
+| Admin biasa + Super Admin
+|
+*/
+
+Route::middleware(['auth', 'admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        /*
+        |--------------------------------------------------------------------------
+        | DASHBOARD
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/dashboard', [
+            \App\Http\Controllers\Admin\DashboardController::class,
+            'index',
+        ])->name('dashboard');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | PRODUCTS
+        |--------------------------------------------------------------------------
+        */
+
+        Route::resource(
+            'products',
+            \App\Http\Controllers\Admin\ProductController::class
+        );
+
+
+        Route::post(
+            '/products/{product}/toggle-new',
+            [
+                \App\Http\Controllers\Admin\ProductController::class,
+                'toggleNew',
+            ]
+        )->name('products.toggle-new');
+
+
+        Route::post(
+            '/products/{product}/toggle-status',
+            [
+                \App\Http\Controllers\Admin\ProductController::class,
+                'toggleStatus',
+            ]
+        )->name('products.toggle-status');
+
+
+        Route::post(
+            '/products/{product}/restock',
+            [
+                \App\Http\Controllers\Admin\ProductController::class,
+                'restock',
+            ]
+        )->name('products.restock');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | CATEGORIES
+        |--------------------------------------------------------------------------
+        */
+
+        Route::resource(
+            'categories',
+            \App\Http\Controllers\Admin\CategoryController::class
+        );
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | ORDERS
+        |--------------------------------------------------------------------------
+        */
+
+        Route::resource(
+            'orders',
+            \App\Http\Controllers\Admin\OrderController::class
+        )->only([
+            'index',
+            'show',
+            'update',
+        ]);
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | ORDER EXPORT
+        |--------------------------------------------------------------------------
+        */
+
+        Route::get('/orders/export', function () {
+
+            $orders = \App\Models\Order::with('user')
+                ->orderBy('created_at', 'desc')
+                ->get();
+
+            $filename =
+                'orders-' .
+                date('Y-m-d-H-i-s') .
+                '.csv';
+
+
+            $headers = [
+                'Content-Type' => 'text/csv',
+                'Content-Disposition' =>
+                    'attachment; filename="' .
+                    $filename .
+                    '"',
+            ];
+
+
+            $callback = function () use ($orders) {
+
+                $file = fopen(
+                    'php://output',
+                    'w'
+                );
+
+
+                fputcsv($file, [
+                    'No',
+                    'Order Number',
+                    'Customer',
+                    'Email',
+                    'Total',
+                    'Payment Method',
+                    'Payment Status',
+                    'Status',
+                    'Created At',
+                ]);
+
+
+                foreach ($orders as $index => $order) {
+
+                    fputcsv($file, [
+                        $index + 1,
+                        $order->order_number ?? '-',
+                        $order->user->name ?? '-',
+                        $order->user->email ?? '-',
+                        $order->total_amount ?? 0,
+                        $order->payment_method ?? '-',
+                        $order->payment_status ?? '-',
+                        $order->status ?? '-',
+                        $order->created_at
+                            ? $order->created_at->format(
+                                'Y-m-d H:i:s'
+                            )
+                            : '-',
+                    ]);
+                }
+
+
+                fclose($file);
+            };
+
+
+            return Response::stream(
+                $callback,
+                200,
+                $headers
+            );
+
+        })->name('orders.export');
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | CONTACT
+        |--------------------------------------------------------------------------
+        */
+
+        Route::resource(
+            'contacts',
+            \App\Http\Controllers\Admin\ContactController::class
+        )->only([
+            'index',
+            'show',
+            'destroy',
+        ]);
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | SUPER ADMIN
+        |--------------------------------------------------------------------------
+        */
+
+        Route::middleware([
+            \App\Http\Middleware\SuperAdminMiddleware::class,
+        ])->group(function () {
+
+            /*
+            |--------------------------------------------------------------------------
+            | CUSTOMERS
+            |--------------------------------------------------------------------------
+            */
+
+            Route::resource(
+                'customers',
+                \App\Http\Controllers\Admin\CustomerController::class
+            )->only([
+                'index',
+                'show',
+            ]);
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | AGENTS
+            |--------------------------------------------------------------------------
+            */
+
+            Route::resource(
+                'agents',
+                \App\Http\Controllers\Admin\AgentController::class
+            );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | AGENT RESET PASSWORD
+            |--------------------------------------------------------------------------
+            */
+
+            Route::post(
+                '/agents/{agent}/reset-password',
+                function (Agent $agent) {
+
+                    $newPassword = 'Agent@12345';
+
+                    if ($agent->user) {
+
+                        $agent->user->update([
+                            'password' =>
+                                Hash::make($newPassword),
+
+                            'password_changed_at' =>
+                                now(),
+                        ]);
+
+                    } elseif (!empty($agent->user_id)) {
+
+                        $user =
+                            User::find($agent->user_id);
+
+                        if ($user) {
+
+                            $user->update([
+                                'password' =>
+                                    Hash::make($newPassword),
+
+                                'password_changed_at' =>
+                                    now(),
+                            ]);
+                        }
+                    }
+
+
+                    return back()->with(
+                        'success',
+                        'Password agent berhasil direset. Password baru: ' .
+                        $newPassword
+                    );
+
+                }
+            )->name('agents.reset-password');
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | ADMIN ACCOUNTS
+            |--------------------------------------------------------------------------
+            */
+
+            Route::resource(
+                'admins',
+                \App\Http\Controllers\Admin\AdminController::class
+            );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | ADMIN RESET PASSWORD
+            |--------------------------------------------------------------------------
+            */
+
+            Route::post(
+                '/admins/{user}/reset-password',
+                function (User $user) {
+
+                    $newPassword = 'Admin@12345';
+
+                    $user->update([
+                        'password' =>
+                            Hash::make($newPassword),
+
+                        'password_changed_at' =>
+                            now(),
+                    ]);
+
+
+                    return back()->with(
+                        'success',
+                        'Password admin berhasil direset. Password baru: ' .
+                        $newPassword
+                    );
+
+                }
+            )->name('admins.reset-password');
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | BANNER
+            |--------------------------------------------------------------------------
+            */
+
+            Route::resource(
+                'banners',
+                \App\Http\Controllers\Admin\BannerController::class
+            );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | FAQ
+            |--------------------------------------------------------------------------
+            */
+
+            Route::resource(
+                'faqs',
+                \App\Http\Controllers\Admin\FAQController::class
+            );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | INFORMATION
+            |--------------------------------------------------------------------------
+            */
+
+            Route::resource(
+                'information',
+                \App\Http\Controllers\Admin\InformationPageController::class
+            );
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | ADMIN CART
+            |--------------------------------------------------------------------------
+            */
+
+            Route::resource(
+                'cart',
+                \App\Http\Controllers\Admin\CartController::class
+            )->only([
+                'index',
+                'show',
+                'destroy',
+            ]);
+
+        });
+
+    });
+
+
+/*
+|--------------------------------------------------------------------------
 | FOOTER PAGES
 |--------------------------------------------------------------------------
 */
@@ -1377,27 +1525,33 @@ Route::get('/shipping', function () {
     return view('footer.shipping');
 })->name('shipping');
 
-
 Route::get('/size-guide', function () {
     return view('footer.size-guide');
 })->name('size-guide');
-
 
 Route::get('/terms', function () {
     return view('footer.terms');
 })->name('terms');
 
-
 Route::get('/privacy-policy', function () {
     return view('footer.privacy');
 })->name('privacy');
-
 
 Route::get('/refund-policy', function () {
     return view('footer.refund-policy');
 })->name('refund-policy');
 
-
 Route::get('/faq', function () {
     return view('footer.faq');
 })->name('faq');
+
+
+/*
+|--------------------------------------------------------------------------
+| FALLBACK
+|--------------------------------------------------------------------------
+*/
+
+Route::fallback(function () {
+    abort(404);
+});

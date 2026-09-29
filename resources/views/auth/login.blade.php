@@ -11,17 +11,14 @@
         ================================================== --}}
         <div class="ibex-login-left">
 
-            {{-- GAMBAR DI BELAKANG --}}
             <img
                 src="{{ asset('images/login.png') }}"
                 alt="IBEX Rainwear"
                 class="ibex-login-image"
             >
 
-            {{-- OVERLAY GELAP --}}
             <div class="ibex-login-overlay"></div>
 
-            {{-- TULISAN DI ATAS GAMBAR --}}
             <div class="ibex-login-left-content">
 
                 <span class="ibex-login-eyebrow">
@@ -38,7 +35,6 @@
                     belanja sesuai dengan status membership kamu.
                 </p>
 
-                {{-- ROLE --}}
                 <div class="ibex-login-roles">
 
                     {{-- MEMBER --}}
@@ -95,7 +91,6 @@
         ================================================== --}}
         <div class="ibex-login-right">
 
-            {{-- HEADER --}}
             <div class="ibex-login-header">
 
                 <span>
@@ -396,9 +391,7 @@
 
 
             <a
-                href="{{ route('google.redirect', [
-                    'redirect' => request('redirect')
-                ]) }}"
+                href="{{ route('google.redirect', ['redirect' => request('redirect')]) }}"
                 class="ibex-google-button"
             >
 
@@ -450,9 +443,7 @@
                 </span>
 
                 <a
-                    href="{{ route('register', [
-                        'redirect' => request('redirect')
-                    ]) }}"
+                    href="{{ route('register', ['redirect' => request('redirect')]) }}"
                 >
                     DAFTAR SEKARANG
                 </a>
@@ -465,4 +456,4 @@
 
 </section>
 
-@endsection 
+@endsection

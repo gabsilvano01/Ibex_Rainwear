@@ -15,6 +15,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Jalankan seeder halaman informasi
+        $this->call([
+            InformationPageSeeder::class,
+        ]);
+
         // User::factory(10)->create();
 
         User::factory()->create([

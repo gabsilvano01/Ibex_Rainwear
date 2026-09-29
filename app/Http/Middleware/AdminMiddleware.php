@@ -21,7 +21,7 @@ class AdminMiddleware
         | CEK LOGIN
         |--------------------------------------------------------------------------
         |
-        | Middleware ini hanya boleh digunakan oleh user yang sudah login.
+        | Middleware hanya boleh digunakan oleh user yang sudah login.
         |
         */
 
@@ -36,16 +36,21 @@ class AdminMiddleware
 
         /*
         |--------------------------------------------------------------------------
-        | CEK ROLE ADMIN
+        | CEK ROLE ADMIN / SUPER ADMIN
         |--------------------------------------------------------------------------
         |
-        | User harus mempunyai role "admin".
+        | Admin biasa dan Super Admin boleh masuk.
         |
         */
 
-        if (auth()->user()->role !== 'admin') {
+        $user = auth()->user();
 
-            abort(403, 'Anda tidak memiliki akses ke halaman Admin.');
+        if (!in_array($user->role, ['admin', 'super_admin'])) {
+
+            abort(
+                403,
+                'Anda tidak memiliki akses ke halaman Admin.'
+            );
         }
 
 

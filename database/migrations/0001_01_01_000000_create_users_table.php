@@ -35,6 +35,10 @@ return new class extends Migration
             $table->date('date_of_birth')->nullable();
             $table->string('cell_phone', 20)->nullable();
 
+            // Data tambahan e-commerce
+            $table->string('phone')->nullable();
+            $table->string('photo')->nullable();
+
             // Password
             $table->string('password');
 
@@ -42,7 +46,7 @@ return new class extends Migration
             $table->boolean('advertisement_agreement')->default(false);
 
             // Role akun
-            $table->string('role')->default('member');
+            $table->string('role')->default('customer');
 
             // Total belanja untuk perhitungan agen
             $table->decimal('total_spent', 15, 2)->default(0);
@@ -58,7 +62,6 @@ return new class extends Migration
             $table->index('role');
         });
 
-
         /*
         |--------------------------------------------------------------------------
         | PASSWORD RESET TOKENS
@@ -70,7 +73,6 @@ return new class extends Migration
             $table->string('token');
             $table->timestamp('created_at')->nullable();
         });
-
 
         /*
         |--------------------------------------------------------------------------

@@ -25,3 +25,8 @@ export default defineConfig({
         strictPort: true,
     },
 });
+            input: ['resources/css/app.css', 'resources/js/app.js'],
+            refresh: true,
+        }),
+    ],
+});

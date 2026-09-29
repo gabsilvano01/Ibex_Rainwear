@@ -4,93 +4,82 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
-use Illuminate\Http\RedirectResponse;
+use App\Models\Category;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\View\View;
+use Illuminate\Validation\Rule;
 
 class ProductController extends Controller
 {
-    /**
-     * LIST PRODUCTS
-     */
-    public function index(Request $request): View
+    /*
+    |--------------------------------------------------------------------------
+    | INDEX
+    |--------------------------------------------------------------------------
+    */
+
+    public function index()
     {
-        $query = Product::query();
-
-        /*
-        |--------------------------------------------------------------------------
-        | SEARCH
-        |--------------------------------------------------------------------------
-        */
-        if ($request->filled('search')) {
-            $search = $request->search;
-
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%')
-                    ->orWhere('slug', 'like', '%' . $search . '%');
-            });
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | FILTER NEW
-        |--------------------------------------------------------------------------
-        */
-        if ($request->filled('is_new')) {
-            $query->where('is_new', $request->is_new);
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | FILTER STATUS
-        |--------------------------------------------------------------------------
-        */
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | FILTER STOCK
-        |--------------------------------------------------------------------------
-        */
-        if ($request->filled('stock')) {
-            if ($request->stock === 'available') {
-                $query->where('stock', '>', 0);
-            }
-
-            if ($request->stock === 'empty') {
-                $query->where('stock', '<=', 0);
-            }
-        }
-
-        $products = $query
+        $products = Product::with('category')
             ->latest()
-            ->paginate(15)
-            ->withQueryString();
+            ->paginate(10);
 
-        return view('admin.products.index', compact('products'));
+        return view(
+            'admin.products.index',
+            compact('products')
+        );
     }
 
-    /**
-     * FORM CREATE
-     */
-    public function create(): View
+
+    /*
+    |--------------------------------------------------------------------------
+    | CREATE
+    |--------------------------------------------------------------------------
+    */
+
+    public function create()
     {
-        return view('admin.products.create');
+        $categories = Category::latest()->get();
+
+        return view(
+            'admin.products.create',
+            compact('categories')
+        );
     }
 
-    /**
-     * SIMPAN PRODUCT
-     */
-    public function store(Request $request): RedirectResponse
+
+    /*
+    |--------------------------------------------------------------------------
+    | STORE
+    |--------------------------------------------------------------------------
+    */
+
+    public function store(Request $request)
     {
         $validated = $request->validate([
+
+            /*
+            |--------------------------------------------------------------------------
+            | PRODUCT
+            |--------------------------------------------------------------------------
+            */
+
+            'category_id' => [
+                'required',
+                'exists:categories,id',
+            ],
+
             'name' => [
                 'required',
                 'string',
                 'max:255',
+            ],
+
+            'sku' => [
+                'required',
+                'string',
+                'max:50',
+                'unique:products,sku',
             ],
 
             'description' => [
@@ -98,46 +87,77 @@ class ProductController extends Controller
                 'string',
             ],
 
+
+            /*
+            |--------------------------------------------------------------------------
+            | HARGA
+            |--------------------------------------------------------------------------
+            */
+
             'price' => [
                 'required',
                 'numeric',
                 'min:0',
             ],
 
-            'stock' => [
-                'required',
+            'discount_price' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'lte:price',
+            ],
+
+            'premium_price' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'lte:price',
+            ],
+
+            'premium_max_qty' => [
+                'nullable',
+                'integer',
+                'min:1',
+            ],
+
+            'agent_price' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'lte:price',
+            ],
+
+            'agent_max_qty' => [
+                'nullable',
+                'integer',
+                'min:1',
+            ],
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | CUCI GUDANG
+            |--------------------------------------------------------------------------
+            */
+
+            'clearance_active' => [
+                'nullable',
+                'boolean',
+            ],
+
+            'clearance_price' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'lte:price',
+            ],
+
+            'clearance_stock' => [
+                'nullable',
                 'integer',
                 'min:0',
             ],
 
-            'size' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
-
-            'color' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
-
-            'image' => [
-                'nullable',
-                'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:4096',
-            ],
-
-            'is_new' => [
-                'nullable',
-                'boolean',
-            ],
-
-            'status' => [
-                'nullable',
-                'boolean',
-            ],
 
             /*
             |--------------------------------------------------------------------------
@@ -145,10 +165,16 @@ class ProductController extends Controller
             |--------------------------------------------------------------------------
             */
 
+            'flash_sale_active' => [
+                'nullable',
+                'boolean',
+            ],
+
             'flash_sale_price' => [
                 'nullable',
                 'numeric',
                 'min:0',
+                'lte:price',
             ],
 
             'flash_sale_start' => [
@@ -167,50 +193,79 @@ class ProductController extends Controller
                 'integer',
                 'min:0',
             ],
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | STOCK
+            |--------------------------------------------------------------------------
+            */
+
+            'stock' => [
+                'required',
+                'integer',
+                'min:0',
+            ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | JUMLAH TERJUAL
+            |--------------------------------------------------------------------------
+            |
+            | DIISI MANUAL OLEH ADMIN
+            |
+            */
+
+            'sold_count' => [
+                'nullable',
+                'integer',
+                'min:0',
+            ],
+
+            'size' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'color' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | IMAGE
+            |--------------------------------------------------------------------------
+            */
+
+            'image' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | SETTINGS
+            |--------------------------------------------------------------------------
+            */
+
+            'featured' => [
+                'nullable',
+                'boolean',
+            ],
+
+            'status' => [
+                'nullable',
+                'boolean',
+            ],
         ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | VALIDASI TAMBAHAN FLASH SALE
-        |--------------------------------------------------------------------------
-        */
-
-        $flashSaleActive = $request->boolean('flash_sale_active');
-
-        if ($flashSaleActive) {
-            if (
-                empty($validated['flash_sale_price']) ||
-                empty($validated['flash_sale_start']) ||
-                empty($validated['flash_sale_end'])
-            ) {
-                return back()
-                    ->withInput()
-                    ->withErrors([
-                        'flash_sale_active' =>
-                            'Jika Flash Sale diaktifkan, harga, waktu mulai, dan waktu berakhir wajib diisi.',
-                    ]);
-            }
-
-            if (
-                (float) $validated['flash_sale_price']
-                >= (float) $validated['price']
-            ) {
-                return back()
-                    ->withInput()
-                    ->withErrors([
-                        'flash_sale_price' =>
-                            'Harga Flash Sale harus lebih murah dari harga normal.',
-                    ]);
-            }
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | GENERATE UNIQUE SLUG
-        |--------------------------------------------------------------------------
-        */
-
-        $slug = $this->generateUniqueSlug($validated['name']);
 
         /*
         |--------------------------------------------------------------------------
@@ -218,81 +273,186 @@ class ProductController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        $imagePath = null;
+        $image = null;
 
         if ($request->hasFile('image')) {
-            $imagePath = $request
+
+            $image = $request
                 ->file('image')
-                ->store('products', 'public');
+                ->store(
+                    'products',
+                    'public'
+                );
         }
+
 
         /*
         |--------------------------------------------------------------------------
-        | CREATE PRODUCT
+        | CREATE
         |--------------------------------------------------------------------------
         */
 
         Product::create([
+
+            // Product
+            'category_id' => $validated['category_id'],
+
             'name' => $validated['name'],
-            'slug' => $slug,
-            'description' => $validated['description'] ?? null,
-            'price' => $validated['price'],
-            'stock' => $validated['stock'],
-            'size' => $validated['size'] ?? null,
-            'color' => $validated['color'] ?? null,
-            'image' => $imagePath,
-            'is_new' => $request->boolean('is_new'),
-            'status' => $request->boolean('status', true),
 
-            /*
-            |--------------------------------------------------------------------------
-            | FLASH SALE
-            |--------------------------------------------------------------------------
-            */
+            'sku' => strtoupper(
+                trim($validated['sku'])
+            ),
 
-            'flash_sale_active' => $flashSaleActive,
-            'flash_sale_price' => $flashSaleActive
-                ? ($validated['flash_sale_price'] ?? null)
-                : null,
-            'flash_sale_start' => $flashSaleActive
-                ? ($validated['flash_sale_start'] ?? null)
-                : null,
-            'flash_sale_end' => $flashSaleActive
-                ? ($validated['flash_sale_end'] ?? null)
-                : null,
-            'flash_sale_stock' => $flashSaleActive
-                ? ($validated['flash_sale_stock'] ?? null)
-                : null,
+            'slug' => $this->generateUniqueSlug(
+                $validated['name']
+            ),
+
+            'description' =>
+                $validated['description'] ?? null,
+
+
+            // Harga
+            'price' =>
+                $validated['price'],
+
+            'discount_price' =>
+                $validated['discount_price'] ?? null,
+
+            'premium_price' =>
+                $validated['premium_price'] ?? null,
+
+            'premium_max_qty' =>
+                $validated['premium_max_qty'] ?? null,
+
+            'agent_price' =>
+                $validated['agent_price'] ?? null,
+
+            'agent_max_qty' =>
+                $validated['agent_max_qty'] ?? null,
+
+
+            // Clearance
+            'clearance_active' =>
+                $request->boolean(
+                    'clearance_active'
+                ),
+
+            'clearance_price' =>
+                $validated['clearance_price'] ?? null,
+
+            'clearance_stock' =>
+                $validated['clearance_stock'] ?? null,
+
+
+            // Flash Sale
+            'flash_sale_active' =>
+                $request->boolean(
+                    'flash_sale_active'
+                ),
+
+            'flash_sale_price' =>
+                $validated['flash_sale_price'] ?? null,
+
+            'flash_sale_start' =>
+                $validated['flash_sale_start'] ?? null,
+
+            'flash_sale_end' =>
+                $validated['flash_sale_end'] ?? null,
+
+            'flash_sale_stock' =>
+                $validated['flash_sale_stock'] ?? null,
+
+
+            // Stock
+            'stock' =>
+                $validated['stock'],
+
+            // MANUAL SOLD
+            'sold_count' =>
+                $validated['sold_count'] ?? 0,
+
+
+            // Variant
+            'size' =>
+                $validated['size'] ?? null,
+
+            'color' =>
+                $validated['color'] ?? null,
+
+
+            // Image
+            'image' => $image,
+
+
+            // Settings
+            'featured' =>
+                $request->boolean('featured'),
+
+            'status' =>
+                $request->boolean('status'),
         ]);
+
 
         return redirect()
             ->route('admin.products.index')
-            ->with('success', 'Produk berhasil ditambahkan.');
+            ->with(
+                'success',
+                'Produk berhasil ditambahkan.'
+            );
     }
 
-    /**
-     * FORM EDIT
-     */
-    public function edit(Product $product): View
+
+    /*
+    |--------------------------------------------------------------------------
+    | EDIT
+    |--------------------------------------------------------------------------
+    */
+
+    public function edit(Product $product)
     {
+        $categories = Category::latest()->get();
+
         return view(
             'admin.products.edit',
-            compact('product')
+            compact(
+                'product',
+                'categories'
+            )
         );
     }
 
-    /**
-     * UPDATE PRODUCT
-     */
+
+    /*
+    |--------------------------------------------------------------------------
+    | UPDATE
+    |--------------------------------------------------------------------------
+    */
+
     public function update(
         Request $request,
         Product $product
-    ): RedirectResponse {
+    ) {
         $validated = $request->validate([
+
+            'category_id' => [
+                'required',
+                'exists:categories,id',
+            ],
+
             'name' => [
                 'required',
                 'string',
                 'max:255',
+            ],
+
+            'sku' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique(
+                    'products',
+                    'sku'
+                )->ignore($product->id),
             ],
 
             'description' => [
@@ -300,46 +460,77 @@ class ProductController extends Controller
                 'string',
             ],
 
+
+            /*
+            |--------------------------------------------------------------------------
+            | HARGA
+            |--------------------------------------------------------------------------
+            */
+
             'price' => [
                 'required',
                 'numeric',
                 'min:0',
             ],
 
-            'stock' => [
-                'required',
+            'discount_price' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'lte:price',
+            ],
+
+            'premium_price' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'lte:price',
+            ],
+
+            'premium_max_qty' => [
+                'nullable',
+                'integer',
+                'min:1',
+            ],
+
+            'agent_price' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'lte:price',
+            ],
+
+            'agent_max_qty' => [
+                'nullable',
+                'integer',
+                'min:1',
+            ],
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | CLEARANCE
+            |--------------------------------------------------------------------------
+            */
+
+            'clearance_active' => [
+                'nullable',
+                'boolean',
+            ],
+
+            'clearance_price' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'lte:price',
+            ],
+
+            'clearance_stock' => [
+                'nullable',
                 'integer',
                 'min:0',
             ],
 
-            'size' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
-
-            'color' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
-
-            'image' => [
-                'nullable',
-                'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:4096',
-            ],
-
-            'is_new' => [
-                'nullable',
-                'boolean',
-            ],
-
-            'status' => [
-                'nullable',
-                'boolean',
-            ],
 
             /*
             |--------------------------------------------------------------------------
@@ -347,10 +538,16 @@ class ProductController extends Controller
             |--------------------------------------------------------------------------
             */
 
+            'flash_sale_active' => [
+                'nullable',
+                'boolean',
+            ],
+
             'flash_sale_price' => [
                 'nullable',
                 'numeric',
                 'min:0',
+                'lte:price',
             ],
 
             'flash_sale_start' => [
@@ -369,209 +566,311 @@ class ProductController extends Controller
                 'integer',
                 'min:0',
             ],
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | STOCK
+            |--------------------------------------------------------------------------
+            */
+
+            'stock' => [
+                'required',
+                'integer',
+                'min:0',
+            ],
+
+            /*
+            |--------------------------------------------------------------------------
+            | SOLD COUNT
+            |--------------------------------------------------------------------------
+            */
+
+            'sold_count' => [
+                'nullable',
+                'integer',
+                'min:0',
+            ],
+
+            'size' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'color' => [
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | IMAGE
+            |--------------------------------------------------------------------------
+            */
+
+            'image' => [
+                'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+            ],
+
+
+            /*
+            |--------------------------------------------------------------------------
+            | SETTINGS
+            |--------------------------------------------------------------------------
+            */
+
+            'featured' => [
+                'nullable',
+                'boolean',
+            ],
+
+            'status' => [
+                'nullable',
+                'boolean',
+            ],
         ]);
 
-        /*
-        |--------------------------------------------------------------------------
-        | VALIDASI FLASH SALE
-        |--------------------------------------------------------------------------
-        */
-
-        $flashSaleActive = $request->boolean('flash_sale_active');
-
-        if ($flashSaleActive) {
-            if (
-                empty($validated['flash_sale_price']) ||
-                empty($validated['flash_sale_start']) ||
-                empty($validated['flash_sale_end'])
-            ) {
-                return back()
-                    ->withInput()
-                    ->withErrors([
-                        'flash_sale_active' =>
-                            'Jika Flash Sale diaktifkan, harga, waktu mulai, dan waktu berakhir wajib diisi.',
-                    ]);
-            }
-
-            if (
-                (float) $validated['flash_sale_price']
-                >= (float) $validated['price']
-            ) {
-                return back()
-                    ->withInput()
-                    ->withErrors([
-                        'flash_sale_price' =>
-                            'Harga Flash Sale harus lebih murah dari harga normal.',
-                    ]);
-            }
-        }
 
         /*
         |--------------------------------------------------------------------------
-        | GENERATE UNIQUE SLUG
+        | IMAGE
         |--------------------------------------------------------------------------
         */
 
-        $slug = $this->generateUniqueSlug(
-            $validated['name'],
-            $product->id
-        );
-
-        /*
-        |--------------------------------------------------------------------------
-        | UPDATE DATA
-        |--------------------------------------------------------------------------
-        */
-
-        $product->name = $validated['name'];
-        $product->slug = $slug;
-        $product->description = $validated['description'] ?? null;
-        $product->price = $validated['price'];
-        $product->stock = $validated['stock'];
-        $product->size = $validated['size'] ?? null;
-        $product->color = $validated['color'] ?? null;
-        $product->is_new = $request->boolean('is_new');
-        $product->status = $request->boolean('status', true);
-
-        /*
-        |--------------------------------------------------------------------------
-        | FLASH SALE
-        |--------------------------------------------------------------------------
-        */
-
-        $product->flash_sale_active = $flashSaleActive;
-
-        $product->flash_sale_price = $flashSaleActive
-            ? ($validated['flash_sale_price'] ?? null)
-            : null;
-
-        $product->flash_sale_start = $flashSaleActive
-            ? ($validated['flash_sale_start'] ?? null)
-            : null;
-
-        $product->flash_sale_end = $flashSaleActive
-            ? ($validated['flash_sale_end'] ?? null)
-            : null;
-
-        $product->flash_sale_stock = $flashSaleActive
-            ? ($validated['flash_sale_stock'] ?? null)
-            : null;
-
-        /*
-        |--------------------------------------------------------------------------
-        | IMAGE BARU
-        |--------------------------------------------------------------------------
-        */
+        $image = $product->image;
 
         if ($request->hasFile('image')) {
-            $product->image = $request
+
+            if (
+                $product->image &&
+                Storage::disk('public')->exists(
+                    $product->image
+                )
+            ) {
+                Storage::disk('public')->delete(
+                    $product->image
+                );
+            }
+
+            $image = $request
                 ->file('image')
-                ->store('products', 'public');
+                ->store(
+                    'products',
+                    'public'
+                );
         }
 
-        $product->save();
+
+        /*
+        |--------------------------------------------------------------------------
+        | UPDATE
+        |--------------------------------------------------------------------------
+        */
+
+        $product->update([
+
+            // Product
+            'category_id' =>
+                $validated['category_id'],
+
+            'name' =>
+                $validated['name'],
+
+            'sku' =>
+                strtoupper(
+                    trim($validated['sku'])
+                ),
+
+            'slug' =>
+                $this->generateUniqueSlug(
+                    $validated['name'],
+                    $product->id
+                ),
+
+            'description' =>
+                $validated['description'] ?? null,
+
+
+            // Harga
+            'price' =>
+                $validated['price'],
+
+            'discount_price' =>
+                $validated['discount_price'] ?? null,
+
+            'premium_price' =>
+                $validated['premium_price'] ?? null,
+
+            'premium_max_qty' =>
+                $validated['premium_max_qty'] ?? null,
+
+            'agent_price' =>
+                $validated['agent_price'] ?? null,
+
+            'agent_max_qty' =>
+                $validated['agent_max_qty'] ?? null,
+
+
+            // Clearance
+            'clearance_active' =>
+                $request->boolean(
+                    'clearance_active'
+                ),
+
+            'clearance_price' =>
+                $validated['clearance_price'] ?? null,
+
+            'clearance_stock' =>
+                $validated['clearance_stock'] ?? null,
+
+
+            // Flash Sale
+            'flash_sale_active' =>
+                $request->boolean(
+                    'flash_sale_active'
+                ),
+
+            'flash_sale_price' =>
+                $validated['flash_sale_price'] ?? null,
+
+            'flash_sale_start' =>
+                $validated['flash_sale_start'] ?? null,
+
+            'flash_sale_end' =>
+                $validated['flash_sale_end'] ?? null,
+
+            'flash_sale_stock' =>
+                $validated['flash_sale_stock'] ?? null,
+
+
+            // Stock
+            'stock' =>
+                $validated['stock'],
+
+            // MANUAL SOLD
+            'sold_count' =>
+                $validated['sold_count'] ?? 0,
+
+
+            // Variant
+            'size' =>
+                $validated['size'] ?? null,
+
+            'color' =>
+                $validated['color'] ?? null,
+
+
+            // Image
+            'image' => $image,
+
+
+            // Settings
+            'featured' =>
+                $request->boolean('featured'),
+
+            'status' =>
+                $request->boolean('status'),
+        ]);
+
 
         return redirect()
             ->route('admin.products.index')
-            ->with('success', 'Produk berhasil diperbarui.');
+            ->with(
+                'success',
+                'Produk berhasil diperbarui.'
+            );
     }
 
-    /**
-     * DELETE PRODUCT
-     */
-    public function destroy(Product $product): RedirectResponse
+
+    /*
+    |--------------------------------------------------------------------------
+    | SHOW
+    |--------------------------------------------------------------------------
+    */
+
+    public function show(Product $product)
     {
+        $product->load('category');
+
+        return view(
+            'admin.products.show',
+            compact('product')
+        );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | DESTROY
+    |--------------------------------------------------------------------------
+    */
+
+    public function destroy(Product $product)
+    {
+        if (
+            $product->image &&
+            Storage::disk('public')->exists(
+                $product->image
+            )
+        ) {
+            Storage::disk('public')->delete(
+                $product->image
+            );
+        }
+
         $product->delete();
 
         return redirect()
             ->route('admin.products.index')
-            ->with('success', 'Produk berhasil dihapus.');
+            ->with(
+                'success',
+                'Produk berhasil dihapus.'
+            );
     }
 
-    /**
-     * TOGGLE NEW
-     */
-    public function toggleNew(Product $product): RedirectResponse
-    {
-        $product->update([
-            'is_new' => !$product->is_new,
-        ]);
 
-        return back()->with(
-            'success',
-            $product->is_new
-                ? 'Produk sekarang masuk NEW.'
-                : 'Produk dihapus dari NEW.'
-        );
-    }
+    /*
+    |--------------------------------------------------------------------------
+    | SLUG
+    |--------------------------------------------------------------------------
+    */
 
-    /**
-     * TOGGLE STATUS
-     */
-    public function toggleStatus(Product $product): RedirectResponse
-    {
-        $product->update([
-            'status' => !$product->status,
-        ]);
-
-        return back()->with(
-            'success',
-            $product->status
-                ? 'Produk diaktifkan.'
-                : 'Produk dinonaktifkan.'
-        );
-    }
-
-    /**
-     * TAMBAH STOK / RESTOCK
-     */
-    public function restock(
-        Request $request,
-        Product $product
-    ): RedirectResponse {
-        $validated = $request->validate([
-            'quantity' => [
-                'required',
-                'integer',
-                'min:1',
-            ],
-        ]);
-
-        $product->increaseStock(
-            (int) $validated['quantity']
-        );
-
-        return back()->with(
-            'success',
-            'Stok produk berhasil ditambahkan.'
-        );
-    }
-
-    /**
-     * GENERATE UNIQUE SLUG
-     */
     private function generateUniqueSlug(
         string $name,
-        ?int $ignoreProductId = null
+        ?int $ignoreId = null
     ): string {
-        $slug = Str::slug($name);
 
-        $originalSlug = $slug;
+        $baseSlug = Str::slug($name);
+
+        $slug = $baseSlug;
+
         $counter = 1;
 
         while (
             Product::where('slug', $slug)
                 ->when(
-                    $ignoreProductId,
-                    fn ($query) => $query->where(
-                        'id',
-                        '!=',
-                        $ignoreProductId
-                    )
+                    $ignoreId,
+                    fn ($query) =>
+                        $query->where(
+                            'id',
+                            '!=',
+                            $ignoreId
+                        )
                 )
                 ->exists()
         ) {
-            $slug = $originalSlug . '-' . $counter;
+
+            $slug =
+                $baseSlug .
+                '-' .
+                $counter;
+
             $counter++;
         }
 
