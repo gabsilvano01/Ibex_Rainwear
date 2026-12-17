@@ -34,6 +34,19 @@
         margin-bottom: 25px;
     }
 
+    .banner-header-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-left: auto;
+    }
+
+    .banner-header-actions .btn-add {
+        white-space: nowrap;
+    }
+
     .banner-title {
         margin: 0;
         color: #161616;
@@ -486,8 +499,14 @@
         }
 
         .banner-header {
-            align-items: flex-start;
+            align-items: stretch;
             flex-direction: column;
+        }
+
+        .banner-header-actions {
+            width: 100%;
+            justify-content: flex-end;
+            margin-left: 0;
         }
 
         .banner-stats {
@@ -528,13 +547,23 @@
             </p>
         </div>
 
-        <a
-            href="{{ route('admin.banners.create') }}"
-            class="btn-add"
-        >
-            <i class="fi fi-rr-plus-small"></i>
-            Tambah Banner
-        </a>
+        <div class="banner-header-actions">
+            <a
+                href="{{ route('admin.banners.create') }}"
+                class="btn-add"
+            >
+                <i class="fi fi-rr-plus-small"></i>
+                Tambah Banner
+            </a>
+
+            <a
+                href="{{ route('admin.member-sliders.index') }}"
+                class="btn-add"
+                style="background: #222;"
+            >
+                Kelola Member Slider
+            </a>
+        </div>
 
     </div>
 

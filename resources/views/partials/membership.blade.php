@@ -27,6 +27,7 @@
                 <img
                     src="{{ asset('images/membership/member1.jpg') }}"
                     alt="Member 1"
+                    loading="lazy"
                 >
 
             </div>
@@ -41,6 +42,7 @@
                 <img
                     src="{{ asset('images/membership/member2.jpg') }}"
                     alt="Member 2"
+                    loading="lazy"
                 >
 
 
@@ -66,7 +68,7 @@
 
 
                     {{-- ==================================================
-                         AGEN
+                             MITRA
                     ================================================== --}}
 
                     @elseif(auth()->user()->isAgen())
@@ -86,7 +88,7 @@
                     @elseif(auth()->user()->isMember())
 
                         <a
-                            href="{{ route('premium.upgrade') }}"
+                            href="{{ route('login') }}"
                             class="membership-btn"
                         >
                             UPGRADE TO PREMIUM
@@ -100,10 +102,10 @@
                     @else
 
                         <a
-                            href="{{ route('dashboard') }}"
+                            href="{{ url('/') }}"
                             class="membership-btn"
                         >
-                            OPEN DASHBOARD
+                            OPEN HOME
                         </a>
 
                     @endif
@@ -136,6 +138,7 @@
                 <img
                     src="{{ asset('images/membership/member3.jpg') }}"
                     alt="Member 3"
+                    loading="lazy"
                 >
 
             </div>

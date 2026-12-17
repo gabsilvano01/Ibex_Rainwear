@@ -223,6 +223,16 @@
         color: #1456a0;
     }
 
+    .status-ready_to_ship {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .status-awaiting_pickup {
+        background: #f3e8ff;
+        color: #7e22ce;
+    }
+
     .status-shipped {
         background: #eee5ff;
         color: #6133a4;
@@ -862,6 +872,12 @@
                                         'processing'
                                             => 'status-processing',
 
+                                        'ready_to_ship'
+                                            => 'status-ready_to_ship',
+
+                                        'awaiting_pickup'
+                                            => 'status-awaiting_pickup',
+
                                         'shipped'
                                             => 'status-shipped',
 
@@ -888,12 +904,22 @@
                                     @elseif($status === 'processing')
 
                                         <i class="bi bi-gear"></i>
-                                        Processing
+                                        Pesanan Dibuat
+
+                                    @elseif($status === 'ready_to_ship')
+
+                                        <i class="bi bi-box-seam"></i>
+                                        Pengiriman Diatur
+
+                                    @elseif($status === 'awaiting_pickup')
+
+                                        <i class="bi bi-truck"></i>
+                                        Menunggu Diserahkan ke Kurir
 
                                     @elseif($status === 'shipped')
 
                                         <i class="bi bi-truck"></i>
-                                        Shipped
+                                        Sedang Dikirim
 
                                     @elseif($status === 'completed')
 
@@ -1037,12 +1063,12 @@
                             <div class="info-item">
 
                                 <div class="info-label">
-                                    Kurir / Agent
+                                    Kurir
                                 </div>
 
                                 <div class="info-value">
 
-                                    {{ $order->agent->name ?? '-' }}
+                                    {{ $order->courier ?: 'Belum ditentukan' }}
 
                                 </div>
 
@@ -1559,156 +1585,115 @@
                 <div class="order-card">
 
                     <div class="order-card-header">
-
                         <h5 class="order-card-title">
-
                             <i class="bi bi-arrow-repeat"></i>
-
-                            Update Status
-
+                            Update Status Pesanan
                         </h5>
-
                     </div>
-
 
                     <div class="order-card-body">
 
-                        <form
-                            method="POST"
-                            action="{{ route(
-                                'admin.orders.status',
-                                $order->id
-                            ) }}">
+                        @php
+                            // Normalisasi status agar perbedaan huruf besar/kecil
+                            // atau spasi dari database tidak membuat opsi berikutnya hilang.
+                            $currentOrderStatus = strtolower(trim((string) $order->status));
+                            $currentPaymentStatus = strtolower(trim((string) $order->payment_status));
 
-                            @csrf
-                            @method('PATCH')
+                            $nextStatus = match($currentOrderStatus) {
+                                'pending' => $currentPaymentStatus === 'paid' ? 'processing' : null,
+                                'processing' => 'ready_to_ship',
+                                'ready_to_ship' => 'awaiting_pickup',
+                                'awaiting_pickup' => 'shipped',
+                                default => null,
+                            };
 
+                            $isFinalOrder = in_array($currentOrderStatus, ['completed', 'cancelled'], true);
+                        @endphp
 
-                            <div class="form-group">
+                        @if($nextStatus || !in_array($currentOrderStatus, ['completed', 'cancelled', 'shipped'], true))
+                            <form
+                                method="POST"
+                                action="{{ route('admin.orders.status', $order->id) }}">
 
-                                <label class="form-label">
-                                    Status Pesanan
-                                </label>
-
-                                <select
-                                    name="status"
-                                    id="orderStatus"
-                                    class="form-select-ibex"
-                                    required>
-
-                                    <option
-                                        value="pending"
-                                        {{ $order->status === 'pending'
-                                            ? 'selected'
-                                            : ''
-                                        }}>
-
-                                        Pending
-
-                                    </option>
-
-                                    <option
-                                        value="processing"
-                                        {{ $order->status === 'processing'
-                                            ? 'selected'
-                                            : ''
-                                        }}>
-
-                                        Processing
-
-                                    </option>
-
-                                    <option
-                                        value="shipped"
-                                        {{ $order->status === 'shipped'
-                                            ? 'selected'
-                                            : ''
-                                        }}>
-
-                                        Shipped
-
-                                    </option>
-
-                                    <option
-                                        value="completed"
-                                        {{ $order->status === 'completed'
-                                            ? 'selected'
-                                            : ''
-                                        }}>
-
-                                        Completed
-
-                                    </option>
-
-                                    <option
-                                        value="cancelled"
-                                        {{ $order->status === 'cancelled'
-                                            ? 'selected'
-                                            : ''
-                                        }}>
-
-                                        Cancelled
-
-                                    </option>
-
-                                </select>
-
-                            </div>
-
-
-                            <div
-                                id="shippingFields"
-                                style="
-                                    display:
-                                    {{ in_array(
-                                        $order->status,
-                                        ['shipped', 'completed']
-                                    )
-                                    ? 'block'
-                                    : 'none'
-                                    }};
-                                ">
-
+                                @csrf
+                                @method('PATCH')
 
                                 <div class="form-group">
-
-                                    <label class="form-label">
-                                        Tracking Number
-                                    </label>
-
-                                    <input
-                                        type="text"
-                                        name="tracking_number"
-                                        class="form-control-ibex"
-                                        value="{{ $order->tracking_number }}"
-                                        placeholder="Masukkan nomor resi">
-
-                                    <div class="form-help">
-
-                                        Isi nomor resi ketika pesanan
-                                        sudah dikirim.
-
-                                    </div>
-
+                                    <label class="form-label">Status Selanjutnya</label>
+                                    <select name="status" id="orderStatus" class="form-select-ibex" required>
+                                        @if($nextStatus)
+                                            <option value="{{ $nextStatus }}">
+                                                @switch($nextStatus)
+                                                    @case('processing') Pesanan Dibuat @break
+                                                    @case('ready_to_ship') Pengiriman Diatur @break
+                                                    @case('awaiting_pickup') Menunggu Diserahkan ke Kurir @break
+                                                    @case('shipped') Sedang Dikirim @break
+                                                @endswitch
+                                            </option>
+                                        @endif
+                                        <option value="cancelled">Batalkan Pesanan</option>
+                                    </select>
                                 </div>
 
+                                @if($currentOrderStatus === 'processing')
+                                    <div id="shippingFields">
+                                        <div class="form-group">
+                                            <label class="form-label">Nama Kurir / Ekspedisi</label>
+                                            <input
+                                                type="text"
+                                                name="courier"
+                                                class="form-control-ibex"
+                                                value="{{ old('courier', $order->courier) }}"
+                                                maxlength="100"
+                                                placeholder="Contoh: JNE, J&T, SiCepat"
+                                                required>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label">Nomor Resi</label>
+                                            <input
+                                                type="text"
+                                                name="tracking_number"
+                                                class="form-control-ibex"
+                                                value="{{ old('tracking_number', $order->tracking_number) }}"
+                                                maxlength="100"
+                                                placeholder="Masukkan nomor resi"
+                                                required>
+                                            <div class="form-help">
+                                                Kurir dan nomor resi disimpan saat status diubah menjadi Pengiriman Diatur.
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endif
+
+                                <button type="submit" class="form-submit">
+                                    <i class="bi bi-check2 me-1"></i>
+                                    Simpan Status
+                                </button>
+                            </form>
+
+                            @if($currentOrderStatus === 'pending' && $currentPaymentStatus !== 'paid')
+                                <div class="form-help" style="margin-top:10px;color:#b58100;">
+                                    Pesanan belum dapat diproses sebelum pembayaran berstatus Lunas.
+                                </div>
+                            @endif
+
+                        @elseif($currentOrderStatus === 'shipped')
+                            <div class="alert alert-info mb-0" style="font-size:12px;">
+                                Pesanan sedang dikirim. Status Pesanan Selesai hanya dapat dikonfirmasi oleh customer setelah barang diterima.
                             </div>
 
-
-                            <button
-                                type="submit"
-                                class="form-submit">
-
-                                <i class="bi bi-check2 me-1"></i>
-
-                                Simpan Status
-
-                            </button>
-
-                        </form>
+                        @elseif($isFinalOrder)
+                            <div class="alert alert-secondary mb-0" style="font-size:12px;">
+                                Pesanan ini sudah {{ $order->status === 'completed' ? 'selesai' : 'dibatalkan' }} dan tidak dapat diubah lagi.
+                            </div>
+                        @else
+                            <div class="alert alert-warning mb-0" style="font-size:12px;">
+                                Status pesanan belum dapat diperbarui. Periksa status pembayaran terlebih dahulu.
+                            </div>
+                        @endif
 
                     </div>
-
                 </div>
 
 
@@ -1845,40 +1830,33 @@
                         <div class="shipping-status">
 
                             <span
-                                class="shipping-dot
-                                {{ $order->status === 'shipped'
-                                    || $order->status === 'completed'
-                                    ? 'active'
-                                    : ''
-                                }}">
+                                class="shipping-dot {{ in_array($order->status, ['shipped', 'completed'], true) ? 'active' : '' }}">
                             </span>
 
                             <span>
-
-                                @if($order->status === 'completed')
-
-                                    Pesanan telah diterima.
-
-                                @elseif($order->status === 'shipped')
-
-                                    Pesanan sedang dikirim.
-
-                                @elseif($order->status === 'processing')
-
-                                    Pesanan sedang diproses.
-
-                                @elseif($order->status === 'cancelled')
-
-                                    Pesanan dibatalkan.
-
-                                @else
-
-                                    Pesanan belum dikirim.
-
-                                @endif
-
+                                @switch($order->status)
+                                    @case('pending') Menunggu pembayaran. @break
+                                    @case('processing') Pesanan sedang disiapkan. @break
+                                    @case('ready_to_ship') Pengiriman telah diatur. @break
+                                    @case('awaiting_pickup') Menunggu diserahkan kepada kurir. @break
+                                    @case('shipped') Pesanan sedang dalam perjalanan. @break
+                                    @case('completed') Customer telah mengonfirmasi pesanan diterima. @break
+                                    @case('cancelled') Pesanan dibatalkan. @break
+                                    @default Status pengiriman belum tersedia.
+                                @endswitch
                             </span>
 
+                        </div>
+
+                        <div class="info-grid mb-2">
+                            <div class="info-item">
+                                <div class="info-label">Kurir</div>
+                                <div class="info-value">{{ $order->courier ?: 'Belum ditentukan' }}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">Nomor Resi</div>
+                                <div class="info-value">{{ $order->tracking_number ?: 'Belum tersedia' }}</div>
+                            </div>
                         </div>
 
 
@@ -1975,21 +1953,28 @@
 
                             <div
                                 class="timeline-item
+                                {{ $order->status === 'ready_to_ship' || $order->status === 'awaiting_pickup' || $order->shipped_at ? 'active' : '' }}">
+
+                                <span class="timeline-dot"></span>
+
+                                <div class="timeline-title">Pengiriman Diatur</div>
+
+                                <div class="timeline-date">
+                                    {{ $order->courier ? $order->courier . ' · ' . ($order->tracking_number ?: 'Resi belum tersedia') : 'Belum diatur' }}
+                                </div>
+
+                            </div>
+
+                            <div
+                                class="timeline-item
                                 {{ $order->shipped_at ? 'active' : '' }}">
 
                                 <span class="timeline-dot"></span>
 
-                                <div class="timeline-title">
-                                    Dikirim
-                                </div>
+                                <div class="timeline-title">Diserahkan ke Kurir / Dikirim</div>
 
                                 <div class="timeline-date">
-
-                                    {{ $order->shipped_at
-                                        ? $order->shipped_at->format('d M Y, H:i')
-                                        : 'Belum dikirim'
-                                    }}
-
+                                    {{ $order->shipped_at ? $order->shipped_at->format('d M Y, H:i') : 'Belum dikirim' }}
                                 </div>
 
                             </div>
@@ -2085,344 +2070,537 @@
 </div>
 
 
+
 {{-- =============================================================
      PRINT AREA
 ============================================================= --}}
-
-<div
-    id="printArea"
-    style="display:none;">
-
-</div>
-
+<div id="printArea" style="display:none;"></div>
 
 @php
-    $invoiceProducts = [];
+    $printProducts = [];
 
     foreach ($order->items as $item) {
         $product = $item->product;
 
-        $price = $item->price
+        $price = (float) (
+            $item->price
             ?? $item->unit_price
-            ?? ($product->price ?? 0);
+            ?? ($product->price ?? 0)
+        );
 
-        $quantity = $item->quantity ?? 1;
+        $quantity = (int) ($item->quantity ?? 1);
+        $itemDiscount = (float) ($item->discount ?? 0);
+        $itemSubtotal = (float) (
+            $item->subtotal
+            ?? (($price * $quantity) - $itemDiscount)
+        );
 
-        $subtotalItem = $item->subtotal
-            ?? ($price * $quantity);
+        $variantParts = [];
 
-        $invoiceProducts[] = [
-            'name' => $product->name ?? 'Produk',
+        if (!empty($product->size ?? null)) {
+            $variantParts[] = 'Size: ' . $product->size;
+        }
+
+        if (!empty($product->color ?? null)) {
+            $variantParts[] = 'Color: ' . $product->color;
+        }
+
+        $printProducts[] = [
+            'name' => $product->name ?? 'Produk dihapus',
+            'sku' => $product->sku ?? '-',
+            'variant' => implode(' · ', $variantParts),
             'qty' => $quantity,
             'price' => number_format($price, 0, ',', '.'),
-            'subtotal' => number_format($subtotalItem, 0, ',', '.'),
+            'discount' => number_format($itemDiscount, 0, ',', '.'),
+            'subtotal' => number_format($itemSubtotal, 0, ',', '.'),
         ];
     }
+
+    $printData = [
+        'orderId' => $order->order_number ?? ('#' . $order->id),
+        'customer' => $order->user->name ?? '-',
+        'email' => $order->user->email ?? '-',
+        'phone' => $order->user->phone ?? '-',
+        'address' => $order->shipping_address ?? '-',
+        'courier' => $order->courier ?: 'Belum ditentukan',
+        'tracking' => $order->tracking_number ?? 'BELUM ADA RESI',
+        'payment' => strtoupper($order->payment_method ?? '-'),
+        'paymentStatus' => strtoupper($order->payment_status ?? '-'),
+        'transactionDate' => optional($order->created_at)->format('d F Y, H:i') ?? '-',
+        'subtotal' => number_format((float) $subtotal, 0, ',', '.'),
+        'discount' => number_format((float) $discount, 0, ',', '.'),
+        'shipping' => number_format((float) $shipping, 0, ',', '.'),
+        'grandTotal' => number_format((float) $grandTotal, 0, ',', '.'),
+        'products' => $printProducts,
+        'logo' => asset('images/logo-ibex.png'),
+    ];
 @endphp
 
 <script>
-    /* =========================================================
-       SHIPPING FIELD TOGGLE
-    ========================================================= */
+(function () {
+    'use strict';
+
+    const printData = @json($printData, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
+    function escapeHtml(value) {
+        return String(value ?? '-').replace(/[&<>"']/g, function (char) {
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            }[char];
+        });
+    }
+
+    function openPrintWindow(title, html, width, height) {
+        const printWindow = window.open(
+            '',
+            '_blank',
+            'width=' + width + ',height=' + height
+        );
+
+        if (!printWindow) {
+            alert('Jendela cetak diblokir browser. Izinkan pop-up untuk 127.0.0.1:8000, lalu coba lagi.');
+            return;
+        }
+
+        let hasPrinted = false;
+
+        const triggerPrint = function () {
+            if (hasPrinted || printWindow.closed) {
+                return;
+            }
+
+            hasPrinted = true;
+            printWindow.focus();
+            printWindow.print();
+        };
+
+        printWindow.onload = function () {
+            window.setTimeout(triggerPrint, 450);
+        };
+
+        printWindow.document.open();
+        printWindow.document.write(
+            '<!DOCTYPE html>' +
+            '<html lang="id">' +
+            '<head>' +
+            '<meta charset="UTF-8">' +
+            '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+            '<title>' + escapeHtml(title) + '</title>' +
+            '</head>' +
+            '<body>' + html + '</body>' +
+            '</html>'
+        );
+        printWindow.document.close();
+
+        window.setTimeout(triggerPrint, 1200);
+    }
+
+    window.printInvoice = function () {
+        const products = Array.isArray(printData.products) ? printData.products : [];
+
+        const productRows = products.length
+            ? products.map(function (product) {
+                return '<tr>' +
+                    '<td>' + escapeHtml(product.name) + '</td>' +
+                    '<td class="right">Rp ' + escapeHtml(product.price) + '</td>' +
+                    '<td class="center">x' + escapeHtml(product.qty) + '</td>' +
+                    '<td class="right">' +
+                        (product.discount !== '0'
+                            ? 'Rp ' + escapeHtml(product.discount)
+                            : '-') +
+                    '</td>' +
+                    '<td class="right">Rp ' + escapeHtml(product.subtotal) + '</td>' +
+                '</tr>';
+            }).join('')
+            : '<tr><td colspan="5" class="empty">Tidak ada produk</td></tr>';
+
+        const html = `
+            <style>
+                * { box-sizing: border-box; }
+                @page { size: A4 portrait; margin: 14mm; }
+                body {
+                    margin: 0;
+                    color: #111;
+                    font-family: Arial, Helvetica, sans-serif;
+                    font-size: 11px;
+                }
+                .invoice { width: 100%; }
+                .header {
+                    display: flex;
+                    justify-content: space-between;
+                    gap: 20px;
+                    border-bottom: 2px solid #111;
+                    padding-bottom: 14px;
+                    margin-bottom: 20px;
+                }
+                .brand { max-width: 60%; }
+                .brand img {
+                    width: 72px;
+                    height: auto;
+                    object-fit: contain;
+                    display: block;
+                    margin-bottom: 6px;
+                }
+                .company-name { font-size: 12px; font-weight: 700; margin-bottom: 4px; }
+                .company-address { max-width: 320px; font-size: 8px; line-height: 1.5; }
+                .invoice-title { text-align: right; }
+                .invoice-title h1 { margin: 0; font-size: 24px; }
+                .invoice-title p { margin: 5px 0 0; font-weight: 700; }
+                .info {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 28px;
+                    margin-bottom: 18px;
+                }
+                .info-title { font-size: 10px; font-weight: 700; margin-bottom: 8px; }
+                .info-row { display: flex; gap: 8px; margin-bottom: 5px; line-height: 1.45; }
+                .info-label { width: 90px; flex-shrink: 0; color: #666; }
+                .info-value { font-weight: 600; overflow-wrap: anywhere; }
+                .shipping { margin-bottom: 18px; line-height: 1.6; }
+                table { width: 100%; border-collapse: collapse; margin-top: 5px; }
+                th {
+                    padding: 9px 7px;
+                    color: #fff;
+                    background: #b00000;
+                    text-align: left;
+                    font-size: 9px;
+                }
+                td {
+                    padding: 9px 7px;
+                    border-bottom: 1px solid #e5e5e5;
+                    font-size: 9px;
+                    vertical-align: top;
+                }
+                .right { text-align: right; white-space: nowrap; }
+                .center { text-align: center; }
+                .empty { text-align: center; padding: 18px; color: #888; }
+                .totals { width: 290px; max-width: 100%; margin: 12px 0 0 auto; }
+                .total-row { display: flex; justify-content: space-between; gap: 15px; padding: 5px 0; }
+                .grand {
+                    border-top: 2px solid #111;
+                    margin-top: 4px;
+                    padding-top: 9px;
+                    font-size: 13px;
+                    font-weight: 800;
+                }
+                .grand strong:last-child { color: #b00000; }
+                .payment { text-align: center; margin-top: 20px; }
+                .payment strong { display: block; margin-top: 4px; }
+                .footer {
+                    border-top: 1px solid #ddd;
+                    margin-top: 22px;
+                    padding-top: 10px;
+                    color: #555;
+                    font-size: 8px;
+                    line-height: 1.5;
+                }
+                .thanks { text-align: center; margin-top: 14px; color: #555; font-size: 9px; }
+            </style>
+
+            <main class="invoice">
+                <header class="header">
+                    <div class="brand">
+                        <img src="${escapeHtml(printData.logo)}" alt="IBEX Rainwear">
+                        <div class="company-name">PT Jetak Makmur Lestari</div>
+                        <div class="company-address">
+                            Jl. Solo-Purwodadi KM. 4,5, Kr. Jetak RT/RW 001/003,
+                            Kel. Karang Baru, Kec. Pasar Kliwon, Kota Surakarta,
+                            Jawa Tengah, 57111, Indonesia
+                        </div>
+                    </div>
+                    <div class="invoice-title">
+                        <h1>INVOICE</h1>
+                        <p>${escapeHtml(printData.orderId)}</p>
+                    </div>
+                </header>
+
+                <section class="info">
+                    <div>
+                        <div class="info-title">DETAIL PEMESANAN</div>
+                        <div class="info-row"><span class="info-label">Pemesan</span><span class="info-value">${escapeHtml(printData.customer)}</span></div>
+                        <div class="info-row"><span class="info-label">No. Telepon</span><span class="info-value">${escapeHtml(printData.phone)}</span></div>
+                        <div class="info-row"><span class="info-label">Email</span><span class="info-value">${escapeHtml(printData.email)}</span></div>
+                    </div>
+                    <div>
+                        <div class="info-title">DETAIL TRANSAKSI</div>
+                        <div class="info-row"><span class="info-label">Status</span><span class="info-value">${escapeHtml(printData.paymentStatus === 'PAID' ? 'LUNAS' : printData.paymentStatus)}</span></div>
+                        <div class="info-row"><span class="info-label">Platform</span><span class="info-value">IBEX Rainwear</span></div>
+                        <div class="info-row"><span class="info-label">Tanggal</span><span class="info-value">${escapeHtml(printData.transactionDate)}</span></div>
+                    </div>
+                </section>
+
+                <section class="shipping">
+                    <div class="info-title">DETAIL PENGIRIMAN</div>
+                    <div>${escapeHtml(printData.address).replace(/\r?\n/g, '<br>')}</div>
+                </section>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produk</th>
+                            <th class="right">Harga</th>
+                            <th class="center">Jumlah</th>
+                            <th class="right">Potongan</th>
+                            <th class="right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>${productRows}</tbody>
+                </table>
+
+                <section class="totals">
+                    <div class="total-row"><span>Subtotal</span><span>Rp ${escapeHtml(printData.subtotal)}</span></div>
+                    <div class="total-row"><span>Biaya Jasa Website</span><span>Rp 0</span></div>
+                    <div class="total-row"><span>Diskon</span><span>- Rp ${escapeHtml(printData.discount)}</span></div>
+                    <div class="total-row"><span>Ongkir</span><span>Rp ${escapeHtml(printData.shipping)}</span></div>
+                    <div class="total-row grand"><strong>GRAND TOTAL</strong><strong>Rp ${escapeHtml(printData.grandTotal)}</strong></div>
+                </section>
+
+                <section class="payment">
+                    <div>METODE PEMBAYARAN</div>
+                    <strong>${escapeHtml(printData.payment)}</strong>
+                </section>
+
+                <footer class="footer">
+                    <div>Bukti transaksi ini diproses melalui sistem PT Jetak Makmur Lestari.</div>
+                    <div>Jika mengalami kendala terkait pesanan, silakan hubungi customer service IBEX Rainwear.</div>
+                </footer>
+
+                <div class="thanks">Terima kasih telah berbelanja di IBEX Rainwear.</div>
+            </main>
+        `;
+
+        openPrintWindow('Invoice ' + printData.orderId, html, 900, 900);
+    };
+
+    window.printShippingLabel = function () {
+        const products = Array.isArray(printData.products) ? printData.products : [];
+
+        const productRows = products.length
+            ? products.map(function (product, index) {
+                const variant = product.variant
+                    ? '<div class="variant">' + escapeHtml(product.variant) + '</div>'
+                    : '';
+
+                return '<tr>' +
+                    '<td class="number">' + (index + 1) + '</td>' +
+                    '<td><strong>' + escapeHtml(product.name) + '</strong>' + variant + '</td>' +
+                    '<td class="sku">' + escapeHtml(product.sku) + '</td>' +
+                    '<td class="qty">' + escapeHtml(product.qty) + '</td>' +
+                '</tr>';
+            }).join('')
+            : '<tr><td colspan="4" class="empty">Tidak ada produk</td></tr>';
+
+        const html = `
+            <style>
+                * { box-sizing: border-box; }
+                /* Shipping label: A5 portrait, satu lembar */
+                @page { size: A5 portrait; margin: 5mm; }
+                html, body {
+                    width: 100%;
+                    margin: 0;
+                    padding: 0;
+                    color: #111;
+                    font-family: Arial, Helvetica, sans-serif;
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                }
+                .label {
+                    width: 100%;
+                    max-width: none;
+                    margin: 0;
+                    padding: 7mm;
+                    border: 1.5px solid #111;
+                    break-inside: avoid;
+                    page-break-inside: avoid;
+                }
+                .brand { margin-bottom: 7px; }
+                .brand img {
+                    width: 58px;
+                    max-height: 38px;
+                    height: auto;
+                    object-fit: contain;
+                }
+                .title {
+                    border-top: 1px solid #111;
+                    border-bottom: 1px solid #111;
+                    padding: 6px 0;
+                    margin-bottom: 8px;
+                    font-size: 15px;
+                    font-weight: 800;
+                    letter-spacing: 1px;
+                }
+                .meta {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 8px;
+                    padding-bottom: 7px;
+                    margin-bottom: 8px;
+                    border-bottom: 1px dashed #bbb;
+                }
+                .section { margin-bottom: 8px; }
+                .label-title {
+                    color: #666;
+                    font-size: 8px;
+                    text-transform: uppercase;
+                    margin-bottom: 3px;
+                    letter-spacing: .3px;
+                }
+                .value {
+                    font-size: 10px;
+                    font-weight: 700;
+                    line-height: 1.35;
+                    overflow-wrap: anywhere;
+                }
+                .address {
+                    padding: 7px;
+                    border: 1px solid #ddd;
+                    background: #fafafa;
+                    font-size: 9px;
+                    line-height: 1.4;
+                    overflow-wrap: anywhere;
+                }
+                .items-title {
+                    margin: 9px 0 5px;
+                    padding-bottom: 4px;
+                    border-bottom: 1.5px solid #111;
+                    font-size: 9px;
+                    font-weight: 800;
+                }
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    table-layout: fixed;
+                }
+                th {
+                    padding: 5px 4px;
+                    background: #f3f3f3;
+                    color: #444;
+                    font-size: 7.5px;
+                    text-align: left;
+                }
+                td {
+                    padding: 5px 4px;
+                    border-bottom: 1px solid #eee;
+                    font-size: 8px;
+                    vertical-align: top;
+                    overflow-wrap: anywhere;
+                }
+                .number, .qty { text-align: center; font-weight: 700; }
+                .number { color: #b00000; width: 20px; }
+                .sku {
+                    width: 65px;
+                    font-family: monospace;
+                    color: #555;
+                    font-size: 7px;
+                }
+                .qty { width: 28px; }
+                .variant { margin-top: 2px; color: #777; font-size: 7px; }
+                .empty { text-align: center; color: #888; padding: 8px; }
+                .tracking {
+                    margin-top: 9px;
+                    padding: 7px;
+                    border: 1.5px dashed #111;
+                    text-align: center;
+                    break-inside: avoid;
+                    page-break-inside: avoid;
+                }
+                .tracking-number {
+                    margin-top: 3px;
+                    font-size: 14px;
+                    font-weight: 800;
+                    letter-spacing: .5px;
+                    overflow-wrap: anywhere;
+                }
+                .note, .footer {
+                    text-align: center;
+                    color: #666;
+                    font-size: 7px;
+                    line-height: 1.3;
+                }
+                .note { margin-top: 7px; }
+                .footer { margin-top: 4px; }
+                @media print {
+                    html, body { width: 100%; height: auto; }
+                    .label { margin: 0; }
+                    tr { break-inside: avoid; page-break-inside: avoid; }
+                }
+            </style>
+
+            <main class="label">
+                <div class="brand">
+                    <img src="${escapeHtml(printData.logo)}" alt="IBEX Rainwear">
+                </div>
+
+                <div class="title">SHIPPING LABEL</div>
+
+                <section class="meta">
+                    <div>
+                        <div class="label-title">Order ID</div>
+                        <div class="value">${escapeHtml(printData.orderId)}</div>
+                    </div>
+                    <div>
+                        <div class="label-title">Kurir / Ekspedisi</div>
+                        <div class="value">${escapeHtml(printData.courier)}</div>
+                    </div>
+                </section>
+
+                <section class="section">
+                    <div class="label-title">PENERIMA</div>
+                    <div class="value">${escapeHtml(printData.customer)}<br>${escapeHtml(printData.phone)}</div>
+                </section>
+
+                <section class="section">
+                    <div class="label-title">ALAMAT PENGIRIMAN</div>
+                    <div class="address">${escapeHtml(printData.address).replace(/\r?\n/g, '<br>')}</div>
+                </section>
+
+                <div class="items-title">RINCIAN BARANG</div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="number">#</th>
+                            <th>Nama Produk</th>
+                            <th class="sku">SKU</th>
+                            <th class="qty">Qty</th>
+                        </tr>
+                    </thead>
+                    <tbody>${productRows}</tbody>
+                </table>
+
+                <section class="tracking">
+                    <div class="label-title">TRACKING NUMBER</div>
+                    <div class="tracking-number">${escapeHtml(printData.tracking)}</div>
+                </section>
+
+                <div class="note">Mohon periksa kesesuaian barang sebelum diterima.</div>
+                <div class="footer">IBEX Rainwear · Shipping Label</div>
+            </main>
+        `;
+
+        openPrintWindow('Shipping Label ' + printData.orderId, html, 750, 750);
+    };
+
     document.addEventListener('DOMContentLoaded', function () {
-        var orderStatus = document.getElementById('orderStatus');
-        var shippingFields = document.getElementById('shippingFields');
+        const orderStatus = document.getElementById('orderStatus');
+        const shippingFields = document.getElementById('shippingFields');
 
         if (orderStatus && shippingFields) {
-            orderStatus.addEventListener('change', function () {
-                if (this.value === 'shipped' || this.value === 'completed') {
-                    shippingFields.style.display = 'block';
-                } else {
-                    shippingFields.style.display = 'none';
-                }
-            });
+            const toggleShippingFields = function () {
+                shippingFields.style.display = orderStatus.value === 'ready_to_ship'
+                    ? 'block'
+                    : 'none';
+            };
+
+            orderStatus.addEventListener('change', toggleShippingFields);
+            toggleShippingFields();
         }
     });
-
-    /* =========================================================
-       PRINT INVOICE
-    ========================================================= */
-    function printInvoice() {
-        var orderId   = '{{ $order->order_number ?? "#" . $order->id }}';
-        var customer  = '{{ addslashes($order->user->name ?? "-") }}';
-        var email     = '{{ addslashes($order->user->email ?? "-") }}';
-        var phone     = '{{ addslashes($order->user->phone ?? "-") }}';
-        var address   = '{{ addslashes($order->shipping_address ?? "-") }}';
-        var payment   = '{{ addslashes(strtoupper($order->payment_method ?? "-")) }}';
-        var status    = '{{ addslashes(strtoupper($order->payment_status ?? "-")) }}';
-
-        var total             = '{{ number_format($grandTotal, 0, ",", ".") }}';
-        var subtotalFormatted = '{{ number_format($subtotal, 0, ",", ".") }}';
-        var discountFormatted = '{{ number_format($discount, 0, ",", ".") }}';
-        var shippingFormatted = '{{ number_format($shipping, 0, ",", ".") }}';
-        var transactionDate   = '{{ optional($order->created_at)->format("d F Y, H:i") ?? "-" }}';
-
-        var products = [];
-        @foreach($order->items as $item)
-            @php
-                $product      = $item->product;
-                $price        = $item->price ?? $item->unit_price ?? ($product->price ?? 0);
-                $quantity     = $item->quantity ?? 1;
-                $itemDiscount = $item->discount ?? 0;
-                $subtotalItem = $item->subtotal ?? ($price * $quantity);
-            @endphp
-            products.push({
-                name: '{{ addslashes($product->name ?? "Produk") }}',
-                qty: {{ $quantity }},
-                price: '{{ number_format($price, 0, ",", ".") }}',
-                discount: '{{ number_format($itemDiscount, 0, ",", ".") }}',
-                subtotal: '{{ number_format($subtotalItem, 0, ",", ".") }}'
-            });
-        @endforeach
-
-        var productRows = '';
-        if (products.length > 0) {
-            for (var i = 0; i < products.length; i++) {
-                var p = products[i];
-                productRows += '<tr>' +
-                    '<td>' + p.name + '</td>' +
-                    '<td style="text-align:right;">Rp ' + p.price + '</td>' +
-                    '<td style="text-align:center;">x' + p.qty + '</td>' +
-                    '<td style="text-align:right;">' + (p.discount !== '0' ? 'Rp ' + p.discount : '-') + '</td>' +
-                    '<td style="text-align:right;">Rp ' + p.subtotal + '</td>' +
-                '</tr>';
-            }
-        } else {
-            productRows = '<tr><td colspan="5" style="text-align:center;padding:20px;color:#999;">Tidak ada produk</td></tr>';
-        }
-
-        var styleStr = ''
-            + '* { box-sizing:border-box; }'
-            + '@page { size:A4 portrait; margin:0; }'
-            + 'html, body { width:210mm; min-height:297mm; margin:0; padding:0; }'
-            + 'body { font-family:Arial, Helvetica, sans-serif; color:#111; margin:0; padding:32px 38px; font-size:11px; background:#fff; }'
-            + '.invoice-page { width:100%; min-height:100%; }'
-            + '.header { display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #111; padding-bottom:14px; margin-bottom:20px; }'
-            + '.brand { width:55%; }'
-            + '.brand img { width:72px; height:auto; object-fit:contain; display:block; margin-bottom:5px; }'
-            + '.company-name { font-size:11px; font-weight:bold; margin-bottom:4px; }'
-            + '.company-address { font-size:8px; line-height:1.4; color:#333; max-width:290px; }'
-            + '.invoice-title { width:45%; text-align:right; padding-top:2px; }'
-            + '.invoice-title h2 { margin:0; font-size:22px; font-weight:700; letter-spacing:.2px; }'
-            + '.invoice-title p { margin:4px 0 0; font-size:9px; font-weight:bold; color:#555; }'
-            + '.info { display:grid; grid-template-columns:1fr 1fr; gap:35px; margin-bottom:18px; }'
-            + '.info-box { min-height:75px; }'
-            + '.info-title { font-size:9px; font-weight:bold; margin-bottom:8px; }'
-            + '.info-row { display:flex; margin-bottom:4px; font-size:8.5px; line-height:1.4; }'
-            + '.info-label { width:82px; color:#555; flex-shrink:0; }'
-            + '.info-value { font-weight:600; color:#111; }'
-            + '.status-paid { color:#e00000; font-weight:bold; }'
-            + 'table { width:100%; border-collapse:collapse; }'
-            + '.product-table { border:1px solid #ddd; margin-top:4px; }'
-            + '.product-table th { background:#ed0000; color:#fff; padding:8px 7px; font-size:8px; font-weight:bold; text-align:left; }'
-            + '.product-table td { padding:9px 7px; border-bottom:1px solid #e5e5e5; font-size:8.5px; vertical-align:top; }'
-            + '.product-table th:nth-child(1), .product-table td:nth-child(1) { width:38%; text-align:left; }'
-            + '.product-table th:nth-child(2), .product-table td:nth-child(2) { width:15%; text-align:right; }'
-            + '.product-table th:nth-child(3), .product-table td:nth-child(3) { width:12%; text-align:center; }'
-            + '.product-table th:nth-child(4), .product-table td:nth-child(4) { width:15%; text-align:right; }'
-            + '.product-table th:nth-child(5), .product-table td:nth-child(5) { width:20%; text-align:right; }'
-            + '.total { width:300px; margin-left:auto; margin-top:8px; }'
-            + '.total-row { display:flex; justify-content:space-between; padding:5px 0; font-size:9px; }'
-            + '.total-row span:last-child { text-align:right; }'
-            + '.service-fee { color:#777; }'
-            + '.discount-row { color:#111; }'
-            + '.grand { border-top:2px solid #111; margin-top:3px; padding-top:8px; font-size:12px; font-weight:800; }'
-            + '.grand span:last-child { color:#c90000; }'
-            + '.payment-section { text-align:center; margin-top:20px; }'
-            + '.payment-title { font-size:8px; margin-bottom:3px; }'
-            + '.payment-method { font-size:10px; font-weight:bold; }'
-            + '.footer { margin-top:20px; padding-top:10px; border-top:1px solid #ddd; font-size:7.5px; color:#555; line-height:1.5; }'
-            + '.footer-contact { margin-top:4px; }'
-            + '.thank-you { margin-top:14px; text-align:center; font-size:8px; color:#555; }'
-            + '@media print { body { padding:25px 30px; } .invoice-page { page-break-after:avoid; } }';
-
-        var html = '<!DOCTYPE html><html><head><title>Invoice ' + orderId + '</title>';
-        html += '<style>' + styleStr + '</style></head><body>';
-        html += '<div class="invoice-page">';
-
-        html += '<div class="header">'
-            + '<div class="brand">'
-            + '<img src="{{ asset("images/logo-ibex.png") }}" alt="IBEX Rainwear">'
-            + '<div class="company-name">PT Jetak Makmur Lestari</div>'
-            + '<div class="company-address">Jl. Solo-Purwodadi KM. 4,5, Kr. Jetak RT/RW 001/003, Kel. Karang Baru, Kec. Pasar Kliwon, Kota Surakarta, Jawa Tengah, 57111, Indonesia</div>'
-            + '</div>'
-            + '<div class="invoice-title"><h2>INVOICE</h2><p>' + orderId + '</p></div>'
-            + '</div>';
-
-        html += '<div class="info">'
-            + '<div class="info-box">'
-            + '<div class="info-title">Detail Pemesanan</div>'
-            + '<div class="info-row"><div class="info-label">Pemesan</div><div class="info-value">' + customer + '</div></div>'
-            + '<div class="info-row"><div class="info-label">No. Telepon</div><div class="info-value">' + phone + '</div></div>'
-            + '<div class="info-row"><div class="info-label">Email</div><div class="info-value">' + email + '</div></div>'
-            + '</div>'
-            + '<div class="info-box">'
-            + '<div class="info-title">Detail Transaksi</div>'
-            + '<div class="info-row"><div class="info-label">Status</div><div class="info-value status-paid">' + (status === 'PAID' ? 'Lunas' : status) + '</div></div>'
-            + '<div class="info-row"><div class="info-label">Pemesanan di</div><div class="info-value">IBEX Rainwear</div></div>'
-            + '<div class="info-row"><div class="info-label">Tanggal Transaksi</div><div class="info-value">' + transactionDate + '</div></div>'
-            + '</div>'
-            + '</div>';
-
-        html += '<div style="margin-bottom:15px;">'
-            + '<div class="info-title" style="margin-bottom:6px;">Detail Pengiriman</div>'
-            + '<div style="font-size:8.5px;line-height:1.5;">' + address + '</div>'
-            + '</div>';
-
-        html += '<table class="product-table">'
-            + '<thead><tr>'
-            + '<th>Produk</th>'
-            + '<th style="text-align:right;">Harga</th>'
-            + '<th style="text-align:center;">Jumlah</th>'
-            + '<th style="text-align:right;">Potongan</th>'
-            + '<th style="text-align:right;">Total</th>'
-            + '</tr></thead>'
-            + '<tbody>' + productRows + '</tbody>'
-            + '</table>';
-
-        html += '<div class="total">'
-            + '<div class="total-row"><span>Subtotal</span><span>Rp ' + subtotalFormatted + '</span></div>'
-            + '<div class="total-row service-fee"><span>Biaya Jasa Website</span><span>Rp 0</span></div>'
-            + '<div class="total-row discount-row"><span>Diskon</span><span>- Rp ' + discountFormatted + '</span></div>'
-            + '<div class="total-row"><span>Ongkir</span><span>Rp ' + shippingFormatted + '</span></div>'
-            + '<div class="total-row grand"><span>GRAND TOTAL</span><span>Rp ' + total + '</span></div>'
-            + '</div>';
-
-        html += '<div class="payment-section">'
-            + '<div class="payment-title">Metode Pembayaran</div>'
-            + '<div class="payment-method">' + payment + '</div>'
-            + '</div>';
-
-        html += '<div class="footer">'
-            + '<div>Bukti pembayaran ini sah dan diproses melalui sistem PT Jetak Makmur Lestari.</div>'
-            + '<div class="footer-contact">Jika Anda mengalami kendala atau membutuhkan bantuan seputar pesanan, silakan hubungi customer service IBEX Rainwear.</div>'
-            + '</div>'
-            + '<div class="thank-you">Terima kasih telah berbelanja di IBEX Rainwear.</div>';
-
-        html += '</div>';
-        html += '<scr' + 'ipt>window.onload = function(){ setTimeout(function(){ window.print(); }, 300); };<\/scr' + 'ipt>';
-        html += '</body></html>';
-
-        var invoiceWindow = window.open('', '_blank', 'width=900,height=900');
-        if (invoiceWindow) {
-            invoiceWindow.document.write(html);
-            invoiceWindow.document.close();
-        } else {
-            alert('Mohon izinkan popup untuk mencetak invoice.');
-        }
-    }
-
-    /* =========================================================
-       PRINT SHIPPING LABEL
-    ========================================================= */
-    function printShippingLabel() {
-        var orderId  = '{{ $order->order_number ?? "#" . $order->id }}';
-        var customer = '{{ addslashes($order->user->name ?? "-") }}';
-        var phone    = '{{ addslashes($order->user->phone ?? "-") }}';
-        var address  = '{{ addslashes($order->shipping_address ?? "-") }}';
-        var agent    = '{{ addslashes($order->agent->name ?? "-") }}';
-        var tracking = '{{ addslashes($order->tracking_number ?? "BELUM ADA RESI") }}';
-
-        var products = [];
-        @foreach($order->items as $item)
-            @php
-                $product = $item->product;
-                $quantity = $item->quantity ?? 1;
-                $sku = $product->sku ?? '-';
-                $variantParts = [];
-                if (!empty($product->size ?? null))  { $variantParts[] = 'Size: '  . $product->size; }
-                if (!empty($product->color ?? null)) { $variantParts[] = 'Color: ' . $product->color; }
-                $variant = implode(' · ', $variantParts);
-            @endphp
-            products.push({
-                name: '{{ addslashes($product->name ?? "Produk") }}',
-                sku: '{{ addslashes($sku) }}',
-                variant: '{{ addslashes($variant) }}',
-                qty: {{ $quantity }}
-            });
-        @endforeach
-
-        var productRows = '';
-        if (products.length > 0) {
-            for (var i = 0; i < products.length; i++) {
-                var p = products[i];
-                var variantHtml = p.variant
-                    ? '<div style="font-size:10px;color:#888;margin-top:2px;">' + p.variant + '</div>'
-                    : '';
-                productRows += '<tr>'
-                    + '<td style="text-align:center;font-weight:700;color:#b00000;width:30px;">' + (i + 1) + '</td>'
-                    + '<td><div style="font-weight:600;">' + p.name + '</div>' + variantHtml + '</td>'
-                    + '<td style="font-family:monospace;font-size:11px;color:#555;">' + p.sku + '</td>'
-                    + '<td style="text-align:center;font-weight:700;">' + p.qty + '</td>'
-                    + '</tr>';
-            }
-        } else {
-            productRows = '<tr><td colspan="4" style="text-align:center;padding:15px;color:#999;">Tidak ada produk</td></tr>';
-        }
-
-        var labelStyle = ''
-            + '* { box-sizing:border-box; }'
-            + 'body { margin:0; padding:25px; font-family:Arial, sans-serif; color:#111; }'
-            + '.label { width:100%; max-width:650px; margin:auto; border:2px solid #111; padding:22px; }'
-            + '.brand { display:flex; align-items:center; margin-bottom:20px; }'
-            + '.brand img { width:90px; height:90px; object-fit:contain; display:block; }'
-            + '.shipping-title { border-top:1px solid #111; border-bottom:1px solid #111; padding:12px 0; font-size:17px; font-weight:800; margin-bottom:18px; letter-spacing:1px; }'
-            + '.meta-grid { display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-bottom:18px; padding-bottom:15px; border-bottom:1px dashed #ccc; }'
-            + '.section { margin-bottom:16px; }'
-            + '.label-title { color:#888; font-size:9px; text-transform:uppercase; margin-bottom:5px; letter-spacing:.5px; }'
-            + '.value { font-size:13px; font-weight:600; line-height:1.6; }'
-            + '.address { border:1px solid #ddd; padding:12px; font-size:13px; line-height:1.7; background:#fafafa; }'
-            + '.items-title { margin-top:22px; margin-bottom:10px; font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.5px; color:#111; border-bottom:2px solid #111; padding-bottom:6px; }'
-            + '.items-table { width:100%; border-collapse:collapse; }'
-            + '.items-table th { background:#f5f5f5; font-size:9px; text-transform:uppercase; letter-spacing:.3px; color:#666; padding:8px 8px; text-align:left; border-bottom:1px solid #ddd; }'
-            + '.items-table td { font-size:11px; padding:10px 8px; border-bottom:1px solid #eee; vertical-align:top; }'
-            + '.items-table tr:last-child td { border-bottom:0; }'
-            + '.tracking { border:2px dashed #111; padding:15px; text-align:center; margin-top:20px; }'
-            + '.tracking-label { font-size:9px; color:#888; text-transform:uppercase; letter-spacing:.5px; }'
-            + '.tracking-number { margin-top:5px; font-size:20px; font-weight:800; letter-spacing:1px; }'
-            + '.footer { margin-top:20px; text-align:center; color:#888; font-size:9px; letter-spacing:.3px; }'
-            + '.note { margin-top:15px; font-size:9px; color:#888; text-align:center; font-style:italic; }'
-            + '@media print { body { padding:0; } .label { border:2px solid #111; } }';
-
-        var html = '<!DOCTYPE html><html><head><title>Shipping Label ' + orderId + '</title>';
-        html += '<style>' + labelStyle + '</style></head><body>';
-        html += '<div class="label">'
-            + '<div class="brand"><img src="{{ asset("images/logo-ibex.png") }}" alt="IBEX Rainwear"></div>'
-            + '<div class="shipping-title">SHIPPING LABEL</div>'
-            + '<div class="meta-grid">'
-            + '<div><div class="label-title">Order ID</div><div class="value">' + orderId + '</div></div>'
-            + '<div><div class="label-title">Kurir / Agent</div><div class="value">' + agent + '</div></div>'
-            + '</div>'
-            + '<div class="section"><div class="label-title">Penerima</div><div class="value">' + customer + '<br>' + phone + '</div></div>'
-            + '<div class="section"><div class="label-title">Alamat Pengiriman</div><div class="address">' + address + '</div></div>'
-            + '<div class="items-title">Rincian Barang</div>'
-            + '<table class="items-table">'
-            + '<thead><tr>'
-            + '<th style="text-align:center;width:30px;">#</th>'
-            + '<th>Nama Produk</th>'
-            + '<th style="width:110px;">SKU</th>'
-            + '<th style="text-align:center;width:50px;">Qty</th>'
-            + '</tr></thead>'
-            + '<tbody>' + productRows + '</tbody>'
-            + '</table>'
-            + '<div class="tracking">'
-            + '<div class="tracking-label">Tracking Number</div>'
-            + '<div class="tracking-number">' + tracking + '</div>'
-            + '</div>'
-            + '<div class="note">Mohon periksa kesesuaian barang sebelum diterima.</div>'
-            + '<div class="footer">IBEX Rainwear · Shipping Label</div>'
-            + '</div>';
-        html += '<scr' + 'ipt>window.onload = function(){ window.print(); };<\/scr' + 'ipt>';
-        html += '</body></html>';
-
-        var labelWindow = window.open('', '_blank', 'width=700,height=600');
-        if (labelWindow) {
-            labelWindow.document.write(html);
-            labelWindow.document.close();
-        } else {
-            alert('Mohon izinkan popup untuk mencetak shipping label.');
-        }
-    }
+})();
 </script>
 
 @endsection

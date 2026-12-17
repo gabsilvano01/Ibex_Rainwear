@@ -7,11 +7,22 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Jalankan migration.
      */
     public function up(): void
     {
         Schema::table('banners', function (Blueprint $table) {
+            /*
+            |--------------------------------------------------------------------------
+            | TIPE BANNER
+            |--------------------------------------------------------------------------
+            |
+            | hero       = banner utama / bagian atas homepage
+            | promo      = banner promo / bagian tengah homepage
+            | full_width = banner lebar / bagian bawah homepage
+            |
+            */
+
             $table->enum('type', [
                 'hero',
                 'promo',
@@ -20,13 +31,42 @@ return new class extends Migration
                 ->default('hero')
                 ->after('image');
 
+            /*
+            |--------------------------------------------------------------------------
+            | URUTAN BANNER
+            |--------------------------------------------------------------------------
+            |
+            | Semakin kecil angka, semakin dahulu banner ditampilkan.
+            |
+            */
+
             $table->unsignedInteger('sort_order')
                 ->default(0)
                 ->after('type');
 
+            /*
+            |--------------------------------------------------------------------------
+            | INFORMASI UKURAN
+            |--------------------------------------------------------------------------
+            |
+            | Contoh:
+            | 1920 × 650 px
+            |
+            */
+
             $table->string('recommended_size')
                 ->nullable()
                 ->after('sort_order');
+
+            /*
+            |--------------------------------------------------------------------------
+            | POSISI BANNER
+            |--------------------------------------------------------------------------
+            |
+            | Contoh:
+            | Homepage - Bagian Atas
+            |
+            */
 
             $table->string('placement')
                 ->nullable()
@@ -35,7 +75,7 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Batalkan migration.
      */
     public function down(): void
     {

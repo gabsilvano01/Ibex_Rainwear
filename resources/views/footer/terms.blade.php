@@ -1,16 +1,15 @@
+
 {{-- =========================================================
      IBEX RAINWEAR
-     TERMS & CONDITIONS
+     SYARAT DAN KETENTUAN
      resources/views/footer/terms.blade.php
 ========================================================= --}}
 
 @extends('footer.info-layout')
 
-
 @section('page-title')
-    TERMS & CONDITIONS
+    SYARAT &amp; KETENTUAN
 @endsection
-
 
 @section('info-content')
 
@@ -21,7 +20,6 @@
         pelanggan dianggap telah membaca, memahami, dan menyetujui
         syarat dan ketentuan yang berlaku.
     </p>
-
 
     {{-- =====================================================
          1. AKUN PENGGUNA
@@ -35,7 +33,6 @@
         keamanan informasi akun masing-masing.
     </p>
 
-
     {{-- =====================================================
          2. PEMESANAN PRODUK
     ====================================================== --}}
@@ -48,7 +45,6 @@
         melanjutkan proses checkout.
     </p>
 
-
     {{-- =====================================================
          3. HARGA PRODUK
     ====================================================== --}}
@@ -60,7 +56,6 @@
         yang berlaku pada saat pelanggan melakukan pemesanan.
         Harga dapat berubah sewaktu-waktu.
     </p>
-
 
     {{-- =====================================================
          4. KETERSEDIAAN PRODUK
@@ -75,7 +70,6 @@
         sesuai.
     </p>
 
-
     {{-- =====================================================
          5. PEMBAYARAN
     ====================================================== --}}
@@ -86,7 +80,6 @@
         Pelanggan wajib menyelesaikan pembayaran sesuai metode
         pembayaran yang tersedia pada halaman checkout.
     </p>
-
 
     {{-- =====================================================
          6. PENGIRIMAN
@@ -107,10 +100,9 @@
             href="{{ route('shipping') }}"
             class="ibex-inline-link"
         >
-            Shipping Information
+            Informasi Pengiriman
         </a>.
     </p>
-
 
     {{-- =====================================================
          7. PENGEMBALIAN
@@ -124,11 +116,10 @@
             href="{{ route('refund-policy') }}"
             class="ibex-inline-link"
         >
-            Return &amp; Refund Policy
+            Kebijakan Pengembalian dan Pengembalian Dana
         </a>
         yang berlaku di IBEX Rainwear.
     </p>
-
 
     {{-- =====================================================
          8. PERUBAHAN KETENTUAN
@@ -142,16 +133,13 @@
         ditampilkan pada halaman ini.
     </p>
 
-
     {{-- =====================================================
          CATATAN
     ====================================================== --}}
 
     <div class="ibex-contact-box">
 
-        <h3>
-            CATATAN
-        </h3>
+        <h3>CATATAN</h3>
 
         <p>
             Dengan melanjutkan penggunaan website dan melakukan

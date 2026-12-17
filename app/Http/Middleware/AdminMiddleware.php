@@ -18,34 +18,42 @@ class AdminMiddleware
 
         /*
         |--------------------------------------------------------------------------
-        | CEK LOGIN
+        | CEK LOGIN ADMIN
         |--------------------------------------------------------------------------
-        |
-        | Middleware hanya boleh digunakan oleh user yang sudah login.
-        |
         */
 
-        if (!auth()->check()) {
+        if (!auth('admin')->check()) {
 
             return redirect()
-                ->route('login', [
+                ->route('admin.login', [
                     'redirect' => $request->fullUrl(),
                 ]);
         }
 
+        /*
+        |--------------------------------------------------------------------------
+        | AMBIL USER DARI GUARD ADMIN
+        |--------------------------------------------------------------------------
+        */
+
+        $user = auth('admin')->user();
 
         /*
         |--------------------------------------------------------------------------
-        | CEK ROLE ADMIN / SUPER ADMIN
+        | CEK ROLE
         |--------------------------------------------------------------------------
-        |
-        | Admin biasa dan Super Admin boleh masuk.
-        |
         */
 
-        $user = auth()->user();
+        if (!in_array(
+            $user->role,
+            [
+                'admin',
+                'super_admin',
+            ],
+            true
+        )) {
 
-        if (!in_array($user->role, ['admin', 'super_admin'])) {
+            auth('admin')->logout();
 
             abort(
                 403,
@@ -53,10 +61,9 @@ class AdminMiddleware
             );
         }
 
-
         /*
         |--------------------------------------------------------------------------
-        | LANJUTKAN REQUEST
+        | LANJUTKAN
         |--------------------------------------------------------------------------
         */
 

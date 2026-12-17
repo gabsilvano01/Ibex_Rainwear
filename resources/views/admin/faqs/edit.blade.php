@@ -2,744 +2,1260 @@
 
 @section('title', 'Edit FAQ')
 
+@push('styles')
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/trix@2.1.15/dist/trix.css">
+@endpush
+
 @section('content')
+<div class="ibex-faq-form-page">
 
-<div class="faq-form-page">
-
-    {{-- =========================================================
-        HEADER
-    ========================================================== --}}
-    <div class="form-header">
-
+    {{-- ============ HEADER ============ --}}
+    <div class="ibex-faq-form-header">
         <div>
-            <span class="form-eyebrow">FAQ MANAGEMENT</span>
+            <div class="ibex-faq-form-breadcrumb">
+                <span>Content Management</span>
+                <span>/</span>
+                <span>FAQ</span>
+                <span>/</span>
+                <strong>Edit FAQ</strong>
+            </div>
 
-            <h1>Edit FAQ</h1>
-
-            <p>
-                Perbarui pertanyaan dan jawaban yang ditampilkan
-                pada halaman FAQ IBEX Rainwear.
-            </p>
+            <div class="ibex-faq-title-row">
+                <div class="ibex-faq-title-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 20h4l10.8-10.8a2.1 2.1 0 0 0-4-4L4 16v4Z"/>
+                        <path d="m13.5 6.5 4 4"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1>Edit FAQ</h1>
+                    <p>Perbarui pertanyaan dan jawaban FAQ untuk pelanggan IBEX Rainwear.</p>
+                </div>
+            </div>
         </div>
 
-        <a
-            href="{{ route('admin.faqs.index') }}"
-            class="btn-back"
-        >
-            <span>←</span>
-            Back to FAQ
+        <a href="{{ route('admin.faqs.index') }}" class="ibex-faq-back-button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"/>
+                <path d="M9 12h12"/>
+            </svg>
+            Kembali ke FAQ
         </a>
-
     </div>
 
-
-    {{-- =========================================================
-        SUCCESS MESSAGE
-    ========================================================== --}}
-    @if(session('success'))
-
-        <div class="alert-success">
-
-            <div class="alert-icon">
-                ✓
-            </div>
-
-            <div>
-                <strong>Berhasil</strong>
-
-                <span>
-                    {{ session('success') }}
-                </span>
-            </div>
-
-        </div>
-
-    @endif
-
-
-    {{-- =========================================================
-        VALIDATION ERROR
-    ========================================================== --}}
+    {{-- ============ VALIDATION ============ --}}
     @if($errors->any())
-
-        <div class="validation-alert">
-
-            <div class="alert-title">
-                Please check the following:
+        <div class="ibex-faq-validation-alert" role="alert">
+            <div class="ibex-faq-validation-icon">!</div>
+            <div>
+                <strong>Periksa kembali data yang dimasukkan</strong>
+                <ul>
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
-
-            <ul>
-
-                @foreach($errors->all() as $error)
-
-                    <li>
-                        {{ $error }}
-                    </li>
-
-                @endforeach
-
-            </ul>
-
         </div>
-
     @endif
 
+    {{-- ============ MAIN LAYOUT ============ --}}
+    <div class="ibex-faq-form-layout">
 
-    {{-- =========================================================
-        FORM CARD
-    ========================================================== --}}
-    <div class="form-card">
+        {{-- LEFT: FORM --}}
+        <section class="ibex-faq-form-card">
 
-        <form
-            action="{{ route('admin.faqs.update', $faq) }}"
-            method="POST"
-        >
-
-            @csrf
-
-            @method('PUT')
-
-
-            {{-- =================================================
-                QUESTION
-            ================================================== --}}
-            <div class="form-group">
-
-                <label for="question">
-                    Pertanyaan
-                    <span>*</span>
-                </label>
-
-                <p class="field-help">
-                    Masukkan pertanyaan yang sering ditanyakan pelanggan.
-                </p>
-
-                <input
-                    type="text"
-                    id="question"
-                    name="question"
-                    value="{{ old('question', $faq->question) }}"
-                    placeholder="Contoh: Bagaimana cara melakukan pemesanan?"
-                    maxlength="500"
-                    required
-                >
-
-                @error('question')
-
-                    <div class="field-error">
-                        {{ $message }}
-                    </div>
-
-                @enderror
-
+            <div class="ibex-faq-card-header">
+                <div>
+                    <span class="ibex-faq-section-eyebrow">FAQ CONTENT</span>
+                    <h2>Informasi Pertanyaan</h2>
+                    <p>Isi informasi FAQ dengan jelas dan mudah dipahami.</p>
+                </div>
+                <span class="ibex-faq-required-note"><span>*</span> Wajib diisi</span>
             </div>
 
+            <form action="{{ route('admin.faqs.update', $faq) }}" method="POST" id="ibexFaqEditForm">
+                @csrf
+                @method('PUT')
 
-            {{-- =================================================
-                ANSWER
-            ================================================== --}}
-            <div class="form-group">
+                <div class="ibex-faq-form-body">
 
-                <label for="answer">
-                    Jawaban
-                    <span>*</span>
-                </label>
+                    {{-- QUESTION --}}
+                    <div class="ibex-faq-field">
+                        <label for="question">
+                            Pertanyaan <span class="ibex-faq-required">*</span>
+                        </label>
+                        <p class="ibex-faq-field-help">Gunakan pertanyaan yang biasa diajukan pelanggan.</p>
 
-                <p class="field-help">
-                    Masukkan jawaban yang akan ditampilkan kepada pelanggan.
-                </p>
-
-                <textarea
-                    id="answer"
-                    name="answer"
-                    rows="9"
-                    placeholder="Tulis jawaban FAQ di sini..."
-                    required
-                >{{ old('answer', $faq->answer) }}</textarea>
-
-                @error('answer')
-
-                    <div class="field-error">
-                        {{ $message }}
-                    </div>
-
-                @enderror
-
-            </div>
-
-
-            {{-- =================================================
-                STATUS + ORDER
-            ================================================== --}}
-            <div class="form-grid">
-
-                {{-- STATUS --}}
-                <div class="form-group">
-
-                    <label for="status">
-                        Status
-                        <span>*</span>
-                    </label>
-
-                    <p class="field-help">
-                        FAQ Active akan ditampilkan di frontend.
-                    </p>
-
-                    <select
-                        id="status"
-                        name="status"
-                        required
-                    >
-
-                        <option
-                            value="1"
-                            {{ old('status', $faq->status ? '1' : '0') == '1' ? 'selected' : '' }}
+                        <input
+                            type="text"
+                            id="question"
+                            name="question"
+                            value="{{ old('question', $faq->question) }}"
+                            maxlength="500"
+                            placeholder="Contoh: Bagaimana cara melakukan pemesanan?"
+                            required
+                            autofocus
+                            aria-describedby="questionHelp"
                         >
-                            Active
-                        </option>
 
-                        <option
-                            value="0"
-                            {{ old('status', $faq->status ? '1' : '0') == '0' ? 'selected' : '' }}
-                        >
-                            Inactive
-                        </option>
-
-                    </select>
-
-                    @error('status')
-
-                        <div class="field-error">
-                            {{ $message }}
+                        <div class="ibex-faq-input-footer">
+                            <span id="questionHelp">Maksimal 500 karakter.</span>
+                            <span><b id="questionCount">{{ strlen(old('question', $faq->question ?? '')) }}</b>/500</span>
                         </div>
 
-                    @enderror
-
-                </div>
-
-
-                {{-- SORT ORDER --}}
-                <div class="form-group">
-
-                    <label for="sort_order">
-                        Urutan Tampilan
-                    </label>
-
-                    <p class="field-help">
-                        Menentukan posisi FAQ pada halaman frontend.
-                    </p>
-
-                    <input
-                        type="number"
-                        id="sort_order"
-                        name="sort_order"
-                        value="{{ old('sort_order', $faq->sort_order) }}"
-                        min="0"
-                        placeholder="0"
-                    >
-
-                    @error('sort_order')
-
-                        <div class="field-error">
-                            {{ $message }}
-                        </div>
-
-                    @enderror
-
-                </div>
-
-            </div>
-
-
-            {{-- =================================================
-                CURRENT DATA
-            ================================================== --}}
-            <div class="current-info">
-
-                <div class="current-icon">
-                    #
-                </div>
-
-                <div class="current-content">
-
-                    <strong>
-                        FAQ Information
-                    </strong>
-
-                    <div class="current-meta">
-
-                        <span>
-                            ID:
-                            <b>{{ $faq->id }}</b>
-                        </span>
-
-                        <span>
-                            Dibuat:
-                            <b>
-                                {{ $faq->created_at?->format('d M Y, H:i') ?? '-' }}
-                            </b>
-                        </span>
-
-                        <span>
-                            Diperbarui:
-                            <b>
-                                {{ $faq->updated_at?->format('d M Y, H:i') ?? '-' }}
-                            </b>
-                        </span>
-
+                        @error('question')
+                            <span class="ibex-faq-field-error">{{ $message }}</span>
+                        @enderror
                     </div>
 
+                    {{-- ANSWER --}}
+                    <div class="ibex-faq-field">
+                        <label for="answer">
+                            Jawaban <span class="ibex-faq-required">*</span>
+                        </label>
+                        <p class="ibex-faq-field-help">Tulis jawaban yang informatif dan mudah dimengerti pelanggan.</p>
+
+                        <input
+                            type="hidden"
+                            id="answer"
+                            name="answer"
+                            value="{{ old('answer', $faq->answer) }}"
+                        >
+
+                        <div class="ibex-faq-editor">
+                            <div class="ibex-faq-editor-toolbar" role="toolbar" aria-label="Pemformatan jawaban FAQ">
+                                <button type="button" data-trix-attribute="bold" title="Tebal" aria-label="Tebal"><strong>B</strong></button>
+                                <button type="button" data-trix-attribute="italic" title="Miring" aria-label="Miring"><em>I</em></button>
+                                <button type="button" data-trix-attribute="underline" title="Garis bawah" aria-label="Garis bawah"><u>U</u></button>
+                                <span class="ibex-faq-editor-separator"></span>
+                                <button type="button" data-trix-attribute="heading1" title="Heading" aria-label="Heading">H</button>
+                                <button type="button" data-trix-attribute="bulletList" title="Daftar bullet" aria-label="Daftar bullet">• List</button>
+                                <button type="button" data-trix-attribute="numberList" title="Daftar angka" aria-label="Daftar angka">1. List</button>
+                                <button type="button" data-trix-attribute="quote" title="Kutipan" aria-label="Kutipan">“ ”</button>
+                                <span class="ibex-faq-editor-separator"></span>
+                                <button type="button" id="faqInsertLink" title="Tambah tautan" aria-label="Tambah tautan">Link</button>
+                                <button type="button" id="faqUploadImageButton" title="Unggah gambar" aria-label="Unggah gambar">Foto</button>
+                                <input type="file" id="faqAnswerImage" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                            </div>
+
+                            <trix-editor
+                                id="answerEditor"
+                                input="answer"
+                                class="ibex-faq-trix-editor"
+                                placeholder="Tuliskan jawaban untuk pertanyaan ini..."
+                            ></trix-editor>
+
+                            <div class="ibex-faq-editor-footer">
+                                <span>Gunakan toolbar untuk memformat teks atau menambahkan gambar.</span>
+                                <span id="faqEditorStatus" role="status"></span>
+                            </div>
+                        </div>
+
+                        @error('answer')
+                            <span class="ibex-faq-field-error">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    {{-- CATEGORY --}}
+                    <div class="ibex-faq-field">
+                        <label for="category">
+                            Kategori <span class="ibex-faq-required">*</span>
+                        </label>
+                        <p class="ibex-faq-field-help">Pilih kategori yang paling sesuai dengan pertanyaan.</p>
+
+                        <div class="ibex-faq-select-wrap">
+                            <select id="category" name="category" required>
+                                <option value="">Pilih kategori FAQ</option>
+                                @foreach($categories as $category)
+                                    <option
+                                        value="{{ $category }}"
+                                        {{ old('category', $faq->category ?? 'others') === $category ? 'selected' : '' }}
+                                    >
+                                        {{ ucfirst($category) }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </div>
+
+                        @error('category')
+                            <span class="ibex-faq-field-error">{{ $message }}</span>
+                        @enderror
+                    </div>
+
+                    {{-- STATUS & ORDER --}}
+                    <div class="ibex-faq-two-column">
+
+                        <div class="ibex-faq-field">
+                            <label for="status">
+                                Status FAQ <span class="ibex-faq-required">*</span>
+                            </label>
+                            <p class="ibex-faq-field-help">Tentukan apakah FAQ dapat ditampilkan.</p>
+
+                            <div class="ibex-faq-select-wrap">
+                                <select id="status" name="status" required>
+                                    <option value="1" {{ (string) old('status', (string) $faq->status) === '1' ? 'selected' : '' }}>Aktif</option>
+                                    <option value="0" {{ (string) old('status', (string) $faq->status) === '0' ? 'selected' : '' }}>Nonaktif</option>
+                                </select>
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                            </div>
+
+                            @error('status')
+                                <span class="ibex-faq-field-error">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <div class="ibex-faq-field">
+                            <label for="sort_order">Urutan Tampilan</label>
+                            <p class="ibex-faq-field-help">Angka lebih kecil diprioritaskan lebih awal.</p>
+
+                            <input
+                                type="number"
+                                id="sort_order"
+                                name="sort_order"
+                                value="{{ old('sort_order', $faq->sort_order ?? 0) }}"
+                                min="0"
+                                placeholder="0"
+                            >
+
+                            @error('sort_order')
+                                <span class="ibex-faq-field-error">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                    </div>
                 </div>
 
-            </div>
+                {{-- FOOTER --}}
+                <div class="ibex-faq-form-footer">
+                    <a href="{{ route('admin.faqs.index') }}" class="ibex-faq-cancel-button">Batal</a>
 
+                    <button type="submit" class="ibex-faq-save-button">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/>
+                            <path d="M17 21v-8H7v8M7 3v5h8"/>
+                        </svg>
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </section>
 
-            {{-- =================================================
-                FORM ACTION
-            ================================================== --}}
-            <div class="form-actions">
+        {{-- RIGHT: SIDE PANEL --}}
+        <aside class="ibex-faq-side-column">
 
-                <a
-                    href="{{ route('admin.faqs.index') }}"
-                    class="btn-cancel"
-                >
-                    Cancel
-                </a>
+            {{-- LIVE PREVIEW --}}
+            <section class="ibex-faq-side-card ibex-faq-preview-card">
+                <div class="ibex-faq-side-card-heading">
+                    <div class="ibex-faq-side-heading-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3>Pratinjau FAQ</h3>
+                        <p>Gambaran pertanyaan yang dibuat</p>
+                    </div>
+                </div>
 
-                <button
-                    type="submit"
-                    class="btn-save"
-                >
-                    Save Changes
-                </button>
+                <div class="ibex-faq-preview-content">
+                    <span class="ibex-faq-preview-label">PERTANYAAN</span>
+                    <h4 id="faqQuestionPreview">
+                        {{ old('question', $faq->question) ?: 'Pertanyaan FAQ akan muncul di sini' }}
+                    </h4>
 
-            </div>
+                    <div class="ibex-faq-preview-divider"></div>
 
-        </form>
+                    <span class="ibex-faq-preview-label">JAWABAN</span>
+                    <div id="faqAnswerPreview" class="faq-preview-html">
+                        {!! old('answer', $faq->answer) ?: '<p>Pratinjau jawaban akan muncul di sini setelah kamu mulai mengetik.</p>' !!}
+                    </div>
 
+                    <div class="ibex-faq-preview-meta">
+                        <span class="ibex-faq-preview-category" id="faqCategoryPreview">
+                            {{ ucfirst(old('category', $faq->category ?? 'Kategori')) }}
+                        </span>
+                        <span class="ibex-faq-preview-status" id="faqStatusPreview">
+                            <span></span> Aktif
+                        </span>
+                    </div>
+                </div>
+            </section>
+
+            {{-- GUIDELINES --}}
+            <section class="ibex-faq-side-card">
+                <div class="ibex-faq-side-card-heading">
+                    <div class="ibex-faq-side-heading-icon ibex-faq-icon-neutral">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 11v5m0-8h.01"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3>Panduan Pengisian</h3>
+                        <p>Tips untuk FAQ yang baik</p>
+                    </div>
+                </div>
+
+                <ul class="ibex-faq-guidelines">
+                    <li>
+                        <span class="ibex-faq-guideline-check">1</span>
+                        <div>
+                            <strong>Gunakan pertanyaan yang jelas</strong>
+                            <p>Tulis sesuai dengan hal yang benar-benar ingin diketahui pelanggan.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="ibex-faq-guideline-check">2</span>
+                        <div>
+                            <strong>Berikan jawaban langsung</strong>
+                            <p>Gunakan informasi yang akurat, ringkas, dan mudah dipahami.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="ibex-faq-guideline-check">3</span>
+                        <div>
+                            <strong>Pilih kategori yang tepat</strong>
+                            <p>Kategori membantu pengelompokan pertanyaan FAQ.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="ibex-faq-guideline-check">4</span>
+                        <div>
+                            <strong>Periksa status sebelum menyimpan</strong>
+                            <p>FAQ nonaktif tidak dimaksudkan untuk ditampilkan kepada pelanggan.</p>
+                        </div>
+                    </li>
+                </ul>
+            </section>
+
+            {{-- NOTE --}}
+            <section class="ibex-faq-side-card ibex-faq-status-note">
+                <div class="ibex-faq-status-note-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+                </div>
+                <div>
+                    <h3>Konten dikelola admin</h3>
+                    <p>Perubahan FAQ disimpan melalui sistem admin. Pastikan jawaban sudah benar sebelum menyimpannya.</p>
+                </div>
+            </section>
+
+        </aside>
     </div>
-
 </div>
+@endsection
 
-
+@push('styles')
 <style>
+/* =========================================================
+   IBEX RAINWEAR — FAQ EDIT
+========================================================= */
+.ibex-faq-form-page {
+    --if-red: #a60000;
+    --if-red-dark: #850000;
+    --if-text: #202124;
+    --if-muted: #777b84;
+    --if-border: #e8e8ec;
 
-    /* =========================================================
-       PAGE
-    ========================================================= */
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 8px 4px 38px;
+    color: var(--if-text);
+    font-family: inherit;
+    box-sizing: border-box;
+}
 
-    .faq-form-page {
-        width: 100%;
-        max-width: 1100px;
-        margin: 0 auto;
-        padding: 10px 4px 50px;
+.ibex-faq-form-page *,
+.ibex-faq-form-page *::before,
+.ibex-faq-form-page *::after { box-sizing: border-box; }
+
+.ibex-faq-form-page svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* HEADER */
+.ibex-faq-form-page .ibex-faq-form-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 26px;
+}
+
+.ibex-faq-form-page .ibex-faq-form-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    color: #93959c;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.ibex-faq-form-page .ibex-faq-form-breadcrumb strong {
+    color: var(--if-red);
+    font-weight: 700;
+}
+
+.ibex-faq-form-page .ibex-faq-title-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.ibex-faq-form-page .ibex-faq-title-icon {
+    display: flex;
+    flex: 0 0 47px;
+    align-items: center;
+    justify-content: center;
+    width: 47px;
+    height: 47px;
+    border: 1px solid #f0dada;
+    border-radius: 12px;
+    background: #fff2f2;
+    color: var(--if-red);
+}
+
+.ibex-faq-form-page .ibex-faq-title-icon svg { width: 22px; height: 22px; }
+
+.ibex-faq-form-page .ibex-faq-title-row h1 {
+    margin: 0;
+    color: #1d1e22;
+    font-size: clamp(24px, 2vw, 30px);
+    font-weight: 750;
+    line-height: 1.25;
+    letter-spacing: -.6px;
+}
+
+.ibex-faq-form-page .ibex-faq-title-row p {
+    margin: 7px 0 0;
+    color: var(--if-muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.ibex-faq-form-page .ibex-faq-back-button {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 13px;
+    border: 1px solid #e0e0e4;
+    border-radius: 8px;
+    background: #fff;
+    color: #555861;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: border-color .2s ease, background .2s ease;
+}
+
+.ibex-faq-form-page .ibex-faq-back-button svg { width: 16px; height: 16px; }
+
+.ibex-faq-form-page .ibex-faq-back-button:hover {
+    border-color: #c9c9ce;
+    background: #f8f8f9;
+    color: #202124;
+}
+
+/* VALIDATION */
+.ibex-faq-form-page .ibex-faq-validation-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 15px 17px;
+    border: 1px solid #efcccc;
+    border-radius: 10px;
+    background: #fff6f6;
+    color: #8f2020;
+}
+
+.ibex-faq-form-page .ibex-faq-validation-icon {
+    display: flex;
+    flex: 0 0 27px;
+    align-items: center;
+    justify-content: center;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    background: #f9e0e0;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.ibex-faq-form-page .ibex-faq-validation-alert strong {
+    display: block;
+    margin: 3px 0 7px;
+    font-size: 12px;
+}
+
+.ibex-faq-form-page .ibex-faq-validation-alert ul { margin: 0; padding-left: 17px; }
+
+.ibex-faq-form-page .ibex-faq-validation-alert li {
+    margin-top: 4px;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+/* LAYOUT */
+.ibex-faq-form-page .ibex-faq-form-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) minmax(270px, .85fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.ibex-faq-form-page .ibex-faq-form-card,
+.ibex-faq-form-page .ibex-faq-side-card {
+    min-width: 0;
+    border: 1px solid var(--if-border);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 4px 17px rgba(18, 18, 18, .025);
+}
+
+.ibex-faq-form-page .ibex-faq-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 23px 25px 20px;
+    border-bottom: 1px solid #ededf0;
+}
+
+.ibex-faq-form-page .ibex-faq-section-eyebrow {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--if-red);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+.ibex-faq-form-page .ibex-faq-card-header h2 {
+    margin: 0;
+    color: #26272b;
+    font-size: 16px;
+    font-weight: 750;
+    letter-spacing: -.2px;
+}
+
+.ibex-faq-form-page .ibex-faq-card-header p {
+    margin: 7px 0 0;
+    color: #858790;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+.ibex-faq-form-page .ibex-faq-required-note {
+    flex-shrink: 0;
+    padding-top: 3px;
+    color: #858790;
+    font-size: 10px;
+}
+
+.ibex-faq-form-page .ibex-faq-required-note span,
+.ibex-faq-form-page .ibex-faq-required { color: var(--if-red); }
+
+.ibex-faq-form-page .ibex-faq-form-body { padding: 24px 25px 7px; }
+
+/* FIELDS */
+.ibex-faq-form-page .ibex-faq-field { min-width: 0; margin-bottom: 23px; }
+
+.ibex-faq-form-page .ibex-faq-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #303136;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.ibex-faq-form-page .ibex-faq-field-help {
+    margin: -1px 0 10px;
+    color: #90929a;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+.ibex-faq-form-page .ibex-faq-field input,
+.ibex-faq-form-page .ibex-faq-field select {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: 43px;
+    padding: 0 12px;
+    border: 1px solid #dedfe4;
+    border-radius: 8px;
+    outline: none;
+    background: #fff;
+    color: #292a2f;
+    font-family: inherit;
+    font-size: 11px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.ibex-faq-form-page .ibex-faq-field input::placeholder { color: #adafb6; }
+
+.ibex-faq-form-page .ibex-faq-field input:focus,
+.ibex-faq-form-page .ibex-faq-field select:focus {
+    border-color: var(--if-red);
+    box-shadow: 0 0 0 3px rgba(166, 0, 0, .065);
+}
+
+.ibex-faq-form-page .ibex-faq-input-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 7px;
+    color: #999ba2;
+    font-size: 9px;
+}
+
+.ibex-faq-form-page .ibex-faq-input-footer b { color: #696b73; font-weight: 700; }
+
+.ibex-faq-form-page .ibex-faq-select-wrap { position: relative; }
+
+.ibex-faq-form-page .ibex-faq-select-wrap select {
+    appearance: none;
+    padding-right: 37px;
+    cursor: pointer;
+}
+
+.ibex-faq-form-page .ibex-faq-select-wrap > svg {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    width: 15px;
+    height: 15px;
+    color: #92949c;
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+.ibex-faq-form-page .ibex-faq-field-error {
+    display: block;
+    margin-top: 7px;
+    color: #b42323;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+/* TWO COLUMNS */
+.ibex-faq-form-page .ibex-faq-two-column {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+/* FORM FOOTER */
+.ibex-faq-form-page .ibex-faq-form-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 18px 25px;
+    border-top: 1px solid #ededf0;
+    background: #fcfcfd;
+    border-radius: 0 0 12px 12px;
+}
+
+.ibex-faq-form-page .ibex-faq-cancel-button,
+.ibex-faq-form-page .ibex-faq-save-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 110px;
+    min-height: 41px;
+    padding: 0 15px;
+    border: 1px solid;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.ibex-faq-form-page .ibex-faq-cancel-button {
+    border-color: #dedfe3;
+    background: #fff;
+    color: #5c5e66;
+}
+
+.ibex-faq-form-page .ibex-faq-cancel-button:hover {
+    border-color: #c8c9ce;
+    background: #f7f7f8;
+}
+
+.ibex-faq-form-page .ibex-faq-save-button {
+    border-color: var(--if-red);
+    background: var(--if-red);
+    color: #fff;
+}
+
+.ibex-faq-form-page .ibex-faq-save-button svg { width: 16px; height: 16px; }
+
+.ibex-faq-form-page .ibex-faq-save-button:hover {
+    transform: translateY(-1px);
+    border-color: var(--if-red-dark);
+    background: var(--if-red-dark);
+}
+
+/* RIGHT PANEL */
+.ibex-faq-form-page .ibex-faq-side-column {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+    min-width: 0;
+}
+
+.ibex-faq-form-page .ibex-faq-side-card { padding: 19px; }
+
+.ibex-faq-form-page .ibex-faq-side-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #efeff2;
+}
+
+.ibex-faq-form-page .ibex-faq-side-heading-icon {
+    display: flex;
+    flex: 0 0 37px;
+    align-items: center;
+    justify-content: center;
+    width: 37px;
+    height: 37px;
+    border-radius: 10px;
+    background: #fff0f0;
+    color: var(--if-red);
+}
+
+.ibex-faq-form-page .ibex-faq-side-heading-icon svg { width: 18px; height: 18px; }
+
+.ibex-faq-form-page .ibex-faq-icon-neutral {
+    background: #f2f3f5;
+    color: #61636b;
+}
+
+.ibex-faq-form-page .ibex-faq-side-card-heading h3 {
+    margin: 0;
+    color: #303136;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.ibex-faq-form-page .ibex-faq-side-card-heading p {
+    margin: 5px 0 0;
+    color: #92949b;
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+/* PREVIEW */
+.ibex-faq-form-page .ibex-faq-preview-content { padding-top: 17px; }
+
+.ibex-faq-form-page .ibex-faq-preview-label {
+    display: block;
+    margin-bottom: 7px;
+    color: #9698a0;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.ibex-faq-form-page .ibex-faq-preview-content h4 {
+    margin: 0;
+    color: #292a2f;
+    font-size: 12px;
+    font-weight: 750;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.ibex-faq-form-page .ibex-faq-preview-divider {
+    height: 1px;
+    margin: 16px 0;
+    background: #efeff2;
+}
+
+.ibex-faq-form-page .ibex-faq-preview-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+    padding-top: 13px;
+    border-top: 1px solid #efeff2;
+}
+
+.ibex-faq-form-page .ibex-faq-preview-category {
+    display: inline-flex;
+    align-items: center;
+    min-height: 25px;
+    padding: 0 9px;
+    border: 1px solid #ededf0;
+    border-radius: 6px;
+    background: #fafafa;
+    color: #666871;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.ibex-faq-form-page .ibex-faq-preview-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #238246;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.ibex-faq-form-page .ibex-faq-preview-status > span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #2b9b50;
+}
+
+/* GUIDELINES */
+.ibex-faq-form-page .ibex-faq-guidelines {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin: 19px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ibex-faq-form-page .ibex-faq-guidelines li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.ibex-faq-form-page .ibex-faq-guideline-check {
+    display: flex;
+    flex: 0 0 25px;
+    align-items: center;
+    justify-content: center;
+    width: 25px;
+    height: 25px;
+    border: 1px solid #f0dada;
+    border-radius: 7px;
+    background: #fff4f4;
+    color: var(--if-red);
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.ibex-faq-form-page .ibex-faq-guidelines strong {
+    display: block;
+    margin: 2px 0 5px;
+    color: #41434a;
+    font-size: 10px;
+    font-weight: 750;
+    line-height: 1.5;
+}
+
+.ibex-faq-form-page .ibex-faq-guidelines p {
+    margin: 0;
+    color: #898b93;
+    font-size: 9px;
+    line-height: 1.8;
+}
+
+/* NOTE */
+.ibex-faq-form-page .ibex-faq-status-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    border-color: #f0dada;
+    background: #fffafa;
+}
+
+.ibex-faq-form-page .ibex-faq-status-note-icon {
+    display: flex;
+    flex: 0 0 30px;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #fff0f0;
+    color: var(--if-red);
+}
+
+.ibex-faq-form-page .ibex-faq-status-note-icon svg { width: 16px; height: 16px; }
+
+.ibex-faq-form-page .ibex-faq-status-note h3 {
+    margin: 1px 0 6px;
+    color: #4b3030;
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.ibex-faq-form-page .ibex-faq-status-note p {
+    margin: 0;
+    color: #8d7777;
+    font-size: 9px;
+    line-height: 1.8;
+}
+
+/* EDITOR */
+.ibex-faq-form-page .ibex-faq-editor {
+    overflow: hidden;
+    border: 1px solid #dedfe4;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.ibex-faq-form-page .ibex-faq-editor:focus-within {
+    border-color: var(--if-red);
+    box-shadow: 0 0 0 3px rgba(166, 0, 0, .065);
+}
+
+.ibex-faq-form-page .ibex-faq-editor-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 9px 10px;
+    border-bottom: 1px solid #e8e8ec;
+    background: #fafafb;
+}
+
+.ibex-faq-form-page .ibex-faq-editor-toolbar button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 31px;
+    min-height: 30px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: #454750;
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.ibex-faq-form-page .ibex-faq-editor-toolbar button:hover,
+.ibex-faq-form-page .ibex-faq-editor-toolbar button:focus-visible {
+    border-color: #efcccc;
+    outline: none;
+    background: #fff0f0;
+    color: var(--if-red);
+}
+
+.ibex-faq-form-page .ibex-faq-editor-separator {
+    width: 1px;
+    height: 22px;
+    margin: 0 3px;
+    background: #dedfe4;
+}
+
+.ibex-faq-form-page trix-toolbar { display: none !important; }
+
+.ibex-faq-form-page trix-editor.ibex-faq-trix-editor {
+    display: block;
+    min-height: 220px;
+    max-height: 600px;
+    overflow-y: auto;
+    padding: 13px 14px;
+    border: 0;
+    outline: none;
+    color: #292a2f;
+    font-family: inherit;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.ibex-faq-form-page trix-editor.ibex-faq-trix-editor:empty:not(:focus)::before {
+    color: #adafb6;
+}
+
+.ibex-faq-form-page trix-editor img { max-width: 100%; height: auto; border-radius: 6px; }
+
+.ibex-faq-form-page .ibex-faq-editor-footer {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+    border-top: 1px solid #ededf0;
+    background: #fcfcfd;
+    color: #90929a;
+    font-size: 9px;
+}
+
+.ibex-faq-form-page #faqEditorStatus { color: var(--if-red); }
+
+.ibex-faq-form-page .faq-preview-html {
+    color: #777a83;
+    font-size: 10px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.ibex-faq-form-page .faq-preview-html p { margin: 0 0 8px; }
+.ibex-faq-form-page .faq-preview-html ul,
+.ibex-faq-form-page .faq-preview-html ol { padding-left: 20px; margin: 6px 0; }
+.ibex-faq-form-page .faq-preview-html img { max-width: 100%; height: auto; border-radius: 5px; }
+
+/* FOCUS */
+.ibex-faq-form-page a:focus-visible,
+.ibex-faq-form-page button:focus-visible,
+.ibex-faq-form-page input:focus-visible,
+.ibex-faq-form-page select:focus-visible,
+.ibex-faq-form-page textarea:focus-visible {
+    outline: 3px solid rgba(166, 0, 0, .2);
+    outline-offset: 2px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+    .ibex-faq-form-page .ibex-faq-form-layout {
+        grid-template-columns: minmax(0, 1.4fr) minmax(245px, .9fr);
+        gap: 14px;
     }
-
-
-    /* =========================================================
-       HEADER
-    ========================================================= */
-
-    .form-header {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 25px;
-        margin-bottom: 28px;
-    }
-
-    .form-eyebrow {
-        display: block;
-        margin-bottom: 8px;
-        color: #a60000;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: 1.8px;
-    }
-
-    .form-header h1 {
-        margin: 0;
-        color: #171717;
-        font-size: 30px;
-        line-height: 1.2;
-        font-weight: 700;
-        letter-spacing: -.4px;
-    }
-
-    .form-header p {
-        margin: 9px 0 0;
-        color: #777;
-        font-size: 14px;
-        line-height: 1.6;
-    }
-
-
-    /* =========================================================
-       BACK BUTTON
-    ========================================================= */
-
-    .btn-back {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        height: 42px;
-        padding: 0 15px;
-        border: 1px solid #dedede;
-        border-radius: 8px;
-        background: #fff;
-        color: #444;
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: 600;
-        transition: .2s ease;
-    }
-
-    .btn-back:hover {
-        border-color: #bbb;
-        background: #fafafa;
-        color: #111;
-    }
-
-    .btn-back span {
-        font-size: 18px;
-        line-height: 1;
-    }
-
-
-    /* =========================================================
-       SUCCESS
-    ========================================================= */
-
-    .alert-success {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 20px;
-        padding: 13px 16px;
-        border: 1px solid #d9eadc;
-        border-radius: 10px;
-        background: #f4faf5;
-        color: #245b2b;
-    }
-
-    .alert-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex: 0 0 auto;
-        width: 29px;
-        height: 29px;
-        border-radius: 50%;
-        background: #dff0e2;
-        font-size: 14px;
-        font-weight: 700;
-    }
-
-    .alert-success strong {
-        display: block;
-        font-size: 13px;
-    }
-
-    .alert-success span {
-        display: block;
-        margin-top: 2px;
-        color: #5c7b61;
-        font-size: 12px;
-    }
-
-
-    /* =========================================================
-       VALIDATION
-    ========================================================= */
-
-    .validation-alert {
-        margin-bottom: 20px;
-        padding: 15px 17px;
-        border: 1px solid #efcaca;
-        border-radius: 10px;
-        background: #fff6f6;
-        color: #8c2222;
-    }
-
-    .alert-title {
-        margin-bottom: 7px;
-        font-size: 13px;
-        font-weight: 700;
-    }
-
-    .validation-alert ul {
-        margin: 0;
+    .ibex-faq-form-page .ibex-faq-card-header,
+    .ibex-faq-form-page .ibex-faq-form-body,
+    .ibex-faq-form-page .ibex-faq-form-footer {
+        padding-right: 19px;
         padding-left: 19px;
     }
+}
 
-    .validation-alert li {
-        margin: 3px 0;
-        font-size: 12px;
-    }
-
-
-    /* =========================================================
-       FORM CARD
-    ========================================================= */
-
-    .form-card {
-        padding: 30px;
-        border: 1px solid #e8e8e8;
-        border-radius: 14px;
-        background: #fff;
-        box-shadow: 0 4px 18px rgba(0, 0, 0, .035);
-    }
-
-
-    /* =========================================================
-       FORM GROUP
-    ========================================================= */
-
-    .form-group {
-        margin-bottom: 25px;
-    }
-
-    .form-group label {
-        display: block;
-        margin-bottom: 7px;
-        color: #292929;
-        font-size: 13px;
-        font-weight: 650;
-    }
-
-    .form-group label span {
-        color: #a60000;
-    }
-
-    .field-help {
-        margin: -1px 0 9px;
-        color: #999;
-        font-size: 11px;
-        line-height: 1.5;
-    }
-
-    .form-group input,
-    .form-group textarea,
-    .form-group select {
-        width: 100%;
-        box-sizing: border-box;
-        border: 1px solid #dedede;
-        border-radius: 8px;
-        outline: none;
-        background: #fff;
-        color: #252525;
-        font-family: inherit;
-        font-size: 13px;
-        transition: .2s ease;
-    }
-
-    .form-group input,
-    .form-group select {
-        height: 44px;
-        padding: 0 13px;
-    }
-
-    .form-group textarea {
-        min-height: 180px;
-        padding: 13px;
-        resize: vertical;
-        line-height: 1.6;
-    }
-
-    .form-group input:focus,
-    .form-group textarea:focus,
-    .form-group select:focus {
-        border-color: #a60000;
-        box-shadow: 0 0 0 3px rgba(166, 0, 0, .06);
-    }
-
-    .form-group input::placeholder,
-    .form-group textarea::placeholder {
-        color: #b4b4b4;
-    }
-
-
-    /* =========================================================
-       TWO COLUMN
-    ========================================================= */
-
-    .form-grid {
+@media (max-width: 850px) {
+    .ibex-faq-form-page .ibex-faq-form-layout { grid-template-columns: minmax(0, 1fr); }
+    .ibex-faq-form-page .ibex-faq-side-column {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 20px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
     }
+    .ibex-faq-form-page .ibex-faq-status-note { grid-column: 1 / -1; }
+}
 
-    .form-grid .form-group {
-        margin-bottom: 0;
+@media (max-width: 600px) {
+    .ibex-faq-form-page .ibex-faq-form-header {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 17px;
     }
-
-
-    /* =========================================================
-       FIELD ERROR
-    ========================================================= */
-
-    .field-error {
-        margin-top: 6px;
-        color: #b42323;
-        font-size: 11px;
+    .ibex-faq-form-page .ibex-faq-back-button { align-self: flex-start; }
+    .ibex-faq-form-page .ibex-faq-title-row { align-items: flex-start; }
+    .ibex-faq-form-page .ibex-faq-title-icon {
+        flex-basis: 39px;
+        width: 39px;
+        height: 39px;
     }
-
-
-    /* =========================================================
-       CURRENT INFORMATION
-    ========================================================= */
-
-    .current-info {
-        display: flex;
-        align-items: flex-start;
-        gap: 13px;
-        margin-top: 28px;
-        padding: 15px 16px;
-        border: 1px solid #e7e7e7;
-        border-radius: 10px;
-        background: #fafafa;
+    .ibex-faq-form-page .ibex-faq-title-row h1 { font-size: 24px; }
+    .ibex-faq-form-page .ibex-faq-card-header {
+        flex-direction: column;
+        padding: 20px 17px;
     }
-
-    .current-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex: 0 0 auto;
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        background: #f8eeee;
-        color: #a60000;
-        font-size: 13px;
-        font-weight: 700;
+    .ibex-faq-form-page .ibex-faq-form-body { padding: 20px 17px 4px; }
+    .ibex-faq-form-page .ibex-faq-two-column {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
     }
-
-    .current-content {
-        min-width: 0;
+    .ibex-faq-form-page .ibex-faq-form-footer {
+        flex-direction: column-reverse;
+        padding: 16px 17px;
     }
-
-    .current-content > strong {
-        display: block;
-        margin-bottom: 8px;
-        color: #333;
-        font-size: 12px;
-    }
-
-    .current-meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px 20px;
-    }
-
-    .current-meta span {
-        color: #999;
-        font-size: 11px;
-    }
-
-    .current-meta b {
-        color: #555;
-        font-weight: 600;
-    }
-
-
-    /* =========================================================
-       ACTIONS
-    ========================================================= */
-
-    .form-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 10px;
-        margin-top: 30px;
-        padding-top: 22px;
-        border-top: 1px solid #ededed;
-    }
-
-    .btn-cancel,
-    .btn-save {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 110px;
-        height: 42px;
-        padding: 0 18px;
-        border-radius: 8px;
-        font-size: 13px;
-        font-weight: 600;
-        text-decoration: none;
-        cursor: pointer;
-        transition: .2s ease;
-    }
-
-    .btn-cancel {
-        border: 1px solid #ddd;
-        background: #fff;
-        color: #555;
-    }
-
-    .btn-cancel:hover {
-        background: #f8f8f8;
-        color: #222;
-    }
-
-    .btn-save {
-        border: 0;
-        background: #a60000;
-        color: #fff;
-        box-shadow: 0 4px 12px rgba(166, 0, 0, .12);
-    }
-
-    .btn-save:hover {
-        background: #870000;
-        transform: translateY(-1px);
-    }
-
-
-    /* =========================================================
-       RESPONSIVE
-    ========================================================= */
-
-    @media (max-width: 700px) {
-
-        .form-header {
-            align-items: flex-start;
-            flex-direction: column;
-        }
-
-        .btn-back {
-            width: 100%;
-        }
-
-        .form-card {
-            padding: 20px;
-        }
-
-        .form-grid {
-            grid-template-columns: 1fr;
-            gap: 0;
-        }
-
-        .form-grid .form-group {
-            margin-bottom: 25px;
-        }
-
-        .current-meta {
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .form-actions {
-            flex-direction: column-reverse;
-        }
-
-        .btn-cancel,
-        .btn-save {
-            width: 100%;
-        }
-
-    }
-
+    .ibex-faq-form-page .ibex-faq-cancel-button,
+    .ibex-faq-form-page .ibex-faq-save-button { width: 100%; }
+    .ibex-faq-form-page .ibex-faq-side-column { grid-template-columns: minmax(0, 1fr); }
+    .ibex-faq-form-page .ibex-faq-status-note { grid-column: auto; }
+}
 </style>
+@endpush
 
-@endsection
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/trix@2.1.15/dist/trix.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const questionInput  = document.getElementById('question');
+    const answerInput    = document.getElementById('answer');
+    const answerEditor   = document.getElementById('answerEditor');
+    const categoryInput  = document.getElementById('category');
+    const statusInput    = document.getElementById('status');
+    const questionPreview = document.getElementById('faqQuestionPreview');
+    const answerPreview   = document.getElementById('faqAnswerPreview');
+    const categoryPreview = document.getElementById('faqCategoryPreview');
+    const statusPreview   = document.getElementById('faqStatusPreview');
+    const questionCount   = document.getElementById('questionCount');
+    const imageInput      = document.getElementById('faqAnswerImage');
+    const imageButton     = document.getElementById('faqUploadImageButton');
+    const linkButton      = document.getElementById('faqInsertLink');
+    const editorStatus    = document.getElementById('faqEditorStatus');
+    const faqForm         = document.getElementById('ibexFaqEditForm');
+
+    if (!questionInput || !answerInput || !answerEditor || !categoryInput || !statusInput) return;
+
+    /* ---------- Preview helpers ---------- */
+    function updateQuestionPreview() {
+        const value = questionInput.value.trim();
+        questionPreview.textContent = value || 'Pertanyaan FAQ akan muncul di sini';
+        if (questionCount) questionCount.textContent = questionInput.value.length;
+    }
+
+    function updateAnswerPreview() {
+        const html = answerInput.value.trim();
+        if (html) {
+            answerPreview.innerHTML = html;
+        } else {
+            answerPreview.innerHTML = '<p>Pratinjau jawaban akan muncul di sini setelah kamu mulai mengetik.</p>';
+        }
+    }
+
+    function updateCategoryPreview() {
+        const selected = categoryInput.options[categoryInput.selectedIndex];
+        categoryPreview.textContent = selected && selected.value ? selected.text.trim() : 'Kategori';
+    }
+
+    function updateStatusPreview() {
+        const active = statusInput.value === '1';
+        statusPreview.innerHTML = '';
+        const dot = document.createElement('span');
+        statusPreview.appendChild(dot);
+        statusPreview.appendChild(document.createTextNode(active ? ' Aktif' : ' Nonaktif'));
+        statusPreview.style.color = active ? '#238246' : '#777b84';
+        dot.style.backgroundColor = active ? '#2b9b50' : '#92949b';
+    }
+
+    function syncEditorToInput() {
+        answerInput.value = answerEditor.innerHTML;
+    }
+
+    function updateEditorPreview() {
+        syncEditorToInput();
+        updateAnswerPreview();
+    }
+
+    /* ---------- Trix init ---------- */
+    answerEditor.addEventListener('trix-initialize', function () {
+        if (answerInput.value.trim()) {
+            answerEditor.editor.loadHTML(answerInput.value);
+        }
+        updateEditorPreview();
+    }, { once: true });
+
+    /* ---------- Toolbar buttons ---------- */
+    document.querySelectorAll('.ibex-faq-editor-toolbar [data-trix-attribute]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            answerEditor.focus();
+            const attribute = button.getAttribute('data-trix-attribute');
+            if (attribute) answerEditor.editor.activateAttribute(attribute);
+        });
+    });
+
+    /* ---------- Link ---------- */
+    if (linkButton) {
+        linkButton.addEventListener('click', function () {
+            answerEditor.focus();
+            const range = answerEditor.editor.getSelectedRange();
+            if (range[0] === range[1]) {
+                editorStatus.textContent = 'Pilih teks terlebih dahulu, lalu klik Link.';
+                return;
+            }
+            const url = window.prompt('Masukkan URL tautan (contoh: https://ibexrainwear.com):');
+            if (!url) return;
+            if (!/^https?:\/\//i.test(url)) {
+                editorStatus.textContent = 'URL harus diawali http:// atau https://.';
+                return;
+            }
+            answerEditor.editor.activateAttribute('href', url);
+            editorStatus.textContent = '';
+        });
+    }
+
+    /* ---------- Image upload ---------- */
+    if (imageButton && imageInput) {
+        imageButton.addEventListener('click', function () { imageInput.click(); });
+
+        imageInput.addEventListener('change', async function () {
+            const file = imageInput.files && imageInput.files[0];
+            if (!file) return;
+
+            if (file.size > 5 * 1024 * 1024) {
+                editorStatus.textContent = 'Ukuran gambar maksimal 5 MB.';
+                imageInput.value = '';
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('image', file);
+
+            editorStatus.textContent = 'Mengunggah gambar...';
+            imageButton.disabled = true;
+
+            try {
+                const response = await fetch(@json(route('admin.faqs.upload-image')), {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || @json(csrf_token()),
+                        'Accept': 'application/json'
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+                if (!response.ok || !data.url) {
+                    throw new Error(data.message || 'Gambar gagal diunggah.');
+                }
+
+                const attachment = new Trix.Attachment({
+                    contentType: file.type,
+                    filename: file.name,
+                    url: data.url
+                });
+                answerEditor.editor.insertAttachment(attachment);
+
+                editorStatus.textContent = 'Gambar berhasil ditambahkan.';
+                updateEditorPreview();
+            } catch (error) {
+                editorStatus.textContent = error.message || 'Gagal mengunggah gambar. Periksa koneksi dan route upload.';
+            } finally {
+                imageButton.disabled = false;
+                imageInput.value = '';
+            }
+        });
+    }
+
+    /* ---------- Submit ---------- */
+    if (faqForm) {
+        faqForm.addEventListener('submit', syncEditorToInput);
+    }
+
+    /* ---------- Bind events ---------- */
+    questionInput.addEventListener('input', updateQuestionPreview);
+    answerEditor.addEventListener('trix-change', updateEditorPreview);
+    categoryInput.addEventListener('change', updateCategoryPreview);
+    statusInput.addEventListener('change', updateStatusPreview);
+
+    /* ---------- Initial render ---------- */
+    updateQuestionPreview();
+    updateCategoryPreview();
+    updateStatusPreview();
+    if (answerInput.value.trim()) updateAnswerPreview();
+});
+</script>
+@endpush

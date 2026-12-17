@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -13,6 +14,7 @@ class Membership extends Model
         'user_id',
         'plan',
         'price',
+        'duration_months',
         'status',
         'payment_status',
         'midtrans_order_id',
@@ -23,6 +25,7 @@ class Membership extends Model
 
     protected $casts = [
         'price' => 'decimal:2',
+        'duration_months' => 'integer',
         'started_at' => 'datetime',
         'expired_at' => 'datetime',
     ];
@@ -33,9 +36,6 @@ class Membership extends Model
     |--------------------------------------------------------------------------
     */
 
-    /**
-     * Membership dimiliki oleh satu User.
-     */
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -47,17 +47,11 @@ class Membership extends Model
     |--------------------------------------------------------------------------
     */
 
-    /**
-     * Apakah Premium?
-     */
     public function isPremium(): bool
     {
         return $this->plan === 'premium';
     }
 
-    /**
-     * Apakah Agen?
-     */
     public function isAgent(): bool
     {
         return $this->plan === 'agent';
@@ -69,21 +63,18 @@ class Membership extends Model
     |--------------------------------------------------------------------------
     */
 
-    /**
-     * Apakah membership aktif?
-     */
     public function isActive(): bool
     {
         if ($this->status !== 'active') {
             return false;
         }
 
-        // Agen berlaku lifetime
+        // Agen berlaku lifetime.
         if ($this->isAgent() && $this->expired_at === null) {
             return true;
         }
 
-        // Premium harus memiliki tanggal expired
+        // Premium wajib memiliki tanggal kedaluwarsa.
         if ($this->expired_at === null) {
             return false;
         }
@@ -91,9 +82,6 @@ class Membership extends Model
         return $this->expired_at->isFuture();
     }
 
-    /**
-     * Apakah membership sudah expired?
-     */
     public function isExpired(): bool
     {
         if ($this->isAgent() && $this->expired_at === null) {
@@ -104,9 +92,6 @@ class Membership extends Model
             && $this->expired_at->isPast();
     }
 
-    /**
-     * Apakah membership lifetime?
-     */
     public function isLifetime(): bool
     {
         return $this->isAgent()
@@ -119,17 +104,12 @@ class Membership extends Model
     |--------------------------------------------------------------------------
     */
 
-    /**
-     * Menghitung sisa hari membership.
-     */
     public function remainingDays(): ?int
     {
-        // Agen lifetime
         if ($this->isLifetime()) {
             return null;
         }
 
-        // Tidak ada tanggal expired
         if (!$this->expired_at) {
             return null;
         }
@@ -138,7 +118,7 @@ class Membership extends Model
             return 0;
         }
 
-        return now()->diffInDays($this->expired_at);
+        return (int) now()->diffInDays($this->expired_at);
     }
 
     /*
@@ -147,45 +127,33 @@ class Membership extends Model
     |--------------------------------------------------------------------------
     */
 
-    /**
-     * Nama plan yang tampil di halaman.
-     */
     public function getPlanLabelAttribute(): string
     {
         return match ($this->plan) {
             'premium' => 'Premium',
             'agent' => 'Agen',
-            default => ucfirst($this->plan),
+            default => ucfirst((string) $this->plan),
         };
     }
 
-    /**
-     * Harga plan.
-     */
     public function getPlanPriceAttribute(): string
     {
-        return match ($this->plan) {
-            'premium' => 'Rp10.000',
-            'agent' => 'Rp10.000.000',
-            default => 'Rp0',
-        };
+        return $this->formatted_price;
     }
 
-    /**
-     * Durasi plan.
-     */
     public function getDurationLabelAttribute(): string
     {
-        return match ($this->plan) {
-            'premium' => '8 Bulan',
-            'agent' => 'Lifetime',
-            default => '-',
-        };
+        if ($this->isAgent()) {
+            return 'Lifetime';
+        }
+
+        if ($this->isPremium()) {
+            return max(1, (int) ($this->duration_months ?: 8)) . ' Bulan';
+        }
+
+        return '-';
     }
 
-    /**
-     * Harga dalam format Rupiah.
-     */
     public function getFormattedPriceAttribute(): string
     {
         return 'Rp' . number_format(
@@ -196,9 +164,6 @@ class Membership extends Model
         );
     }
 
-    /**
-     * Label status membership.
-     */
     public function getStatusLabelAttribute(): string
     {
         return match ($this->status) {
@@ -206,13 +171,10 @@ class Membership extends Model
             'active' => 'Aktif',
             'expired' => 'Expired',
             'cancelled' => 'Dibatalkan',
-            default => ucfirst($this->status),
+            default => ucfirst((string) $this->status),
         };
     }
 
-    /**
-     * Label status pembayaran.
-     */
     public function getPaymentStatusLabelAttribute(): string
     {
         return match ($this->payment_status) {
@@ -220,13 +182,10 @@ class Membership extends Model
             'paid' => 'Lunas',
             'failed' => 'Gagal',
             'refunded' => 'Refund',
-            default => ucfirst($this->payment_status),
+            default => ucfirst((string) $this->payment_status),
         };
     }
 
-    /**
-     * Tanggal mulai.
-     */
     public function getStartedDateLabelAttribute(): string
     {
         if (!$this->started_at) {
@@ -236,9 +195,6 @@ class Membership extends Model
         return $this->started_at->format('d M Y');
     }
 
-    /**
-     * Tanggal berakhir.
-     */
     public function getExpiredDateLabelAttribute(): string
     {
         if ($this->isLifetime()) {

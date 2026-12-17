@@ -10,39 +10,60 @@ class OrderItem extends Model
 {
     use HasFactory;
 
-    /**
-     * Kolom yang boleh diisi.
-     */
     protected $fillable = [
         'order_id',
         'product_id',
+        'product_variant_id',
+        'color',
         'quantity',
         'price',
+        'discount',
+        'is_agent_discount',
+        'purchase_type',
         'subtotal',
+
+        // Metadata pengembalian stok
+        'stock_source',
+        'stock_quantity',
+        'pcs_per_bag',
     ];
 
-    /**
-     * Konversi tipe data.
-     */
+    protected $attributes = [
+        'purchase_type' => 'regular',
+    ];
+
     protected $casts = [
+        'order_id' => 'integer',
+        'product_id' => 'integer',
+        'product_variant_id' => 'integer',
         'quantity' => 'integer',
         'price' => 'decimal:2',
+        'discount' => 'decimal:2',
+        'is_agent_discount' => 'boolean',
         'subtotal' => 'decimal:2',
+        'color' => 'string',
+
+        // Metadata stok
+        'stock_source' => 'string',
+        'stock_quantity' => 'integer',
+        'pcs_per_bag' => 'integer',
     ];
 
-    /**
-     * Relasi ke Order.
-     */
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
     }
 
-    /**
-     * Relasi ke Product.
-     */
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    public function variant(): BelongsTo
+    {
+        return $this->belongsTo(
+            ProductVariant::class,
+            'product_variant_id'
+        );
     }
 }

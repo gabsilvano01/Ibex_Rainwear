@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Contact extends Model
 {
@@ -14,4 +15,9 @@ class Contact extends Model
         'message',
         'status',
     ];
+
+    public function replies(): HasMany
+    {
+        return $this->hasMany(ContactReply::class);
+    }
 }

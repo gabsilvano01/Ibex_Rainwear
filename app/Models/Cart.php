@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\ProductPurchaseService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,19 +11,7 @@ class Cart extends Model
 {
     use HasFactory;
 
-    /*
-    |--------------------------------------------------------------------------
-    | TABLE
-    |--------------------------------------------------------------------------
-    */
-
     protected $table = 'carts';
-
-    /*
-    |--------------------------------------------------------------------------
-    | FILLABLE
-    |--------------------------------------------------------------------------
-    */
 
     protected $fillable = [
         'user_id',
@@ -31,67 +20,48 @@ class Cart extends Model
         'items',
     ];
 
-    /*
-    |--------------------------------------------------------------------------
-    | CASTS
-    |--------------------------------------------------------------------------
-    */
-
     protected $casts = [
         'quantity' => 'integer',
         'items' => 'array',
     ];
-
-    /*
-    |--------------------------------------------------------------------------
-    | USER RELATIONSHIP
-    |--------------------------------------------------------------------------
-    */
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | PRODUCT RELATIONSHIP
-    |--------------------------------------------------------------------------
-    */
-
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | SUBTOTAL
-    |--------------------------------------------------------------------------
-    */
-
+    /**
+     * Menghitung subtotal keranjang.
+     */
     public function getSubtotal($user = null): float
     {
         $user ??= $this->user;
 
         if (!$this->product) {
-            return 0;
+            return 0.0;
         }
 
-        if (method_exists($this->product, 'getFinalPrice')) {
-            $price = $this->product->getFinalPrice($user);
-        } else {
-            $price = $this->product->price ?? 0;
-        }
+        $price = method_exists(
+            $this->product,
+            'getFinalPrice'
+        )
+            ? $this->product->getFinalPrice($user)
+            : ($this->product->price ?? 0);
 
-        return (float) $price * (int) $this->quantity;
+        $quantityPcs = (
+            new ProductPurchaseService()
+        )->quantityInPieces(
+            $user,
+            (int) $this->quantity
+        );
+
+        return (float) $price * $quantityPcs;
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | TOTAL
-    |--------------------------------------------------------------------------
-    */
 
     public function getTotalAttribute(): float
     {

@@ -1,399 +1,320 @@
-<aside class="ibex-sidebar">
+<aside class="admin-sidebar">
 
-    {{-- =====================================================
-         LOGO
-    ====================================================== --}}
-    <div class="sidebar-logo">
+    @php
+        /*
+         * Admin menggunakan guard terpisah dari customer/member.
+         * Semua identitas dan pengecekan role sidebar menggunakan guard admin.
+         */
+        $adminUser = auth('admin')->user();
 
-        <div class="logo-box">
-            IBEX
-        </div>
+        $isSuperAdmin = $adminUser
+            && $adminUser->role === 'super_admin';
 
-        <div class="logo-text">
-            <strong>IBEX</strong>
-            <span>Rainwear</span>
-        </div>
+        $canManageStore = $adminUser
+            && in_array($adminUser->role, ['admin', 'super_admin'], true);
+    @endphp
 
-    </div>
-
-
-    {{-- =====================================================
-         USER INFO
-    ====================================================== --}}
-    <div class="sidebar-user">
-
-        <div class="user-avatar">
-            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-        </div>
-
-        <div class="user-info">
-
-            <strong>
-                {{ auth()->user()->name }}
-            </strong>
-
-            <span>
-                {{ auth()->user()->role === 'super_admin'
-                    ? 'Super Admin'
-                    : 'Admin'
-                }}
-            </span>
-
-        </div>
-
-    </div>
-
-
-    {{-- =====================================================
-         MENU
-    ====================================================== --}}
-    <nav class="sidebar-menu">
-
-
-        {{-- =================================================
-             DASHBOARD
-        ================================================== --}}
-        <a
-            href="{{ route('admin.dashboard') }}"
-            class="sidebar-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
-        >
-            <i class="bi bi-grid-1x2-fill"></i>
-            <span>Dashboard</span>
-        </a>
-
-
-        {{-- =================================================
-             SUPER ADMIN
-        ================================================== --}}
-        @if(auth()->user()->role === 'super_admin')
-
-            <div class="sidebar-title">
-                MANAGEMENT
+    {{-- LOGO --}}
+    <div class="sidebar-brand">
+        <a href="{{ route('admin.dashboard') }}" class="sidebar-brand-link">
+            <div class="sidebar-logo">
+                <img
+                    src="{{ asset('images/logo.png') }}"
+                    alt="IBEX"
+                    onerror="this.style.display='none';"
+                >
+                <span class="sidebar-logo-fallback">IB</span>
             </div>
 
+            <div class="sidebar-brand-text">
+                <strong>IBEX</strong>
+                <span>Rainwear Admin</span>
+            </div>
+        </a>
+    </div>
+
+    {{-- USER PROFILE --}}
+    @if ($adminUser)
+        <div class="sidebar-user">
+            <div class="sidebar-user-avatar">
+                {{ strtoupper(substr($adminUser->name ?? 'A', 0, 1)) }}
+            </div>
+
+            <div class="sidebar-user-info">
+                <strong>{{ $adminUser->name }}</strong>
+                <span>{{ str_replace('_', ' ', $adminUser->role ?? 'admin') }}</span>
+            </div>
+        </div>
+    @endif
+
+    {{-- NAVIGATION --}}
+    <nav class="sidebar-nav">
+
+        {{-- DASHBOARD --}}
+        @if (Route::has('admin.dashboard'))
+            <a
+                href="{{ route('admin.dashboard') }}"
+                class="admin-nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
+            >
+                <i class="bi bi-grid-1x2-fill"></i>
+                <span>Dashboard</span>
+            </a>
+        @endif
+
+        {{-- MANAGEMENT --}}
+        <div class="sidebar-section-title">Management</div>
+
+        {{-- HOMEPAGE --}}
+        @if (Route::has('admin.homepage.index'))
+            <a
+                href="{{ route('admin.homepage.index') }}"
+                class="admin-nav-link {{ request()->routeIs('admin.homepage.*') ? 'active' : '' }}"
+            >
+                <i class="bi bi-layout-text-window-reverse"></i>
+                <span>Homepage</span>
+            </a>
+        @endif
+
+        {{-- SUPER ADMIN ONLY --}}
+        @if ($isSuperAdmin)
+
+            <div class="sidebar-section-title">Super Admin</div>
 
             {{-- BANNER --}}
-            <a
-                href="{{ route('admin.banners.index') }}"
-                class="sidebar-link {{ request()->routeIs('admin.banners.*') ? 'active' : '' }}"
-            >
-                <i class="bi bi-images"></i>
-                <span>Banner</span>
-            </a>
+            @if (Route::has('admin.banners.index'))
+                <a
+                    href="{{ route('admin.banners.index') }}"
+                    class="admin-nav-link {{ request()->routeIs('admin.banners.*') ? 'active' : '' }}"
+                >
+                    <i class="bi bi-images"></i>
+                    <span>Banner</span>
+                </a>
+            @endif
 
+            {{-- MEMBER SLIDER --}}
+            @if (Route::has('admin.member-sliders.index'))
+                <a
+                    href="{{ route('admin.member-sliders.index') }}"
+                    class="admin-nav-link {{ request()->routeIs('admin.member-sliders.*') ? 'active' : '' }}"
+                >
+                    <i class="bi bi-images"></i>
+                    <span>Member Slider</span>
+                </a>
+            @endif
 
             {{-- FAQ --}}
+            @if (Route::has('admin.faqs.index'))
+                <a
+                    href="{{ route('admin.faqs.index') }}"
+                    class="admin-nav-link {{ request()->routeIs('admin.faqs.*') ? 'active' : '' }}"
+                >
+                    <i class="bi bi-question-circle"></i>
+                    <span>FAQ</span>
+                </a>
+            @endif
+
+            {{-- FOOTER SETTINGS --}}
+            @if (Route::has('admin.footer-settings.edit'))
+                <a
+                    href="{{ route('admin.footer-settings.edit') }}"
+                    class="admin-nav-link {{ request()->routeIs('admin.footer-settings.*') ? 'active' : '' }}"
+                >
+                    <i class="bi bi-layout-text-window-reverse"></i>
+                    <span>Pengaturan Footer</span>
+                </a>
+            @endif
+
+            {{-- PREMIUM SETTINGS --}}
+            @if (Route::has('admin.premium-settings.edit'))
+                <a
+                    href="{{ route('admin.premium-settings.edit') }}"
+                    class="admin-nav-link {{ request()->routeIs('admin.premium-settings.*') ? 'active' : '' }}"
+                >
+                    <i class="bi bi-gem"></i>
+                    <span>Pengaturan Premium</span>
+                </a>
+            @endif
+
+            {{-- WEBSITE INFORMATION PAGES --}}
+            @if (Route::has('admin.information-pages.index'))
+                <a
+                    href="{{ route('admin.information-pages.index') }}"
+                    class="admin-nav-link {{ request()->routeIs('admin.information-pages.*') ? 'active' : '' }}"
+                >
+                    <i class="bi bi-file-earmark-richtext"></i>
+                    <span>Isi Halaman Website</span>
+                </a>
+            @endif
+
+            {{-- MANAJEMEN MENU --}}
+            @if (Route::has('admin.navigation-menus.index'))
+                <a
+                    href="{{ route('admin.navigation-menus.index') }}"
+                    class="admin-nav-link {{ request()->routeIs('admin.navigation-menus.*') ? 'active' : '' }}"
+                >
+                    <i class="bi bi-list-ul"></i>
+                    <span>Manajemen Menu</span>
+                </a>
+            @endif
+
+
+            {{-- CUSTOMERS --}}
+            @if (Route::has('admin.customers.index'))
+                <a
+                    href="{{ route('admin.customers.index') }}"
+                    class="admin-nav-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}"
+                >
+                    <i class="bi bi-people"></i>
+                    <span>Customer</span>
+                </a>
+            @endif
+
+            {{-- AGENTS --}}
+            @if (Route::has('admin.agents.index'))
+                <a
+                    href="{{ route('admin.agents.index') }}"
+                    class="admin-nav-link {{ request()->routeIs('admin.agents.*') ? 'active' : '' }}"
+                >
+                    <i class="bi bi-person-badge"></i>
+                    <span>Mitra</span>
+                </a>
+            @endif
+
+            {{-- ADMIN MANAGEMENT --}}
+            @if (Route::has('admin.admins.index'))
+                <a
+                    href="{{ route('admin.admins.index') }}"
+                    class="admin-nav-link {{ request()->routeIs('admin.admins.*') ? 'active' : '' }}"
+                >
+                    <i class="bi bi-shield-lock"></i>
+                    <span>Admin</span>
+                </a>
+            @endif
+
+        @endif
+
+        {{-- STORE MANAGEMENT --}}
+        <div class="sidebar-section-title">Store Management</div>
+
+        {{-- AGENT DISCOUNTS --}}
+        @if ($canManageStore && Route::has('admin.agent-discounts.index'))
             <a
-                href="{{ route('admin.faqs.index') }}"
-                class="sidebar-link {{ request()->routeIs('admin.faqs.*') ? 'active' : '' }}"
+                href="{{ route('admin.agent-discounts.index') }}"
+                class="admin-nav-link {{ request()->routeIs('admin.agent-discounts.*') ? 'active' : '' }}"
             >
-                <i class="bi bi-question-circle"></i>
-                <span>FAQ</span>
+                <i class="bi bi-percent"></i>
+                <span>Diskon Mitra</span>
             </a>
+        @endif
 
-
-            {{-- INFORMATION --}}
-            <a
-                href="{{ route('admin.information.index') }}"
-                class="sidebar-link {{ request()->routeIs('admin.information.*') ? 'active' : '' }}"
-            >
-                <i class="bi bi-info-circle"></i>
-                <span>Information</span>
-            </a>
-
-
-            {{-- CUSTOMER --}}
-            <a
-                href="{{ route('admin.customers.index') }}"
-                class="sidebar-link {{ request()->routeIs('admin.customers.*') ? 'active' : '' }}"
-            >
-                <i class="bi bi-people"></i>
-                <span>Customer</span>
-            </a>
-
-
-            {{-- AGENT --}}
-            <a
-                href="{{ route('admin.agents.index') }}"
-                class="sidebar-link {{ request()->routeIs('admin.agents.*') ? 'active' : '' }}"
-            >
-                <i class="bi bi-person-badge"></i>
-                <span>Agent</span>
-            </a>
-
-
-            {{-- ADMIN --}}
-            <a
-                href="{{ route('admin.admins.index') }}"
-                class="sidebar-link {{ request()->routeIs('admin.admins.*') ? 'active' : '' }}"
-            >
-                <i class="bi bi-shield-lock"></i>
-                <span>Admin</span>
-            </a>
-
-
-            {{-- =================================================
-                 STORE MANAGEMENT
-            ================================================== --}}
-            <div class="sidebar-title">
-                STORE MANAGEMENT
-            </div>
-
-
-            {{-- PRODUCTS --}}
+        {{-- PRODUCTS --}}
+        @if (Route::has('admin.products.index'))
             <a
                 href="{{ route('admin.products.index') }}"
-                class="sidebar-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}"
+                class="admin-nav-link {{ request()->routeIs('admin.products.*') && !request()->routeIs('admin.products.archived') ? 'active' : '' }}"
             >
                 <i class="bi bi-box-seam"></i>
                 <span>Products</span>
             </a>
+        @endif
 
+        {{-- ARSIP PRODUK --}}
+        @if (Route::has('admin.products.archived'))
+            <a
+                href="{{ route('admin.products.archived') }}"
+                class="admin-nav-link {{ request()->routeIs('admin.products.archived') ? 'active' : '' }}"
+            >
+                <i class="bi bi-archive"></i>
+                <span>Arsip Produk</span>
+            </a>
+        @endif
 
-            {{-- CATEGORIES --}}
+        {{-- CATEGORIES --}}
+        @if (Route::has('admin.categories.index'))
             <a
                 href="{{ route('admin.categories.index') }}"
-                class="sidebar-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}"
+                class="admin-nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}"
             >
                 <i class="bi bi-tags"></i>
                 <span>Categories</span>
             </a>
+        @endif
 
-
-            {{-- ORDERS --}}
+        {{-- ORDERS --}}
+        @if (Route::has('admin.orders.index'))
             <a
                 href="{{ route('admin.orders.index') }}"
-                class="sidebar-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}"
+                class="admin-nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}"
             >
                 <i class="bi bi-cart-check"></i>
                 <span>Orders</span>
+                <span
+                    id="adminOrderNotificationBadge"
+                    class="admin-order-notification-badge"
+                    hidden
+                    aria-label="Pesanan baru belum dibaca"
+                >0</span>
             </a>
-
-
-            {{-- CONTACT --}}
-            <a
-                href="{{ route('admin.contacts.index') }}"
-                class="sidebar-link {{ request()->routeIs('admin.contacts.*') ? 'active' : '' }}"
-            >
-                <i class="bi bi-envelope"></i>
-                <span>Contact</span>
-            </a>
-
         @endif
 
-        {{-- =================================================
-            ADMIN BIASA
-        ================================================== --}}
-        @if(auth()->user()->role === 'admin')
-
-            <div class="sidebar-title">
-                STORE MANAGEMENT
-            </div>
-
-            {{-- PRODUCTS --}}
+        {{-- CUSTOMER FOLLOW UPS --}}
+        @if ($canManageStore && Route::has('admin.customer-follow-ups.index'))
             <a
-                href="{{ route('admin.products.index') }}"
-                class="sidebar-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}"
+                href="{{ route('admin.customer-follow-ups.index') }}"
+                class="admin-nav-link {{ request()->routeIs('admin.customer-follow-ups.*') ? 'active' : '' }}"
+            >
+                <i class="bi bi-headset"></i>
+                <span>Tindak Lanjut CS</span>
+            </a>
+        @endif
+
+        {{-- MEMBERS --}}
+        @if (Route::has('admin.members.index'))
+            <a
+                href="{{ route('admin.members.index') }}"
+                class="admin-nav-link {{ request()->routeIs('admin.members.*') ? 'active' : '' }}"
+            >
+                <i class="bi bi-person-vcard"></i>
+                <span>Members</span>
+            </a>
+        @endif
+
+        {{-- AGENT STOCK --}}
+        @if ($canManageStore && Route::has('admin.agent-stocks.index'))
+            <a
+                href="{{ route('admin.agent-stocks.index') }}"
+                class="admin-nav-link {{ request()->routeIs('admin.agent-stocks.*') ? 'active' : '' }}"
             >
                 <i class="bi bi-box-seam"></i>
-                <span>Products</span>
+                <span>Stok Mitra</span>
             </a>
+        @endif
 
-            {{-- CATEGORIES --}}
-            <a
-                href="{{ route('admin.categories.index') }}"
-                class="sidebar-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}"
-            >
-                <i class="bi bi-tags"></i>
-                <span>Categories</span>
-            </a>
-
-            {{-- ORDERS --}}
-            <a
-                href="{{ route('admin.orders.index') }}"
-                class="sidebar-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}"
-            >
-                <i class="bi bi-cart-check"></i>
-                <span>Orders</span>
-            </a>
-
-            {{-- CONTACT --}}
+        {{-- CONTACT --}}
+        @if (Route::has('admin.contacts.index'))
             <a
                 href="{{ route('admin.contacts.index') }}"
-                class="sidebar-link {{ request()->routeIs('admin.contacts.*') ? 'active' : '' }}"
+                class="admin-nav-link {{ request()->routeIs('admin.contacts.*') ? 'active' : '' }}"
             >
                 <i class="bi bi-envelope"></i>
                 <span>Contact</span>
             </a>
-
         @endif
-
-        {{-- =================================================
-             LOGOUT
-        ================================================== --}}
-        <div class="sidebar-divider"></div>
-
-        <form
-            method="POST"
-            action="{{ route('logout') }}"
-        >
-            @csrf
-
-            <button
-                type="submit"
-                class="sidebar-link sidebar-logout"
-            >
-                <i class="bi bi-box-arrow-right"></i>
-                <span>Logout</span>
-            </button>
-
-        </form>
 
     </nav>
 
+    {{-- LOGOUT ADMIN --}}
+    <div class="sidebar-footer">
+        @if (Route::has('admin.logout'))
+            <form method="POST" action="{{ route('admin.logout') }}">
+                @csrf
+
+                <button type="submit" class="admin-nav-link admin-logout-button">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Logout</span>
+                </button>
+            </form>
+        @endif
+    </div>
+
 </aside>
-
-
-<style>
-
-.ibex-sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 238px;
-    height: 100vh;
-    background: #111111;
-    color: #ffffff;
-    z-index: 1000;
-    overflow-y: auto;
-}
-
-.sidebar-logo {
-    height: 80px;
-    display: flex;
-    align-items: center;
-    padding: 0 22px;
-    border-bottom: 1px solid rgba(255,255,255,.08);
-}
-
-.logo-box {
-    width: 42px;
-    height: 42px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #e30613;
-    color: #ffffff;
-    border-radius: 9px;
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.logo-text {
-    display: flex;
-    flex-direction: column;
-    margin-left: 12px;
-}
-
-.logo-text strong {
-    font-size: 17px;
-}
-
-.logo-text span {
-    color: #999;
-    font-size: 11px;
-}
-
-.sidebar-user {
-    display: flex;
-    align-items: center;
-    padding: 20px 18px;
-    border-bottom: 1px solid rgba(255,255,255,.08);
-}
-
-.user-avatar {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #e30613;
-    color: white;
-    font-weight: 600;
-}
-
-.user-info {
-    margin-left: 10px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-}
-
-.user-info strong {
-    font-size: 12px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.user-info span {
-    margin-top: 3px;
-    color: #999;
-    font-size: 10px;
-    text-transform: uppercase;
-}
-
-.sidebar-menu {
-    padding: 18px 12px;
-}
-
-.sidebar-title {
-    padding: 16px 12px 8px;
-    color: #777;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 1px;
-}
-
-.sidebar-link {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    padding: 11px 13px;
-    margin-bottom: 4px;
-    border-radius: 8px;
-    color: #bdbdbd;
-    font-size: 13px;
-    transition: .2s;
-    border: 0;
-    background: transparent;
-    text-align: left;
-}
-
-.sidebar-link i {
-    width: 22px;
-    font-size: 15px;
-}
-
-.sidebar-link:hover {
-    background: #202020;
-    color: #ffffff;
-}
-
-.sidebar-link.active {
-    background: #e30613;
-    color: #ffffff;
-}
-
-.sidebar-divider {
-    height: 1px;
-    background: rgba(255,255,255,.08);
-    margin: 15px 5px;
-}
-
-.sidebar-logout {
-    cursor: pointer;
-}
-
-</style>

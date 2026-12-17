@@ -9,9 +9,12 @@
             {{-- Welcome --}}
             <div class="card border-0 shadow-sm rounded-4 mb-4">
                 <div class="card-body p-4">
-                    <h2 class="fw-bold">Welcome, Agen {{ Auth::user()->first_name }}! 🏆</h2>
-                    <p class="text-secondary">Anda memiliki akses eksklusif sebagai Agen IBEX Rainwear.</p>
-                    <small class="text-muted">Bergabung sejak: {{ Auth::user()->agen_since ? Auth::user()->agen_since->format('d M Y') : '-' }}</small>
+                    <h2 class="fw-bold">Welcome, Mitra {{ Auth::user()->first_name }}! 🏆</h2>
+                    <p class="text-secondary">Anda memiliki akses eksklusif sebagai Mitra IBEX Rainwear.</p>
+                    <small class="text-muted">
+                        Bergabung sejak:
+                        {{ Auth::user()->agen_since ? Auth::user()->agen_since->format('d M Y') : '-' }}
+                    </small>
                 </div>
             </div>
 
@@ -25,6 +28,7 @@
                         </div>
                     </div>
                 </div>
+
                 <div class="col-md-3">
                     <div class="card border-0 shadow-sm rounded-4">
                         <div class="card-body text-center">
@@ -33,6 +37,7 @@
                         </div>
                     </div>
                 </div>
+
                 <div class="col-md-3">
                     <div class="card border-0 shadow-sm rounded-4">
                         <div class="card-body text-center">
@@ -41,38 +46,41 @@
                         </div>
                     </div>
                 </div>
+
                 <div class="col-md-3">
                     <div class="card border-0 shadow-sm rounded-4">
                         <div class="card-body text-center">
                             <h5 class="text-secondary">Status</h5>
-                            <h3 class="fw-bold text-warning">⭐ AGEN</h3>
+                            <h3 class="fw-bold text-warning">⭐ MITRA</h3>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {{-- Agen Exclusive Menu --}}
+            {{-- Menu Eksklusif Mitra --}}
             <div class="row g-4">
                 <div class="col-md-4">
                     <div class="card border-0 shadow-sm rounded-4">
                         <div class="card-body text-center p-4">
                             <i class="fa-solid fa-tag fa-2x text-danger mb-3"></i>
-                            <h5>Diskon Khusus Agen</h5>
+                            <h5>Diskon Khusus Mitra</h5>
                             <p class="text-secondary small">Dapatkan diskon tambahan 15% untuk semua produk</p>
                             <a href="#" class="btn btn-dark btn-sm">Lihat Diskon</a>
                         </div>
                     </div>
                 </div>
+
                 <div class="col-md-4">
                     <div class="card border-0 shadow-sm rounded-4">
                         <div class="card-body text-center p-4">
                             <i class="fa-solid fa-gift fa-2x text-warning mb-3"></i>
                             <h5>Promo Eksklusif</h5>
-                            <p class="text-secondary small">Akses promo khusus untuk agen terdaftar</p>
+                            <p class="text-secondary small">Akses promo khusus untuk mitra terdaftar</p>
                             <a href="#" class="btn btn-dark btn-sm">Lihat Promo</a>
                         </div>
                     </div>
                 </div>
+
                 <div class="col-md-4">
                     <div class="card border-0 shadow-sm rounded-4">
                         <div class="card-body text-center p-4">

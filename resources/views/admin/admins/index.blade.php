@@ -229,6 +229,7 @@
         color: #555;
         text-decoration: none;
         transition: .15s ease;
+        cursor: pointer;
     }
 
     .action-btn:hover {
@@ -276,7 +277,6 @@
     }
 </style>
 
-
 <div class="admins-page">
 
     {{-- HEADER --}}
@@ -302,32 +302,24 @@
 
     </div>
 
-
     {{-- SUCCESS --}}
     @if(session('success'))
-
         <div class="alert alert-success">
             {{ session('success') }}
         </div>
-
     @endif
-
 
     {{-- ERROR --}}
     @if(session('error'))
-
         <div class="alert alert-danger">
             {{ session('error') }}
         </div>
-
     @endif
-
 
     {{-- STATISTICS --}}
     <div class="row g-3 mb-4">
 
         <div class="col-md-6">
-
             <div class="stat-card">
 
                 <div class="d-flex align-items-center gap-3">
@@ -337,7 +329,6 @@
                     </div>
 
                     <div>
-
                         <div class="stat-title">
                             Total Admin
                         </div>
@@ -345,18 +336,14 @@
                         <div class="stat-number">
                             {{ $totalAdmins }}
                         </div>
-
                     </div>
 
                 </div>
 
             </div>
-
         </div>
 
-
         <div class="col-md-6">
-
             <div class="super-admin-card">
 
                 <div class="d-flex align-items-center gap-3">
@@ -369,7 +356,6 @@
                     </div>
 
                     <div>
-
                         <div class="stat-title">
                             Super Admin
                         </div>
@@ -377,17 +363,14 @@
                         <div class="stat-number">
                             {{ $totalSuperAdmins }}
                         </div>
-
                     </div>
 
                 </div>
 
             </div>
-
         </div>
 
     </div>
-
 
     {{-- SEARCH --}}
     <div class="toolbar-card mb-4">
@@ -417,7 +400,6 @@
 
                 </div>
 
-
                 <div class="col-auto">
 
                     <button
@@ -435,7 +417,6 @@
         </form>
 
     </div>
-
 
     {{-- TABLE --}}
     <div class="admin-table-card">
@@ -456,7 +437,6 @@
 
         </div>
 
-
         @if($admins->count())
 
             <div class="table-responsive">
@@ -464,9 +444,7 @@
                 <table class="table align-middle">
 
                     <thead>
-
                         <tr>
-
                             <th style="width:50px;">
                                 #
                             </th>
@@ -490,11 +468,8 @@
                             <th>
                                 ACTION
                             </th>
-
                         </tr>
-
                     </thead>
-
 
                     <tbody>
 
@@ -502,10 +477,10 @@
 
                             <tr>
 
+                                {{-- NOMOR --}}
                                 <td>
                                     {{ $admins->firstItem() + $loop->index }}
                                 </td>
-
 
                                 {{-- ADMIN --}}
                                 <td>
@@ -513,7 +488,6 @@
                                     <div class="d-flex align-items-center gap-3">
 
                                         <div class="admin-avatar">
-
                                             {{ strtoupper(
                                                 substr(
                                                     $admin->name ?? 'A',
@@ -521,9 +495,7 @@
                                                     2
                                                 )
                                             ) }}
-
                                         </div>
-
 
                                         <div>
 
@@ -541,51 +513,37 @@
 
                                 </td>
 
-
                                 {{-- PHONE --}}
                                 <td>
-
                                     <span class="phone-text">
                                         {{ $admin->cell_phone ?? '-' }}
                                     </span>
-
                                 </td>
-
 
                                 {{-- ROLE --}}
                                 <td>
-
                                     <span class="role-badge">
-
                                         <i class="bi bi-shield"></i>
-
                                         Admin
-
                                     </span>
-
                                 </td>
-
 
                                 {{-- DATE --}}
                                 <td>
-
                                     <span class="text-muted">
-
                                         {{ $admin->created_at
                                             ? $admin->created_at->format('d M Y')
                                             : '-'
                                         }}
-
                                     </span>
-
                                 </td>
-
 
                                 {{-- ACTION --}}
                                 <td>
 
                                     <div class="action-group">
 
+                                        {{-- EDIT ADMIN --}}
                                         <a
                                             href="{{ route(
                                                 'admin.admins.edit',
@@ -597,34 +555,7 @@
                                             <i class="bi bi-pencil"></i>
                                         </a>
 
-
-                                        <form
-                                            action="{{ route(
-                                                'admin.admins.reset-password',
-                                                $admin
-                                            ) }}"
-                                            method="POST"
-                                            class="d-inline"
-                                            onsubmit="return confirm(
-                                                'Reset password Admin ini?'
-                                            );"
-                                        >
-
-                                            @csrf
-
-                                            @method('PATCH')
-
-                                            <button
-                                                type="submit"
-                                                class="action-btn"
-                                                title="Reset Password"
-                                            >
-                                                <i class="bi bi-key"></i>
-                                            </button>
-
-                                        </form>
-
-
+                                        {{-- HAPUS ADMIN --}}
                                         <form
                                             action="{{ route(
                                                 'admin.admins.destroy',
@@ -638,7 +569,6 @@
                                         >
 
                                             @csrf
-
                                             @method('DELETE')
 
                                             <button
@@ -665,20 +595,18 @@
 
             </div>
 
-
+            {{-- PAGINATION --}}
             @if($admins->hasPages())
 
                 <div class="pagination-wrapper">
-
                     {{ $admins->links() }}
-
                 </div>
 
             @endif
 
-
         @else
 
+            {{-- EMPTY STATE --}}
             <div class="empty-state">
 
                 <div class="empty-icon">

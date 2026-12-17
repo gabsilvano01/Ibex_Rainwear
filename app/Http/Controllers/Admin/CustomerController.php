@@ -9,7 +9,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CustomerController extends Controller
@@ -18,17 +17,33 @@ class CustomerController extends Controller
     |--------------------------------------------------------------------------
     | CUSTOMER MANAGEMENT
     |--------------------------------------------------------------------------
+    |
+    | Customer terdiri dari:
+    |
+    | 1. Member
+    | 2. Premium
+    |
+    | Agent TIDAK dikelola di controller ini.
+    | Agent mempunyai menu/controller sendiri.
+    |
     */
-
 
     /**
      * Menampilkan daftar customer.
+     *
+     * Member:
+     * - role = customer
+     * - belum memiliki Premium aktif
+     *
+     * Premium:
+     * - role = customer
+     * - memiliki Premium aktif
      */
     public function index(Request $request): View
     {
         /*
         |--------------------------------------------------------------------------
-        | QUERY CUSTOMER
+        | BASE QUERY
         |--------------------------------------------------------------------------
         */
 
@@ -36,33 +51,26 @@ class CustomerController extends Controller
             ->where('role', 'customer')
             ->with([
                 'member',
-                'activeMembership',
+                'memberships' => function ($query) {
+                    $query->latest('id');
+                },
             ]);
-
 
         /*
         |--------------------------------------------------------------------------
         | SEARCH
         |--------------------------------------------------------------------------
-        |
-        | Cari berdasarkan:
-        | - Nama
-        | - Email
-        | - Nomor HP users
-        | - Nomor HP members
-        |
         */
 
         if ($request->filled('search')) {
-
             $search = trim($request->search);
 
             $query->where(function ($q) use ($search) {
-
                 $q->where('name', 'like', '%' . $search . '%')
+                    ->orWhere('first_name', 'like', '%' . $search . '%')
+                    ->orWhere('last_name', 'like', '%' . $search . '%')
                     ->orWhere('email', 'like', '%' . $search . '%')
-                    ->orWhere('phone', 'like', '%' . $search . '%')
-
+                    ->orWhere('cell_phone', 'like', '%' . $search . '%')
                     ->orWhereHas('member', function ($memberQuery) use ($search) {
                         $memberQuery->where(
                             'phone',
@@ -70,10 +78,8 @@ class CustomerController extends Controller
                             '%' . $search . '%'
                         );
                     });
-
             });
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -82,61 +88,42 @@ class CustomerController extends Controller
         */
 
         if ($request->filled('membership')) {
-
             $membership = $request->membership;
 
+            /*
+            |--------------------------------------------------------------------------
+            | MEMBER
+            |--------------------------------------------------------------------------
+            |
+            | Customer biasa yang belum mempunyai Premium aktif.
+            |
+            */
+
             if ($membership === 'member') {
-
-                $query->where(function ($q) {
-
-                    $q->whereHas('member', function ($memberQuery) {
-                        $memberQuery->where('membership_type', 'member');
-                    })
-
+                $query
+                    ->where('role', 'customer')
                     ->whereDoesntHave('memberships', function ($membershipQuery) {
-                        $membershipQuery
-                            ->whereIn('plan', ['premium', 'agent'])
-                            ->where('status', 'active');
+                        $this->applyActivePremiumFilter($membershipQuery);
                     });
+            }
 
-                });
+            /*
+            |--------------------------------------------------------------------------
+            | PREMIUM
+            |--------------------------------------------------------------------------
+            |
+            | Member yang sudah upgrade menjadi Premium.
+            |
+            */
 
-            } elseif ($membership === 'premium') {
-
-                $query->where(function ($q) {
-
-                    $q->whereHas('member', function ($memberQuery) {
-                        $memberQuery->where('membership_type', 'premium');
-                    })
-
-                    ->orWhereHas('memberships', function ($membershipQuery) {
-                        $membershipQuery
-                            ->where('plan', 'premium')
-                            ->where('status', 'active');
+            if ($membership === 'premium') {
+                $query
+                    ->where('role', 'customer')
+                    ->whereHas('memberships', function ($membershipQuery) {
+                        $this->applyActivePremiumFilter($membershipQuery);
                     });
-
-                });
-
-            } elseif ($membership === 'agent') {
-
-                $query->where(function ($q) {
-
-                    $q->where('role', 'agent')
-
-                        ->orWhereHas('member', function ($memberQuery) {
-                            $memberQuery->where('membership_type', 'agent');
-                        })
-
-                        ->orWhereHas('memberships', function ($membershipQuery) {
-                            $membershipQuery
-                                ->where('plan', 'agent')
-                                ->where('status', 'active');
-                        });
-
-                });
             }
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -145,48 +132,72 @@ class CustomerController extends Controller
         */
 
         if ($request->filled('status')) {
-
             $status = $request->status;
 
+            /*
+            |--------------------------------------------------------------------------
+            | ACTIVE
+            |--------------------------------------------------------------------------
+            */
+
             if ($status === 'active') {
-
                 $query->where(function ($q) {
-
                     $q->whereHas('member', function ($memberQuery) {
                         $memberQuery->where('status', 'aktif');
                     })
-
                     ->orWhereHas('memberships', function ($membershipQuery) {
                         $membershipQuery
-                            ->where('status', 'active');
+                            ->where('status', 'active')
+                            ->where('payment_status', 'paid')
+                            ->where(function ($expiredQuery) {
+                                $expiredQuery
+                                    ->whereNull('expired_at')
+                                    ->orWhere(
+                                        'expired_at',
+                                        '>',
+                                        now()
+                                    );
+                            });
                     });
-
                 });
+            }
 
-            } elseif ($status === 'pending') {
+            /*
+            |--------------------------------------------------------------------------
+            | PENDING
+            |--------------------------------------------------------------------------
+            */
 
+            elseif ($status === 'pending') {
                 $query->whereHas('memberships', function ($membershipQuery) {
                     $membershipQuery->where('status', 'pending');
                 });
+            }
 
-            } elseif ($status === 'expired') {
+            /*
+            |--------------------------------------------------------------------------
+            | EXPIRED
+            |--------------------------------------------------------------------------
+            */
 
-                $query->where(function ($q) {
-
-                    $q->whereHas('memberships', function ($membershipQuery) {
-                        $membershipQuery->where('status', 'expired');
-                    })
-
-                    ->orWhereHas('memberships', function ($membershipQuery) {
-                        $membershipQuery
-                            ->where('expired_at', '<', now())
-                            ->where('status', 'active');
+            elseif ($status === 'expired') {
+                $query->whereHas('memberships', function ($membershipQuery) {
+                    $membershipQuery->where(function ($q) {
+                        $q->where('status', 'expired')
+                            ->orWhere(function ($activeQuery) {
+                                $activeQuery
+                                    ->where('status', 'active')
+                                    ->whereNotNull('expired_at')
+                                    ->where(
+                                        'expired_at',
+                                        '<',
+                                        now()
+                                    );
+                            });
                     });
-
                 });
             }
         }
-
 
         /*
         |--------------------------------------------------------------------------
@@ -199,72 +210,46 @@ class CustomerController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-
         /*
         |--------------------------------------------------------------------------
-        | STATISTIK CUSTOMER
+        | TOTAL CUSTOMER
         |--------------------------------------------------------------------------
         */
 
-        $totalCustomers = User::where('role', 'customer')->count();
-
+        $totalCustomers = User::where(
+            'role',
+            'customer'
+        )->count();
 
         /*
         |--------------------------------------------------------------------------
         | TOTAL MEMBER
         |--------------------------------------------------------------------------
         |
-        | Customer biasa yang tidak mempunyai Premium/Agen aktif.
+        | Semua customer yang belum mempunyai Premium aktif.
         |
         */
 
         $totalMembers = User::where('role', 'customer')
-            ->where(function ($query) {
-
-                $query->whereDoesntHave('memberships', function ($membershipQuery) {
-                    $membershipQuery
-                        ->whereIn('plan', ['premium', 'agent'])
-                        ->where('status', 'active');
-                });
-
+            ->whereDoesntHave('memberships', function ($membershipQuery) {
+                $this->applyActivePremiumFilter($membershipQuery);
             })
             ->count();
-
 
         /*
         |--------------------------------------------------------------------------
         | TOTAL PREMIUM
         |--------------------------------------------------------------------------
+        |
+        | Semua customer dengan Premium aktif.
+        |
         */
 
         $totalPremium = User::where('role', 'customer')
-            ->whereHas('memberships', function ($query) {
-                $query
-                    ->where('plan', 'premium')
-                    ->where('status', 'active');
+            ->whereHas('memberships', function ($membershipQuery) {
+                $this->applyActivePremiumFilter($membershipQuery);
             })
             ->count();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | TOTAL AGEN
-        |--------------------------------------------------------------------------
-        */
-
-        $totalAgents = User::where(function ($query) {
-
-                $query->where('role', 'agent')
-
-                    ->orWhereHas('memberships', function ($membershipQuery) {
-                        $membershipQuery
-                            ->where('plan', 'agent')
-                            ->where('status', 'active');
-                    });
-
-            })
-            ->count();
-
 
         /*
         |--------------------------------------------------------------------------
@@ -272,34 +257,59 @@ class CustomerController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        return view('admin.customers.index', compact(
-            'customers',
-            'totalCustomers',
-            'totalMembers',
-            'totalPremium',
-            'totalAgents'
-        ));
+        return view(
+            'admin.customers.index',
+            compact(
+                'customers',
+                'totalCustomers',
+                'totalMembers',
+                'totalPremium'
+            )
+        );
     }
 
+    /**
+     * Filter membership Premium aktif.
+     */
+    private function applyActivePremiumFilter($query)
+    {
+        $query
+            ->whereIn('plan', [
+                'premium',
+                'IBEX Premium',
+            ])
+            ->where('status', 'active')
+            ->where('payment_status', 'paid')
+            ->where(function ($expiredQuery) {
+                $expiredQuery
+                    ->whereNull('expired_at')
+                    ->orWhere(
+                        'expired_at',
+                        '>',
+                        now()
+                    );
+            });
+
+        return $query;
+    }
 
     /**
      * Menampilkan detail customer.
      */
     public function show($id): View
     {
-        $customer = User::where('role', 'customer')
+        $customer = User::query()
+            ->where('role', 'customer')
             ->with([
                 'member',
                 'memberships' => function ($query) {
-                    $query->latest();
+                    $query->latest('id');
                 },
-                'activeMembership',
                 'orders' => function ($query) {
                     $query->latest();
                 },
             ])
             ->findOrFail($id);
-
 
         return view(
             'admin.customers.show',
@@ -307,18 +317,23 @@ class CustomerController extends Controller
         );
     }
 
-
     /**
      * Menampilkan form tambah customer.
+     *
+     * Customer baru otomatis menjadi Member.
      */
     public function create(): View
     {
         return view('admin.customers.create');
     }
 
-
     /**
      * Menyimpan customer baru.
+     *
+     * Customer baru SELALU dimulai sebagai Member.
+     *
+     * Tidak ada pilihan Premium di halaman ini.
+     * Premium hanya melalui proses upgrade.
      */
     public function store(Request $request): RedirectResponse
     {
@@ -354,15 +369,6 @@ class CustomerController extends Controller
                 'max:30',
             ],
 
-            'membership_type' => [
-                'nullable',
-                Rule::in([
-                    'member',
-                    'premium',
-                    'agent',
-                ]),
-            ],
-
             'is_verified' => [
                 'nullable',
                 'boolean',
@@ -372,134 +378,94 @@ class CustomerController extends Controller
                 'nullable',
                 'boolean',
             ],
-
-            'has_agen_discount' => [
-                'nullable',
-                'boolean',
-            ],
         ]);
-
 
         DB::transaction(function () use ($request) {
 
             /*
             |--------------------------------------------------------------------------
-            | CREATE USER
+            | PHONE
             |--------------------------------------------------------------------------
+            |
+            | users menggunakan kolom cell_phone.
+            | members menggunakan kolom phone.
+            |
             */
 
-            $phone = trim($request->input('phone', ''));
+            $phone = trim(
+                $request->input('phone', '')
+            );
+
+            /*
+            |--------------------------------------------------------------------------
+            | CREATE USER
+            |--------------------------------------------------------------------------
+            |
+            | Customer baru selalu:
+            |
+            | role = customer
+            |
+            */
 
             $user = User::create([
-                'name' => $request->name,
-                'email' => strtolower($request->email),
-                'password' => Hash::make($request->password),
+                'name' => trim($request->name),
+
+                'email' => strtolower(
+                    trim($request->email)
+                ),
+
+                'password' => Hash::make(
+                    $request->password
+                ),
 
                 'role' => 'customer',
 
-                'phone' => $phone,
+                'cell_phone' => $phone !== ''
+                    ? $phone
+                    : null,
 
-                'is_verified' => $request->boolean('is_verified'),
+                'is_verified' => $request->boolean(
+                    'is_verified'
+                ),
 
                 'is_free_shipping' => $request->boolean(
                     'is_free_shipping'
                 ),
 
-                'has_agen_discount' => $request->boolean(
-                    'has_agen_discount'
-                ),
-
                 'registered_by_admin_at' => now(),
             ]);
-
 
             /*
             |--------------------------------------------------------------------------
             | CREATE MEMBER
             |--------------------------------------------------------------------------
+            |
+            | Customer baru otomatis Member.
+            |
             */
-
-            $membershipType = $request->input(
-                'membership_type',
-                'member'
-            );
 
             Member::create([
                 'user_id' => $user->id,
 
-                /*
-                | Kolom phone di members wajib diisi
-                */
-                'phone' => $phone !== '' ? $phone : '-',
+                'phone' => $phone !== ''
+                    ? $phone
+                    : '-',
 
                 'address' => null,
+
                 'city' => null,
+
                 'province' => null,
+
                 'postal_code' => null,
 
                 'status' => 'aktif',
 
-                'membership_type' => $membershipType,
+                'membership_type' => 'member',
 
                 'joined_date' => now()->toDateString(),
             ]);
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | JIKA PREMIUM
-            |--------------------------------------------------------------------------
-            */
-
-            if ($membershipType === 'premium') {
-
-                $startedAt = now();
-
-                $user->memberships()->create([
-                    'plan' => 'premium',
-
-                    'price' => 10000,
-
-                    'status' => 'active',
-
-                    'payment_status' => 'paid',
-
-                    'started_at' => $startedAt,
-
-                    'expired_at' => $startedAt
-                        ->copy()
-                        ->addMonths(8),
-                ]);
-            }
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | JIKA AGEN
-            |--------------------------------------------------------------------------
-            */
-
-            if ($membershipType === 'agent') {
-
-                $user->memberships()->create([
-                    'plan' => 'agent',
-
-                    'price' => 10000000,
-
-                    'status' => 'active',
-
-                    'payment_status' => 'paid',
-
-                    'started_at' => now(),
-
-                    /*
-                    | Agen lifetime
-                    */
-                    'expired_at' => null,
-                ]);
-            }
         });
-
 
         /*
         |--------------------------------------------------------------------------
@@ -511,23 +477,24 @@ class CustomerController extends Controller
             ->route('admin.customers.index')
             ->with(
                 'success',
-                'Customer berhasil ditambahkan!'
+                'Customer berhasil ditambahkan sebagai Member.'
             );
     }
-
 
     /**
      * Menampilkan form edit customer.
      */
     public function edit($id): View
     {
-        $customer = User::where('role', 'customer')
+        $customer = User::query()
+            ->where('role', 'customer')
             ->with([
                 'member',
-                'activeMembership',
+                'memberships' => function ($query) {
+                    $query->latest('id');
+                },
             ])
             ->findOrFail($id);
-
 
         return view(
             'admin.customers.edit',
@@ -535,18 +502,18 @@ class CustomerController extends Controller
         );
     }
 
-
     /**
      * Update customer.
+     *
+     * Update customer tidak mengubah membership.
      */
     public function update(
         Request $request,
         $id
     ): RedirectResponse {
-
-        $customer = User::where('role', 'customer')
+        $customer = User::query()
+            ->where('role', 'customer')
             ->findOrFail($id);
-
 
         /*
         |--------------------------------------------------------------------------
@@ -579,19 +546,26 @@ class CustomerController extends Controller
                 'boolean',
             ],
 
-            'has_agen_discount' => [
-                'nullable',
-                'boolean',
-            ],
-
             'is_verified' => [
                 'nullable',
                 'boolean',
             ],
         ]);
 
+        DB::transaction(function () use (
+            $request,
+            $customer
+        ) {
 
-        DB::transaction(function () use ($request, $customer) {
+            /*
+            |--------------------------------------------------------------------------
+            | PHONE
+            |--------------------------------------------------------------------------
+            */
+
+            $phone = trim(
+                $request->input('phone', '')
+            );
 
             /*
             |--------------------------------------------------------------------------
@@ -599,26 +573,25 @@ class CustomerController extends Controller
             |--------------------------------------------------------------------------
             */
 
-            $phone = trim($request->input('phone', ''));
-
             $customer->update([
-                'name' => $request->name,
-                'email' => strtolower($request->email),
-                'phone' => $phone,
+                'name' => trim($request->name),
+
+                'email' => strtolower(
+                    trim($request->email)
+                ),
+
+                'cell_phone' => $phone !== ''
+                    ? $phone
+                    : null,
 
                 'is_free_shipping' => $request->boolean(
                     'is_free_shipping'
-                ),
-
-                'has_agen_discount' => $request->boolean(
-                    'has_agen_discount'
                 ),
 
                 'is_verified' => $request->boolean(
                     'is_verified'
                 ),
             ]);
-
 
             /*
             |--------------------------------------------------------------------------
@@ -629,20 +602,38 @@ class CustomerController extends Controller
             if ($customer->member) {
 
                 $customer->member->update([
-                    'phone' => $phone !== '' ? $phone : '-',
+                    'phone' => $phone !== ''
+                        ? $phone
+                        : '-',
                 ]);
 
             } else {
 
+                /*
+                |--------------------------------------------------------------------------
+                | JIKA DATA MEMBER BELUM ADA
+                |--------------------------------------------------------------------------
+                */
+
                 Member::create([
                     'user_id' => $customer->id,
-                    'phone' => $phone !== '' ? $phone : '-',
+
+                    'phone' => $phone !== ''
+                        ? $phone
+                        : '-',
+
                     'address' => null,
+
                     'city' => null,
+
                     'province' => null,
+
                     'postal_code' => null,
+
                     'status' => 'aktif',
+
                     'membership_type' => 'member',
+
                     'joined_date' => $customer->created_at
                         ? $customer->created_at->toDateString()
                         : now()->toDateString(),
@@ -650,51 +641,52 @@ class CustomerController extends Controller
             }
         });
 
-
         return redirect()
             ->route('admin.customers.index')
             ->with(
                 'success',
-                'Customer berhasil diperbarui!'
+                'Customer berhasil diperbarui.'
             );
     }
-
 
     /**
      * Hapus customer.
      */
     public function destroy($id): RedirectResponse
     {
-        $customer = User::where('role', 'customer')
+        $customer = User::query()
+            ->where('role', 'customer')
             ->findOrFail($id);
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | HAPUS DALAM TRANSACTION
-        |--------------------------------------------------------------------------
-        */
 
         DB::transaction(function () use ($customer) {
 
             /*
-            | Membership akan ikut terhapus karena
-            | foreign key user_id menggunakan cascadeOnDelete().
+            |--------------------------------------------------------------------------
+            | HAPUS MEMBER
+            |--------------------------------------------------------------------------
             */
 
             if ($customer->member) {
                 $customer->member->delete();
             }
 
+            /*
+            |--------------------------------------------------------------------------
+            | HAPUS USER
+            |--------------------------------------------------------------------------
+            |
+            | Membership akan mengikuti foreign key database.
+            |
+            */
+
             $customer->delete();
         });
-
 
         return redirect()
             ->route('admin.customers.index')
             ->with(
                 'success',
-                'Customer berhasil dihapus!'
+                'Customer berhasil dihapus.'
             );
     }
 }

@@ -1,0 +1,305 @@
+/*
+|--------------------------------------------------------------------------
+| IBEX RAINWEAR - SHARED CARD SYSTEM
+|--------------------------------------------------------------------------
+| Standar visual bersama untuk card frontend dan admin.
+| Hanya mengatur tampilan dasar, bukan fungsi atau struktur komponen.
+*/
+
+:root {
+    --ibex-card-bg: #ffffff;
+    --ibex-card-border: #e7e7e7;
+    --ibex-card-text: #202020;
+    --ibex-card-muted: #777777;
+    --ibex-card-accent: #d8232a;
+
+    --ibex-card-radius: 12px;
+    --ibex-card-radius-small: 10px;
+
+    --ibex-card-shadow:
+        0 3px 14px rgba(0, 0, 0, 0.055);
+
+    --ibex-card-shadow-hover:
+        0 8px 22px rgba(0, 0, 0, 0.085);
+
+    --ibex-card-motion: 0.22s ease;
+}
+
+/* =========================================================
+   1. FRONTEND - PRODUCT CARDS
+========================================================= */
+
+:where(
+    .ibex-product-card,
+    .ibex-wishlist-card,
+    .flashsale-card,
+    .clearance-card,
+    .recommended-product-card,
+    .home-new-product-card,
+    .ibex-category-card
+) {
+    min-width: 0;
+    color: var(--ibex-card-text);
+    background: var(--ibex-card-bg);
+    border: 1px solid var(--ibex-card-border);
+    border-radius: var(--ibex-card-radius);
+    box-shadow: var(--ibex-card-shadow);
+
+    transition:
+        border-color var(--ibex-card-motion),
+        box-shadow var(--ibex-card-motion),
+        transform var(--ibex-card-motion);
+}
+
+:where(
+    .ibex-product-card,
+    .ibex-wishlist-card,
+    .flashsale-card,
+    .clearance-card,
+    .recommended-product-card,
+    .home-new-product-card,
+    .ibex-category-card
+):hover {
+    border-color: #d8d8d8;
+    box-shadow: var(--ibex-card-shadow-hover);
+}
+
+/* =========================================================
+   2. FRONTEND - CARD CONTENT
+========================================================= */
+
+:where(
+    .ibex-product-content,
+    .ibex-wishlist-info,
+    .flashsale-card-body,
+    .clearance-card-content,
+    .recommended-product-info
+) {
+    min-width: 0;
+}
+
+:where(
+    .ibex-product-name,
+    .ibex-wishlist-name,
+    .flashsale-product-name,
+    .clearance-product-name,
+    .recommended-product-name
+) {
+    overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   3. FRONTEND - CARD ACTIONS
+========================================================= */
+
+:where(
+    .ibex-detail-button,
+    .ibex-cart-button,
+    .ibex-wishlist-remove,
+    .ibex-wishlist-view,
+    .flashsale-button,
+    .clearance-detail-link,
+    .recommended-detail-button,
+    .recommended-cart-button
+) {
+    transition:
+        color var(--ibex-card-motion),
+        background-color var(--ibex-card-motion),
+        border-color var(--ibex-card-motion),
+        box-shadow var(--ibex-card-motion);
+}
+
+/* =========================================================
+   4. ADMIN - DASHBOARD CARDS
+========================================================= */
+
+:where(
+    .admin-content .stat-card,
+    .admin-content .status-card,
+    .admin-content .dashboard-card
+) {
+    min-width: 0;
+    background: var(--ibex-card-bg);
+    border: 1px solid var(--ibex-card-border);
+    border-radius: var(--ibex-card-radius);
+    box-shadow: var(--ibex-card-shadow);
+    transition:
+        border-color var(--ibex-card-motion),
+        box-shadow var(--ibex-card-motion);
+}
+
+/* =========================================================
+   5. ADMIN - CUSTOMER CARDS
+========================================================= */
+
+:where(
+    .admin-content .customer-stat,
+    .admin-content .customers-card,
+    .admin-content .detail-card,
+    .admin-content .contact-detail-card
+) {
+    min-width: 0;
+    background: var(--ibex-card-bg);
+    border: 1px solid var(--ibex-card-border);
+    border-radius: var(--ibex-card-radius);
+    box-shadow: var(--ibex-card-shadow);
+}
+
+/* =========================================================
+   6. ADMIN - FAQ CARDS
+========================================================= */
+
+:where(
+    .admin-content .faq-stat-card,
+    .admin-content .faq-content-card,
+    .admin-content .ibex-faq-form-card
+) {
+    min-width: 0;
+    background: var(--ibex-card-bg);
+    border: 1px solid var(--ibex-card-border);
+    border-radius: var(--ibex-card-radius);
+    box-shadow: var(--ibex-card-shadow);
+}
+
+/* =========================================================
+   7. ADMIN - FORM CARDS
+========================================================= */
+
+:where(
+    .admin-content .form-card,
+    .admin-content .agent-card,
+    .admin-content .ms-form-card,
+    .admin-content .ibex-faq-form-card,
+    .product-form-page .form-card
+) {
+    min-width: 0;
+    background: var(--ibex-card-bg);
+    border: 1px solid var(--ibex-card-border);
+    border-radius: var(--ibex-card-radius);
+    box-shadow: var(--ibex-card-shadow);
+}
+
+/* =========================================================
+   8. ADMIN - CONTENT AND MANAGEMENT CARDS
+========================================================= */
+
+:where(
+    .admin-content .ibex-card,
+    .admin-content .ibex-panel,
+    .admin-content .orders-card,
+    .admin-content .order-card,
+    .admin-content .banner-card,
+    .admin-content .products-card,
+    .admin-content .members-card,
+    .admin-content .category-card,
+    .admin-content .variant-card,
+    .admin-content .profile-card
+) {
+    min-width: 0;
+    background: var(--ibex-card-bg);
+    border: 1px solid var(--ibex-card-border);
+    border-radius: var(--ibex-card-radius);
+    box-shadow: var(--ibex-card-shadow);
+}
+
+/* =========================================================
+   9. ADMIN - BOOTSTRAP CARD
+========================================================= */
+
+:where(.admin-content .card) {
+    min-width: 0;
+    background: var(--ibex-card-bg);
+    border: 1px solid var(--ibex-card-border);
+    border-radius: var(--ibex-card-radius);
+    box-shadow: var(--ibex-card-shadow);
+}
+
+:where(.admin-content .card-header) {
+    border-bottom-color: var(--ibex-card-border);
+    border-top-left-radius: calc(var(--ibex-card-radius) - 1px);
+    border-top-right-radius: calc(var(--ibex-card-radius) - 1px);
+}
+
+:where(.admin-content .card-body) {
+    min-width: 0;
+}
+
+/* =========================================================
+   10. ADMIN - PROFILE CARDS
+========================================================= */
+
+:where(
+    .ibex-profile-card,
+    .ibex-profile-page .ibex-profile-card
+) {
+    min-width: 0;
+    background: var(--ibex-card-bg);
+    border: 1px solid var(--ibex-card-border);
+    border-radius: var(--ibex-card-radius);
+    box-shadow: var(--ibex-card-shadow);
+}
+
+/* =========================================================
+   11. TABLE AND RESPONSIVE PROTECTION
+========================================================= */
+
+:where(.admin-content .table-responsive) {
+    max-width: 100%;
+}
+
+/* Card content must not force horizontal overflow */
+:where(
+    .admin-content .card-body,
+    .admin-content .detail-card,
+    .admin-content .customers-card,
+    .admin-content .dashboard-card,
+    .admin-content .form-card,
+    .admin-content .agent-card
+) {
+    min-width: 0;
+}
+
+/* =========================================================
+   12. RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+    :root {
+        --ibex-card-radius: 10px;
+
+        --ibex-card-shadow:
+            0 2px 10px rgba(0, 0, 0, 0.05);
+
+        --ibex-card-shadow-hover:
+            0 4px 14px rgba(0, 0, 0, 0.08);
+    }
+}
+
+/* =========================================================
+   13. ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    :where(
+        .ibex-product-card,
+        .ibex-wishlist-card,
+        .flashsale-card,
+        .clearance-card,
+        .recommended-product-card,
+        .home-new-product-card,
+        .ibex-category-card,
+        .admin-content .stat-card,
+        .admin-content .status-card,
+        .admin-content .dashboard-card,
+        .ibex-detail-button,
+        .ibex-cart-button,
+        .ibex-wishlist-remove,
+        .ibex-wishlist-view,
+        .flashsale-button,
+        .clearance-detail-link,
+        .recommended-detail-button,
+        .recommended-cart-button
+    ) {
+        transition: none;
+    }
+}

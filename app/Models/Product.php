@@ -4,19 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends Model
 {
     use HasFactory;
 
-    /*
-    |--------------------------------------------------------------------------
-    | FILLABLE
-    |--------------------------------------------------------------------------
-    */
-
     protected $fillable = [
-        // Product
         'category_id',
         'name',
         'sku',
@@ -27,8 +21,10 @@ class Product extends Model
         'price',
         'discount_price',
         'premium_price',
+        'premium_min_qty',
         'premium_max_qty',
         'agent_price',
+        'agent_min_qty',
         'agent_max_qty',
 
         // Cuci Gudang
@@ -43,38 +39,34 @@ class Product extends Model
         'flash_sale_end',
         'flash_sale_stock',
 
-        // Stock
+        // Stok umum
         'stock',
         'sold_count',
 
-        // Variant
+        // Varian
         'size',
         'color',
 
-        // Image
+        // Gambar
         'image',
 
-        // Settings
+        // Pengaturan
         'is_new',
         'featured',
+        'is_bestseller',
         'status',
+        'archived_at',
     ];
 
-    /*
-    |--------------------------------------------------------------------------
-    | CASTS
-    |--------------------------------------------------------------------------
-    */
-
     protected $casts = [
-        // Boolean
         'is_new'            => 'boolean',
         'clearance_active'  => 'boolean',
         'flash_sale_active' => 'boolean',
         'featured'          => 'boolean',
+        'is_bestseller'     => 'boolean',
         'status'            => 'boolean',
+        'archived_at'       => 'datetime',
 
-        // Decimal
         'price'             => 'decimal:2',
         'discount_price'    => 'decimal:2',
         'premium_price'     => 'decimal:2',
@@ -82,15 +74,15 @@ class Product extends Model
         'clearance_price'   => 'decimal:2',
         'flash_sale_price'  => 'decimal:2',
 
-        // Integer
+        'premium_min_qty'   => 'integer',
         'premium_max_qty'   => 'integer',
+        'agent_min_qty'     => 'integer',
         'agent_max_qty'     => 'integer',
         'clearance_stock'   => 'integer',
         'flash_sale_stock'  => 'integer',
         'stock'             => 'integer',
         'sold_count'        => 'integer',
 
-        // Date
         'flash_sale_start'  => 'datetime',
         'flash_sale_end'    => 'datetime',
     ];
@@ -101,9 +93,20 @@ class Product extends Model
     |--------------------------------------------------------------------------
     */
 
-    public function getRouteKeyName()
+    public function resolveRouteBinding($value, $field = null)
     {
-        return 'slug';
+        $query = $this->where(
+            $field ?? $this->getRouteKeyName(),
+            $value
+        );
+
+        // Produk arsip tidak dapat dibuka melalui route frontend.
+        // Route admin tetap dapat mengaksesnya untuk proses pemulihan.
+        if (!request()->routeIs('admin.products.*')) {
+            $query->whereNull('archived_at');
+        }
+
+        return $query->first();
     }
 
     /*
@@ -122,41 +125,48 @@ class Product extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    /**
+     * Varian warna produk.
+     */
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class, 'product_id')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
+    /**
+     * Stok khusus Agen.
+     */
+    public function agentStocks(): HasMany
+    {
+        return $this->hasMany(AgentProductStock::class);
+    }
+
     /*
     |--------------------------------------------------------------------------
     | SCOPES
     |--------------------------------------------------------------------------
     */
 
-    /**
-     * Produk aktif.
-     */
     public function scopeActive($query)
     {
-        return $query->where('status', true);
+        return $query->where('status', true)->whereNull('archived_at');
     }
 
-    /**
-     * Produk baru.
-     */
     public function scopeNew($query)
     {
         return $query
             ->where('status', true)
+            ->whereNull('archived_at')
             ->where('is_new', true);
     }
 
-    /**
-     * Produk yang masih tersedia.
-     */
     public function scopeInStock($query)
     {
         return $query->where('stock', '>', 0);
     }
 
-    /**
-     * Produk yang stoknya habis.
-     */
     public function scopeOutOfStock($query)
     {
         return $query->where('stock', '<=', 0);
@@ -168,20 +178,15 @@ class Product extends Model
     |--------------------------------------------------------------------------
     */
 
-    /**
-     * Mengecek apakah Flash Sale sedang aktif.
-     */
     public function isFlashSaleActive(): bool
     {
-        if (!$this->flash_sale_active) {
-            return false;
-        }
-
-        if ($this->flash_sale_price === null) {
-            return false;
-        }
-
-        if (!$this->flash_sale_start || !$this->flash_sale_end) {
+        if (
+            !$this->flash_sale_active
+            || $this->flash_sale_price === null
+            || (float) $this->flash_sale_price <= 0
+            || !$this->flash_sale_start
+            || !$this->flash_sale_end
+        ) {
             return false;
         }
 
@@ -191,82 +196,38 @@ class Product extends Model
         );
     }
 
-    /**
-     * Mengecek apakah Flash Sale belum dimulai.
-     */
     public function isFlashSaleUpcoming(): bool
     {
-        if (!$this->flash_sale_active) {
-            return false;
-        }
-
-        if (!$this->flash_sale_start) {
-            return false;
-        }
-
-        return now()->lt($this->flash_sale_start);
+        return (bool) $this->flash_sale_active
+            && $this->flash_sale_start !== null
+            && now()->lt($this->flash_sale_start);
     }
 
-    /**
-     * Mengecek apakah Flash Sale sudah berakhir.
-     */
     public function isFlashSaleEnded(): bool
     {
-        if (!$this->flash_sale_end) {
-            return false;
-        }
-
-        return now()->gt($this->flash_sale_end);
+        return $this->flash_sale_end !== null
+            && now()->gt($this->flash_sale_end);
     }
 
     /**
-     * Mengecek stok Flash Sale.
+     * Flash Sale hanya boleh menggunakan flash_sale_stock.
+     * Tidak boleh fallback ke products.stock.
      */
     public function hasFlashSaleStock(): bool
     {
-        if ($this->flash_sale_stock === null) {
-            return $this->stock > 0;
-        }
-
-        return $this->flash_sale_stock > 0;
+        return $this->flash_sale_stock !== null
+            && (int) $this->flash_sale_stock > 0;
     }
 
-    /**
-     * Mengecek apakah Flash Sale bisa digunakan.
-     */
     public function isFlashSaleAvailable(): bool
     {
         return $this->isFlashSaleActive()
             && $this->hasFlashSaleStock();
     }
 
-    /**
-     * Alias agar kode lama yang menggunakan
-     * canUseFlashSale() tetap berjalan.
-     */
     public function canUseFlashSale(): bool
     {
         return $this->isFlashSaleAvailable();
-    }
-
-    /**
-     * Harga normal.
-     */
-    public function getNormalPrice(): float
-    {
-        return (float) $this->price;
-    }
-
-    /**
-     * Harga Flash Sale.
-     */
-    public function getFlashSalePrice(): ?float
-    {
-        if ($this->flash_sale_price === null) {
-            return null;
-        }
-
-        return (float) $this->flash_sale_price;
     }
 
     /*
@@ -277,24 +238,18 @@ class Product extends Model
 
     public function isClearanceActive(): bool
     {
-        if (!$this->clearance_active) {
-            return false;
-        }
-
-        if ($this->clearance_price === null) {
-            return false;
-        }
-
-        return true;
+        return (bool) $this->clearance_active
+            && $this->clearance_price !== null
+            && (float) $this->clearance_price > 0;
     }
 
+    /**
+     * Cuci Gudang hanya menggunakan clearance_stock.
+     */
     public function hasClearanceStock(): bool
     {
-        if ($this->clearance_stock === null) {
-            return $this->stock > 0;
-        }
-
-        return $this->clearance_stock > 0;
+        return $this->clearance_stock !== null
+            && (int) $this->clearance_stock > 0;
     }
 
     public function isClearanceAvailable(): bool
@@ -311,9 +266,15 @@ class Product extends Model
 
     protected function isPremiumUser($user): bool
     {
-        return $user
-            && method_exists($user, 'isPremium')
-            && $user->isPremium();
+        if (!$user) {
+            return false;
+        }
+
+        if (method_exists($user, 'isPremium')) {
+            return (bool) $user->isPremium();
+        }
+
+        return strtolower((string) ($user->role ?? '')) === 'premium';
     }
 
     protected function isAgentUser($user): bool
@@ -322,144 +283,157 @@ class Product extends Model
             return false;
         }
 
-        if (
-            method_exists($user, 'isAgen')
-            && $user->isAgen()
-        ) {
-            return true;
+        foreach ([
+            'isAgen',
+            'isAgent',
+            'isMembershipAgent',
+        ] as $method) {
+            if (
+                method_exists($user, $method)
+                && $user->{$method}()
+            ) {
+                return true;
+            }
         }
 
-        if (
-            method_exists($user, 'isAgent')
-            && $user->isAgent()
-        ) {
-            return true;
-        }
-
-        if (
-            method_exists($user, 'isMembershipAgent')
-            && $user->isMembershipAgent()
-        ) {
-            return true;
-        }
-
-        return false;
+        return in_array(
+            strtolower((string) ($user->role ?? '')),
+            ['agen', 'agent'],
+            true
+        );
     }
 
     /*
     |--------------------------------------------------------------------------
     | FINAL PRICE
     |--------------------------------------------------------------------------
-    |
-    | Urutan:
-    |
-    | 1. Flash Sale - Premium/Agen
-    | 2. Cuci Gudang - Premium/Agen
-    | 3. Premium
-    | 4. Agen
-    | 5. Diskon Umum
-    | 6. Normal
-    |
     */
 
-    public function getFinalPrice($user = null)
-    {
+    /**
+     * Harga berdasarkan role dan jenis pembelian.
+     *
+     * Customer/Member:
+     * - Hanya menggunakan price.
+     *
+     * Premium reguler:
+     * - Hanya menggunakan premium_price.
+     * - Harga kosong atau nol berarti tidak tersedia.
+     *
+     * Premium Flash Sale:
+     * - Hanya flash_sale_price.
+     *
+     * Premium Cuci Gudang:
+     * - Hanya clearance_price.
+     *
+     * Agen:
+     * - Hanya menggunakan agent_price per pcs.
+     * - Diskon pribadi dipotong setelah total subtotal pesanan dihitung.
+     */
+    public function getFinalPrice(
+        $user = null,
+        string $purchaseType = 'regular'
+    ): float {
+        $user = $user ?? auth()->user();
+
+        $purchaseType = strtolower(trim($purchaseType));
+
         $isPremium = $this->isPremiumUser($user);
-        $isAgent   = $this->isAgentUser($user);
+        $isAgent = $this->isAgentUser($user);
 
-        /*
-        |--------------------------------------------------------------------------
-        | FLASH SALE
-        |--------------------------------------------------------------------------
-        */
+        // Agen hanya boleh menggunakan pembelian reguler.
+        if ($isAgent) {
+            if ($purchaseType !== 'regular') {
+                return 0.0;
+            }
 
-        if (
-            ($isPremium || $isAgent)
-            && $this->isFlashSaleAvailable()
-        ) {
-            return $this->flash_sale_price;
+            $basePrice = (float) ($this->agent_price ?? 0);
+
+            if ($basePrice <= 0) {
+                return 0.0;
+            }
+
+            // Harga satuan Agen tetap harga dasar.
+            // Diskon dipotong setelah subtotal seluruh pesanan dihitung.
+            return round($basePrice, 2);
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | CUCI GUDANG
-        |--------------------------------------------------------------------------
-        */
+        // Flash Sale hanya untuk Premium.
+        if ($purchaseType === 'flash_sale') {
+            if (
+                !$isPremium
+                || !$this->isFlashSaleAvailable()
+            ) {
+                return 0.0;
+            }
 
-        if (
-            ($isPremium || $isAgent)
-            && $this->isClearanceAvailable()
-        ) {
-            return $this->clearance_price;
+            return round(
+                (float) $this->flash_sale_price,
+                2
+            );
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | PREMIUM
-        |--------------------------------------------------------------------------
-        */
+        // Cuci Gudang hanya untuk Premium.
+        if ($purchaseType === 'clearance') {
+            if (
+                !$isPremium
+                || !$this->isClearanceAvailable()
+            ) {
+                return 0.0;
+            }
 
-        if (
-            $isPremium
-            && !is_null($this->premium_price)
-        ) {
-            return $this->premium_price;
+            return round(
+                (float) $this->clearance_price,
+                2
+            );
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | AGEN
-        |--------------------------------------------------------------------------
-        */
+        // Premium reguler: wajib memiliki premium_price.
+        // Tidak fallback ke harga reguler atau discount_price.
+        if ($isPremium) {
+            if (
+                $this->premium_price === null
+                || (float) $this->premium_price <= 0
+            ) {
+                return 0.0;
+            }
 
-        if (
-            $isAgent
-            && !is_null($this->agent_price)
-        ) {
-            return $this->agent_price;
+            return round((float) $this->premium_price, 2);
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | DISKON UMUM
-        |--------------------------------------------------------------------------
-        */
-
-        if (!is_null($this->discount_price)) {
-            return $this->discount_price;
+        // Customer/Member reguler hanya menggunakan harga reguler.
+        // discount_price tidak digunakan sebagai diskon otomatis.
+        if ($this->price === null || (float) $this->price <= 0) {
+            return 0.0;
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | NORMAL
-        |--------------------------------------------------------------------------
-        */
-
-        return $this->price;
+        return round((float) $this->price, 2);
     }
 
     /*
     |--------------------------------------------------------------------------
-    | DISCOUNT PERCENTAGE
+    | DISCOUNT
     |--------------------------------------------------------------------------
     */
 
+    /**
+     * Harga dasar Agen sebelum diskon pribadi.
+     */
+    public function getAgentOriginalPrice(): float
+    {
+        return (float) ($this->agent_price ?? 0);
+    }
+
     public function getDiscountPercentage($user = null): int
     {
-        $normalPrice = (float) $this->price;
-        $finalPrice  = (float) $this->getFinalPrice($user);
+        $user = $user ?? auth()->user();
 
-        if ($normalPrice <= 0) {
+        if (!$this->isAgentUser($user)) {
             return 0;
         }
 
-        if ($finalPrice >= $normalPrice) {
-            return 0;
-        }
+        $percentage = (float) ($user?->agent?->discount_percentage ?? 0);
 
-        return (int) round(
-            (($normalPrice - $finalPrice) / $normalPrice) * 100
-        );
+        return (int) round(max(0, min(100, $percentage)));
     }
 
     /*
@@ -468,65 +442,104 @@ class Product extends Model
     |--------------------------------------------------------------------------
     */
 
-    public function getPurchaseLimit($user = null): ?int
-    {
+    /**
+     * Batas pembelian:
+     *
+     * Agen:
+     * - agent_max_qty dalam karung.
+     *
+     * Premium reguler:
+     * - products.stock.
+     * - premium_max_qty.
+     *
+     * Premium Flash Sale:
+     * - flash_sale_stock.
+     * - premium_max_qty.
+     *
+     * Premium Cuci Gudang:
+     * - clearance_stock.
+     * - premium_max_qty.
+     */
+    public function getPurchaseLimit(
+        $user = null,
+        string $purchaseType = 'regular'
+    ): ?int {
+        $user = $user ?? auth()->user();
+
         $isPremium = $this->isPremiumUser($user);
-        $isAgent   = $this->isAgentUser($user);
+        $isAgent = $this->isAgentUser($user);
 
-        /*
-        |--------------------------------------------------------------------------
-        | FLASH SALE
-        |--------------------------------------------------------------------------
-        */
+        $purchaseType = strtolower(trim($purchaseType));
 
-        if (
-            ($isPremium || $isAgent)
-            && $this->isFlashSaleAvailable()
-            && !is_null($this->flash_sale_stock)
-        ) {
-            return (int) $this->flash_sale_stock;
+        // Agen: hanya reguler, satuan karung.
+        if ($isAgent) {
+            if ($purchaseType !== 'regular') {
+                return 0;
+            }
+
+            // Nilai kosong atau 0 berarti tidak ada batas maksimal khusus.
+            // Batas aktual tetap mengikuti stok karung bersama yang tersedia.
+            $agentMaximum = (int) ($this->agent_max_qty ?? 0);
+
+            return $agentMaximum > 0
+                ? $agentMaximum
+                : null;
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | CUCI GUDANG
-        |--------------------------------------------------------------------------
-        */
+        // Flash Sale: stok promo tersendiri.
+        if ($purchaseType === 'flash_sale') {
+            if (
+                !$isPremium
+                || !$this->isFlashSaleAvailable()
+            ) {
+                return 0;
+            }
 
-        if (
-            ($isPremium || $isAgent)
-            && $this->isClearanceAvailable()
-            && !is_null($this->clearance_stock)
-        ) {
-            return (int) $this->clearance_stock;
+            $limits = [
+                (int) $this->flash_sale_stock,
+            ];
+
+            if ($this->premium_max_qty !== null) {
+                $limits[] = (int) $this->premium_max_qty;
+            }
+
+            return max(0, min($limits));
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | PREMIUM
-        |--------------------------------------------------------------------------
-        */
+        // Cuci Gudang: stok clearance tersendiri.
+        if ($purchaseType === 'clearance') {
+            if (
+                !$isPremium
+                || !$this->isClearanceAvailable()
+            ) {
+                return 0;
+            }
 
-        if (
-            $isPremium
-            && !is_null($this->premium_max_qty)
-        ) {
-            return (int) $this->premium_max_qty;
+            $limits = [
+                (int) $this->clearance_stock,
+            ];
+
+            if ($this->premium_max_qty !== null) {
+                $limits[] = (int) $this->premium_max_qty;
+            }
+
+            return max(0, min($limits));
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | AGEN
-        |--------------------------------------------------------------------------
-        */
+        // Premium reguler: stok umum, bukan stok promo.
+        if ($isPremium) {
+            $limits = [
+                max(0, (int) $this->stock),
+            ];
 
-        if (
-            $isAgent
-            && !is_null($this->agent_max_qty)
-        ) {
-            return (int) $this->agent_max_qty;
+            if ($this->premium_max_qty !== null) {
+                $limits[] = (int) $this->premium_max_qty;
+            }
+
+            return max(0, min($limits));
         }
 
+        // Customer/Member: tidak memiliki batas khusus.
         return null;
     }
 
@@ -553,12 +566,13 @@ class Product extends Model
 
     /*
     |--------------------------------------------------------------------------
-    | STOCK
+    | GENERAL STOCK
     |--------------------------------------------------------------------------
     */
 
     /**
-     * Mengecek apakah stok mencukupi.
+     * Stok umum untuk pembelian reguler.
+     * Tidak termasuk stok Flash Sale, Clearance, atau Agen.
      */
     public function hasStock(int $quantity = 1): bool
     {
@@ -566,12 +580,12 @@ class Product extends Model
             && $this->stock >= $quantity;
     }
 
-    /**
-     * Mengurangi stok produk.
-     */
     public function decreaseStock(int $quantity): bool
     {
-        if ($quantity <= 0 || $this->stock < $quantity) {
+        if (
+            $quantity <= 0
+            || $this->stock < $quantity
+        ) {
             return false;
         }
 
@@ -580,9 +594,6 @@ class Product extends Model
         return true;
     }
 
-    /**
-     * Menambah stok produk.
-     */
     public function increaseStock(int $quantity): bool
     {
         if ($quantity <= 0) {
@@ -603,7 +614,7 @@ class Product extends Model
     public function getFormattedPriceAttribute(): string
     {
         return 'Rp' . number_format(
-            $this->price,
+            (float) $this->price,
             0,
             ',',
             '.'
@@ -617,7 +628,7 @@ class Product extends Model
         }
 
         return 'Rp' . number_format(
-            $this->discount_price,
+            (float) $this->discount_price,
             0,
             ',',
             '.'
@@ -631,7 +642,7 @@ class Product extends Model
         }
 
         return 'Rp' . number_format(
-            $this->premium_price,
+            (float) $this->premium_price,
             0,
             ',',
             '.'
@@ -645,7 +656,7 @@ class Product extends Model
         }
 
         return 'Rp' . number_format(
-            $this->agent_price,
+            (float) $this->agent_price,
             0,
             ',',
             '.'

@@ -11,105 +11,82 @@ class Order extends Model
 {
     use HasFactory;
 
-    /*
-    |--------------------------------------------------------------------------
-    | FILLABLE
-    |--------------------------------------------------------------------------
-    */
+    public const STATUSES = [
+        'pending',
+        'processing',
+        'ready_to_ship',
+        'awaiting_pickup',
+        'shipped',
+        'completed',
+        'cancelled',
+    ];
+
+    public const STATUS_LABELS = [
+        'pending' => 'Menunggu Pembayaran',
+        'processing' => 'Pesanan Dibuat',
+        'ready_to_ship' => 'Pengiriman Diatur',
+        'awaiting_pickup' => 'Menunggu Diserahkan ke Kurir',
+        'shipped' => 'Sedang Dikirim',
+        'completed' => 'Pesanan Selesai',
+        'cancelled' => 'Pesanan Dibatalkan',
+    ];
 
     protected $fillable = [
         'user_id',
         'agent_id',
         'order_number',
-
         'total_amount',
         'discount_amount',
         'shipping_cost',
         'is_free_shipping',
         'grand_total',
-
         'payment_method',
         'payment_status',
         'status',
-
         'shipping_address',
+        'courier',
         'tracking_number',
-
         'paid_at',
         'shipped_at',
         'delivered_at',
+        'payment_type',
+        'snap_token',
+        'midtrans_transaction_id',
+        'payment_expires_at',
     ];
 
-    /*
-    |--------------------------------------------------------------------------
-    | CASTS
-    |--------------------------------------------------------------------------
-    */
-
     protected $casts = [
+        'payment_expires_at' => 'datetime',
+        'stock_restored_at' => 'datetime',
         'is_free_shipping' => 'boolean',
-
+        'agent_stock_transferred_at' => 'datetime',
         'paid_at' => 'datetime',
         'shipped_at' => 'datetime',
         'delivered_at' => 'datetime',
-
         'total_amount' => 'decimal:2',
         'discount_amount' => 'decimal:2',
         'shipping_cost' => 'decimal:2',
         'grand_total' => 'decimal:2',
     ];
 
-    /*
-    |--------------------------------------------------------------------------
-    | RELATIONSHIPS
-    |--------------------------------------------------------------------------
-    */
-
-    /**
-     * Order dimiliki oleh User.
-     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /**
-     * Order dimiliki oleh Agent.
-     */
     public function agent(): BelongsTo
     {
         return $this->belongsTo(Agent::class);
     }
 
-    /**
-     * Order memiliki banyak OrderItem.
-     */
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | ORDER NUMBER
-    |--------------------------------------------------------------------------
-    */
-
-    /**
-     * Generate nomor order.
-     *
-     * Format:
-     * SKU + DDMMYYYY + nomor urut
-     *
-     * Contoh:
-     * IBEX28092026001
-     */
     public static function generateOrderNumber($sku = null): string
     {
-        $sku = $sku
-            ? strtoupper(trim($sku))
-            : 'IBEX';
-
+        $sku = $sku ? strtoupper(trim($sku)) : 'IBEX';
         $date = now()->format('dmY');
 
         $countToday = self::whereDate(
@@ -117,69 +94,38 @@ class Order extends Model
             now()->toDateString()
         )->count();
 
-        $sequence = $countToday + 1;
-
-        $sequence = str_pad(
-            $sequence,
+        return $sku . $date . str_pad(
+            $countToday + 1,
             3,
             '0',
             STR_PAD_LEFT
         );
-
-        return $sku . $date . $sequence;
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | FIRST PRODUCT SKU
-    |--------------------------------------------------------------------------
-    */
-
-    /**
-     * Mengambil SKU produk pertama dalam order.
-     */
     public function getFirstProductSku()
     {
-        $item = $this->items()
-            ->with('product')
-            ->first();
+        $item = $this->items()->with('product')->first();
 
-        if (!$item || !$item->product) {
-            return null;
-        }
-
-        return $item->product->sku ?? null;
+        return $item && $item->product
+            ? ($item->product->sku ?? null)
+            : null;
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | TOTAL HELPERS
-    |--------------------------------------------------------------------------
-    */
 
     public function getSubtotal(): float
     {
-        return (float) (
-            $this->total_amount ?? 0
-        );
+        return (float) ($this->total_amount ?? 0);
     }
 
     public function getDiscount(): float
     {
-        return (float) (
-            $this->discount_amount ?? 0
-        );
+        return (float) ($this->discount_amount ?? 0);
     }
 
     public function getShippingCost(): float
     {
-        if ($this->is_free_shipping) {
-            return 0;
-        }
-
-        return (float) (
-            $this->shipping_cost ?? 0
-        );
+        return $this->is_free_shipping
+            ? 0
+            : (float) ($this->shipping_cost ?? 0);
     }
 
     public function getGrandTotal(): float
@@ -196,11 +142,11 @@ class Order extends Model
         );
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | STATUS CHECK
-    |--------------------------------------------------------------------------
-    */
+    public function getStatusLabel(): string
+    {
+        return self::STATUS_LABELS[$this->status]
+            ?? ucfirst((string) $this->status);
+    }
 
     public function isPending(): bool
     {
@@ -210,6 +156,16 @@ class Order extends Model
     public function isProcessing(): bool
     {
         return $this->status === 'processing';
+    }
+
+    public function isReadyToShip(): bool
+    {
+        return $this->status === 'ready_to_ship';
+    }
+
+    public function isAwaitingPickup(): bool
+    {
+        return $this->status === 'awaiting_pickup';
     }
 
     public function isShipped(): bool
@@ -227,12 +183,6 @@ class Order extends Model
         return $this->status === 'cancelled';
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | PAYMENT CHECK
-    |--------------------------------------------------------------------------
-    */
-
     public function isPaid(): bool
     {
         return $this->payment_status === 'paid';
@@ -247,12 +197,6 @@ class Order extends Model
     {
         return $this->payment_status === 'failed';
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | SHIPPING CHECK
-    |--------------------------------------------------------------------------
-    */
 
     public function hasTrackingNumber(): bool
     {
@@ -269,67 +213,49 @@ class Order extends Model
         return !is_null($this->delivered_at);
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | SCOPES
-    |--------------------------------------------------------------------------
-    */
+    public function canBeConfirmedByCustomer(): bool
+    {
+        return $this->status === 'shipped'
+            && $this->payment_status === 'paid';
+    }
 
     public function scopePending($query)
     {
-        return $query->where(
-            'status',
-            'pending'
-        );
+        return $query->where('status', 'pending');
     }
 
     public function scopeProcessing($query)
     {
-        return $query->where(
-            'status',
-            'processing'
-        );
+        return $query->where('status', 'processing');
     }
 
     public function scopeShipped($query)
     {
-        return $query->where(
-            'status',
-            'shipped'
-        );
+        return $query->where('status', 'shipped');
     }
 
     public function scopeCompleted($query)
     {
-        return $query->where(
-            'status',
-            'completed'
-        );
+        return $query->where('status', 'completed');
     }
 
     public function scopeCancelled($query)
     {
-        return $query->where(
-            'status',
-            'cancelled'
-        );
+        return $query->where('status', 'cancelled');
     }
 
     public function scopePaid($query)
     {
-        return $query->where(
-            'payment_status',
-            'paid'
-        );
+        return $query->where('payment_status', 'paid');
     }
 
-    public function scopeAgentOrders(
-        $query,
-        $agentId
-    ) {
-        return $query->where(
-            'agent_id',
-            $agentId
-        );
+    public function scopeAgentOrders($query, $agentId)
+    {
+        return $query->where('agent_id', $agentId);
+    }
+
+    public function followUp(): HasMany
+    {
+        return $this->hasMany(OrderFollowUp::class);
     }
 }

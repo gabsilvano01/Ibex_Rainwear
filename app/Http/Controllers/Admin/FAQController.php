@@ -5,9 +5,25 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\FAQ;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class FAQController extends Controller
 {
+    /**
+     * Kategori FAQ yang tersedia.
+     */
+    private const CATEGORIES = [
+        'registration',
+        'order',
+        'product',
+        'payment',
+        'shipping',
+        'refund',
+        'membership',
+        'others',
+    ];
+
     /**
      * Menampilkan daftar FAQ.
      */
@@ -15,19 +31,21 @@ class FAQController extends Controller
     {
         $query = FAQ::query();
 
-        // Search berdasarkan pertanyaan atau jawaban
         if ($request->filled('search')) {
             $search = $request->search;
 
             $query->where(function ($q) use ($search) {
                 $q->where('question', 'like', "%{$search}%")
-                  ->orWhere('answer', 'like', "%{$search}%");
+                    ->orWhere('answer', 'like', "%{$search}%");
             });
         }
 
-        // Filter status
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        }
+
+        if ($request->filled('category')) {
+            $query->where('category', $request->category);
         }
 
         $faqs = $query
@@ -44,7 +62,9 @@ class FAQController extends Controller
      */
     public function create()
     {
-        return view('admin.faqs.create');
+        $categories = self::CATEGORIES;
+
+        return view('admin.faqs.create', compact('categories'));
     }
 
     /**
@@ -55,6 +75,11 @@ class FAQController extends Controller
         $validated = $request->validate([
             'question' => ['required', 'string', 'max:500'],
             'answer' => ['required', 'string'],
+            'category' => [
+                'required',
+                'string',
+                Rule::in(self::CATEGORIES),
+            ],
             'status' => ['required', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
@@ -62,6 +87,7 @@ class FAQController extends Controller
         FAQ::create([
             'question' => $validated['question'],
             'answer' => $validated['answer'],
+            'category' => $validated['category'],
             'status' => $validated['status'],
             'sort_order' => $validated['sort_order'] ?? 0,
         ]);
@@ -76,17 +102,24 @@ class FAQController extends Controller
      */
     public function edit(FAQ $faq)
     {
-        return view('admin.faqs.edit', compact('faq'));
+        $categories = self::CATEGORIES;
+
+        return view('admin.faqs.edit', compact('faq', 'categories'));
     }
 
     /**
-     * Update FAQ.
+     * Memperbarui FAQ.
      */
     public function update(Request $request, FAQ $faq)
     {
         $validated = $request->validate([
             'question' => ['required', 'string', 'max:500'],
             'answer' => ['required', 'string'],
+            'category' => [
+                'required',
+                'string',
+                Rule::in(self::CATEGORIES),
+            ],
             'status' => ['required', 'boolean'],
             'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
@@ -94,6 +127,7 @@ class FAQController extends Controller
         $faq->update([
             'question' => $validated['question'],
             'answer' => $validated['answer'],
+            'category' => $validated['category'],
             'status' => $validated['status'],
             'sort_order' => $validated['sort_order'] ?? 0,
         ]);
@@ -104,7 +138,39 @@ class FAQController extends Controller
     }
 
     /**
-     * Hapus FAQ.
+     * Upload gambar untuk editor Trix.
+     */
+    public function uploadImage(Request $request)
+    {
+        $request->validate([
+            'image' => [
+                'required',
+                'image',
+                'mimes:jpg,jpeg,png,webp,gif',
+                'max:5120',
+            ],
+        ]);
+
+        $path = $request->file('image')->store(
+            'faqs',
+            'public'
+        );
+
+        if (!$path) {
+            return response()->json([
+                'message' => 'Gambar gagal disimpan ke server.',
+            ], 500);
+        }
+
+        return response()->json([
+            'message' => 'Gambar berhasil diunggah.',
+            'url' => Storage::disk('public')->url($path),
+            'path' => $path,
+        ], 201);
+    }
+
+    /**
+     * Menghapus FAQ.
      */
     public function destroy(FAQ $faq)
     {

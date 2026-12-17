@@ -1,6 +1,6 @@
 {{-- =========================================================
      IBEX INFORMATION LAYOUT
-     resources/views/footer/info-layout.blade.php
+     File: resources/views/footer/info-layout.blade.php
 ========================================================= --}}
 
 @extends('layouts.app')
@@ -12,84 +12,105 @@
     <div class="ibex-info-container">
 
         {{-- =====================================================
-             HEADER
+             HEADER HALAMAN
         ====================================================== --}}
-        <div class="ibex-info-header">
+        <header class="ibex-info-header">
 
             <h1>
                 @yield('page-title')
             </h1>
 
-        </div>
+        </header>
 
 
         {{-- =====================================================
-             INFORMATION LAYOUT
+             LAYOUT INFORMASI
         ====================================================== --}}
         <div class="ibex-info-layout">
 
             {{-- =================================================
-                 SIDEBAR KIRI
+                 SIDEBAR INFORMASI
             ================================================== --}}
             <aside class="ibex-info-sidebar">
 
                 <div class="ibex-info-sidebar-title">
-                    INFORMATION
+                    INFORMASI
                 </div>
 
-                <nav class="ibex-info-menu">
+                <nav
+                    class="ibex-info-menu"
+                    aria-label="Navigasi halaman informasi"
+                >
 
-                    {{-- SHIPPING --}}
+                    {{-- INFORMASI PENGIRIMAN --}}
                     <a
                         href="{{ route('shipping') }}"
                         class="{{ request()->routeIs('shipping') ? 'active' : '' }}"
+                        @if(request()->routeIs('shipping'))
+                            aria-current="page"
+                        @endif
                     >
-                        Shipping Information
+                        Informasi Pengiriman
                     </a>
 
 
-                    {{-- SIZE GUIDE --}}
+                    {{-- PANDUAN UKURAN --}}
                     <a
                         href="{{ route('size-guide') }}"
                         class="{{ request()->routeIs('size-guide') ? 'active' : '' }}"
+                        @if(request()->routeIs('size-guide'))
+                            aria-current="page"
+                        @endif
                     >
-                        Size Guide
+                        Panduan Ukuran
                     </a>
 
 
-                    {{-- TERMS --}}
+                    {{-- SYARAT DAN KETENTUAN --}}
                     <a
                         href="{{ route('terms') }}"
                         class="{{ request()->routeIs('terms') ? 'active' : '' }}"
+                        @if(request()->routeIs('terms'))
+                            aria-current="page"
+                        @endif
                     >
-                        Terms & Conditions
+                        Syarat dan Ketentuan
                     </a>
 
 
-                    {{-- PRIVACY --}}
+                    {{-- KEBIJAKAN PRIVASI --}}
                     <a
                         href="{{ route('privacy') }}"
                         class="{{ request()->routeIs('privacy') ? 'active' : '' }}"
+                        @if(request()->routeIs('privacy'))
+                            aria-current="page"
+                        @endif
                     >
-                        Privacy Policy
+                        Kebijakan Privasi
                     </a>
 
 
-                    {{-- REFUND --}}
+                    {{-- PEMBATALAN DAN PENGEMBALIAN --}}
                     <a
                         href="{{ route('refund-policy') }}"
                         class="{{ request()->routeIs('refund-policy') ? 'active' : '' }}"
+                        @if(request()->routeIs('refund-policy'))
+                            aria-current="page"
+                        @endif
                     >
-                        Cancellation / Return
+                        Pembatalan dan Pengembalian
                     </a>
 
 
-                    {{-- FAQ --}}
+                    {{-- PERTANYAAN UMUM --}}
                     <a
                         href="{{ route('faq') }}"
                         class="{{ request()->routeIs('faq') ? 'active' : '' }}"
+                        @if(request()->routeIs('faq'))
+                            aria-current="page"
+                        @endif
                     >
-                        FAQ
+                        Pertanyaan Umum (FAQ)
                     </a>
 
                 </nav>
@@ -98,7 +119,7 @@
 
 
             {{-- =================================================
-                 CONTENT KANAN
+                 KONTEN UTAMA
             ================================================== --}}
             <main class="ibex-info-content">
 

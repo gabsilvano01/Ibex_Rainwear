@@ -7,241 +7,400 @@
 @endpush
 
 @section('content')
+    @php
+        use Illuminate\Support\Carbon;
+        use Illuminate\Support\Facades\Storage;
 
-<div class="ibex-flash-sale-page">
+        /*
+        |--------------------------------------------------------------------------
+        | COUNTDOWN GLOBAL
+        |--------------------------------------------------------------------------
+        | Menggunakan jadwal akhir promo aktif yang paling dekat.
+        */
+        $activeProducts = $products->filter(function ($product) {
+            return !empty($product->flash_sale_active)
+                && !empty($product->flash_sale_end)
+                && (float) ($product->flash_sale_price ?? 0) > 0
+                && (int) ($product->flash_sale_stock ?? 0) > 0;
+        });
 
-    <div class="ibex-flash-sale-container">
+        $nearestEnd = $activeProducts
+            ->map(fn ($product) => Carbon::parse($product->flash_sale_end))
+            ->sort()
+            ->first();
 
-        {{-- =====================================================
-             HEADER
-        ====================================================== --}}
+        $globalEnd = $nearestEnd?->timestamp;
+    @endphp
 
-        <header class="ibex-flash-sale-heading">
+    <main class="ibex-flashsale">
 
-            <span class="ibex-flash-sale-label">
-                IBEX PREMIUM
-            </span>
+        {{-- HERO FLASH SALE --}}
+        <section class="flashsale-hero">
+            <div class="flashsale-hero-copy">
+                <p class="flashsale-eyebrow">PROMO TERBATAS</p>
 
-            <h1>
-                <i class="fa-solid fa-bolt"></i>
-                Flash Sale
-            </h1>
+                <h1>
+                    <span>ϟ</span> FLASH <em>SALE</em>
+                </h1>
 
-            <p>
-                Harga spesial Premium dalam waktu terbatas.
-            </p>
+                <p>Eksklusif untuk Member Premium</p>
+            </div>
 
-        </header>
+            <div class="flashsale-countdown-panel">
+                <p class="countdown-title">Berakhir dalam:</p>
 
+                <div
+                    class="countdown-grid"
+                    data-countdown
+                    @if ($globalEnd)
+                        data-end="{{ $globalEnd }}"
+                    @endif
+                >
+                    <div class="countdown-unit">
+                        <strong data-days>00</strong>
+                        <span>Hari</span>
+                    </div>
 
-        {{-- =====================================================
-             FLASH SALE CONTENT
-        ====================================================== --}}
+                    <div class="countdown-unit">
+                        <strong data-hours>00</strong>
+                        <span>Jam</span>
+                    </div>
 
-        @if ($products->isEmpty())
+                    <div class="countdown-unit">
+                        <strong data-minutes>00</strong>
+                        <span>Menit</span>
+                    </div>
 
-            {{-- EMPTY STATE --}}
-
-            <div class="ibex-flash-sale-empty">
-
-                <div class="ibex-flash-sale-empty-icon">
-                    <i class="fa-solid fa-bolt"></i>
+                    <div class="countdown-unit">
+                        <strong data-seconds>00</strong>
+                        <span>Detik</span>
+                    </div>
                 </div>
 
-                <h2>
-                    Flash Sale belum tersedia
-                </h2>
+                <p class="countdown-message" data-countdown-message></p>
+            </div>
+        </section>
 
-                <p>
-                    Saat ini belum ada produk yang sedang mengikuti
-                    Flash Sale. Silakan cek kembali beberapa saat lagi.
-                </p>
+        {{-- DAFTAR PRODUK --}}
+        <section class="flashsale-products-section">
 
-                <a
-                    href="{{ route('new') }}"
-                    class="ibex-flash-sale-back"
-                >
-                    Lihat Produk
-                </a>
+            <div class="flashsale-section-heading">
+                <div>
+                    <p class="flashsale-eyebrow">PENAWARAN SPESIAL</p>
+                    <h2>Produk Flash Sale</h2>
+                </div>
 
+                <span class="flashsale-product-count">
+                    {{ $products->count() }} produk
+                </span>
             </div>
 
-        @else
+            {{-- NOTIFIKASI SUKSES --}}
+            @if (session('success'))
+                <div class="flashsale-alert">
+                    {{ session('success') }}
+                </div>
+            @endif
 
-            {{-- PRODUCT GRID --}}
+            {{-- PRODUK KOSONG --}}
+            @if ($products->isEmpty())
+                <div class="flashsale-empty">
+                    <div class="flashsale-empty-icon">ϟ</div>
 
-            <div class="ibex-flash-sale-grid">
+                    <h3>Belum ada Flash Sale aktif</h3>
 
-                @foreach ($products as $product)
+                    <p>
+                        Produk akan ditampilkan di sini saat admin
+                        mengaktifkan promo Flash Sale.
+                    </p>
 
-                    <article class="ibex-flash-sale-card">
+                    <a href="{{ route('home') }}" class="flashsale-button">
+                        Kembali ke Beranda
+                    </a>
+                </div>
+            @else
 
-                        {{-- PRODUCT IMAGE --}}
+                {{-- GRID PRODUK --}}
+                <div class="flashsale-product-grid">
 
-                        <div class="ibex-flash-sale-image">
+                    @foreach ($products as $product)
 
-                            <span class="ibex-flash-sale-badge">
+                        @php
+                            /*
+                            |--------------------------------------------------------------------------
+                            | STOK FLASH SALE
+                            |--------------------------------------------------------------------------
+                            | Stok promo berdiri sendiri dan tidak menggunakan
+                            | stok reguler sebagai fallback.
+                            */
+                            $promoStock = max(
+                                0,
+                                (int) ($product->flash_sale_stock ?? 0)
+                            );
 
-                                <i class="fa-solid fa-bolt"></i>
+                            $stockPercent = $promoStock > 0 ? 100 : 0;
 
-                                Flash Sale
+                            /*
+                            |--------------------------------------------------------------------------
+                            | WAKTU AKHIR FLASH SALE
+                            |--------------------------------------------------------------------------
+                            */
+                            $endTimestamp = $product->flash_sale_end
+                                ? Carbon::parse($product->flash_sale_end)->timestamp
+                                : null;
 
-                            </span>
+                            /*
+                            |--------------------------------------------------------------------------
+                            | HARGA FLASH SALE
+                            |--------------------------------------------------------------------------
+                            | Harga promo wajib berasal dari flash_sale_price.
+                            | Harga pembanding menggunakan premium_price jika tersedia.
+                            */
+                            $flashPrice = (float) ($product->flash_sale_price ?? 0);
 
-                            <span class="ibex-flash-sale-premium">
+                            $comparisonPrice = (float) (
+                                ($product->premium_price ?? 0) > 0
+                                    ? $product->premium_price
+                                    : ($product->price ?? 0)
+                            );
 
-                                <i class="fa-solid fa-star"></i>
+                            /*
+                            |--------------------------------------------------------------------------
+                            | PERSENTASE DISKON
+                            |--------------------------------------------------------------------------
+                            */
+                            $discountPercent = (
+                                $comparisonPrice > 0 && $flashPrice > 0
+                            )
+                                ? max(
+                                    0,
+                                    (int) round(
+                                        (
+                                            ($comparisonPrice - $flashPrice)
+                                            / $comparisonPrice
+                                        ) * 100
+                                    )
+                                )
+                                : 0;
 
-                                Premium
+                            /*
+                            |--------------------------------------------------------------------------
+                            | KETERSEDIAAN FLASH SALE
+                            |--------------------------------------------------------------------------
+                            */
+                            $isFlashSaleAvailable = $flashPrice > 0
+                                && $promoStock > 0
+                                && !empty($product->flash_sale_active);
 
-                            </span>
+                            /*
+                            |--------------------------------------------------------------------------
+                            | GAMBAR PRODUK
+                            |--------------------------------------------------------------------------
+                            */
+                            $imageExists = $product->image
+                                && Storage::disk('public')->exists($product->image);
+                        @endphp
 
-                            <a
-                                href="{{ route('product.detail', $product->slug) }}"
-                            >
+                        <article class="flashsale-card">
 
-                                @if ($product->image)
+                            {{-- GAMBAR PRODUK --}}
+                            <div class="flashsale-image-wrap">
 
+                                @if ($imageExists)
                                     <img
-                                        src="{{ asset($product->image) }}"
+                                        src="{{ asset('storage/' . $product->image) }}"
                                         alt="{{ $product->name }}"
+                                        class="flashsale-product-image"
                                         loading="lazy"
                                     >
-
                                 @else
-
-                                    <img
-                                        src="{{ asset('images/product/jaket1.png') }}"
-                                        alt="{{ $product->name }}"
-                                        loading="lazy"
-                                    >
-
+                                    <div class="flashsale-image-fallback">
+                                        <span>IBEX</span>
+                                        <small>Gambar belum tersedia</small>
+                                    </div>
                                 @endif
 
-                            </a>
-
-                        </div>
-
-
-                        {{-- PRODUCT INFORMATION --}}
-
-                        <div class="ibex-flash-sale-info">
-
-                            <a
-                                href="{{ route('product.detail', $product->slug) }}"
-                                class="ibex-flash-sale-name"
-                            >
-                                {{ $product->name }}
-                            </a>
-
-
-                            {{-- FLASH SALE PRICE --}}
-
-                            <div class="ibex-flash-sale-price">
-
-                                Rp
-                                {{ number_format(
-                                    $product->flash_sale_price,
-                                    0,
-                                    ',',
-                                    '.'
-                                ) }}
-
-                            </div>
-
-
-                            {{-- NORMAL PRICE --}}
-
-                            <div class="ibex-flash-sale-normal">
-
-                                Rp
-                                {{ number_format(
-                                    $product->price,
-                                    0,
-                                    ',',
-                                    '.'
-                                ) }}
-
-                            </div>
-
-
-                            {{-- STOCK --}}
-
-                            <div class="ibex-flash-sale-stock">
-
-                                <i class="fa-solid fa-box"></i>
-
-                                <span>
-                                    Stok Flash Sale:
+                                {{-- BADGE --}}
+                                <span class="flashsale-badge">
+                                    ϟ Flash Sale
                                 </span>
 
-                                <strong>
+                                <span class="flashsale-discount-badge">
+                                    -{{ $discountPercent }}%
+                                </span>
 
-                                    @if ($product->flash_sale_stock !== null)
+                                <span class="flashsale-premium-badge">
+                                    ★ Premium
+                                </span>
 
-                                        {{ $product->flash_sale_stock }}
+                            </div>
 
-                                    @else
+                            {{-- INFORMASI PRODUK --}}
+                            <div class="flashsale-card-body">
 
-                                        {{ $product->stock }}
+                                <h3 class="flashsale-product-name">
+                                    {{ $product->name }}
+                                </h3>
 
+                                {{-- HARGA --}}
+                                <div class="flashsale-price-row">
+                                    <strong>
+                                        Rp {{ number_format($flashPrice, 0, ',', '.') }}
+                                    </strong>
+
+                                    @if (
+                                        $comparisonPrice > $flashPrice
+                                        && $comparisonPrice > 0
+                                    )
+                                        <del>
+                                            Rp {{ number_format($comparisonPrice, 0, ',', '.') }}
+                                        </del>
                                     @endif
+                                </div>
 
-                                </strong>
+                                {{-- COUNTDOWN PRODUK --}}
+                                <div
+                                    class="flashsale-card-countdown"
+                                    data-countdown
+                                    @if ($endTimestamp)
+                                        data-end="{{ $endTimestamp }}"
+                                    @endif
+                                >
+                                    <span>Berakhir dalam</span>
 
-                                <span>
-                                    pcs
-                                </span>
+                                    <strong>
+                                        <span data-days>00</span>d
+                                        <span data-hours>00</span>j
+                                        <span data-minutes>00</span>m
+                                        <span data-seconds>00</span>dtk
+                                    </strong>
+                                </div>
+
+                                {{-- STOK FLASH SALE --}}
+                                <div class="flashsale-stock-row">
+                                    <span>
+                                        <i aria-hidden="true">▣</i>
+                                        Stok Flash Sale
+                                    </span>
+
+                                    <strong>
+                                        {{ $promoStock }} pcs
+                                    </strong>
+                                </div>
+
+                                {{-- INDIKATOR STOK --}}
+                                <div class="flashsale-stock-track">
+                                    <span style="width: {{ $stockPercent }}%"></span>
+                                </div>
+
+                                {{-- TOMBOL DETAIL PRODUK --}}
+                                @if (!$isFlashSaleAvailable)
+                                    <button
+                                        type="button"
+                                        class="flashsale-button"
+                                        disabled
+                                    >
+                                        {{ $flashPrice <= 0
+                                            ? 'Harga Tidak Tersedia'
+                                            : 'Stok Habis' }}
+                                    </button>
+                                @else
+                                    <a
+                                        href="{{ route('product.detail', [
+                                            'product' => $product->slug,
+                                            'purchase_type' => 'flash_sale',
+                                        ]) }}"
+                                        class="flashsale-button"
+                                    >
+                                        Lihat Produk <span>→</span>
+                                    </a>
+                                @endif
 
                             </div>
+                        </article>
 
+                    @endforeach
 
-                            {{-- PERIOD --}}
+                </div>
+            @endif
 
-                            <div class="ibex-flash-sale-period">
+        </section>
+    </main>
 
-                                <i class="fa-regular fa-clock"></i>
+    {{-- COUNTDOWN JAVASCRIPT --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const countdowns = document.querySelectorAll('[data-countdown]');
 
-                                <span>
-                                    Berakhir:
-                                </span>
+            function pad(value) {
+                return String(value).padStart(2, '0');
+            }
 
-                                <strong>
-                                    {{ $product->flash_sale_end
-                                        ? $product->flash_sale_end->format('d M Y, H:i')
-                                        : '-' }}
-                                </strong>
+            function updateCountdown(element) {
+                const endTimestamp = Number(element.dataset.end);
 
-                            </div>
+                const message = element.querySelector(
+                    '[data-countdown-message]'
+                );
 
+                if (!endTimestamp || Number.isNaN(endTimestamp)) {
+                    element.classList.add('is-ended');
 
-                            {{-- DETAIL BUTTON --}}
+                    if (message) {
+                        message.textContent = 'Jadwal berakhir belum tersedia.';
+                    }
 
-                            <a
-                                href="{{ route('product.detail', $product->slug) }}"
-                                class="ibex-flash-sale-button"
-                            >
+                    return;
+                }
 
-                                <span>
-                                    Lihat Produk
-                                </span>
+                const now = Math.floor(Date.now() / 1000);
 
-                                <i class="fa-solid fa-arrow-right"></i>
+                let remaining = Math.max(0, endTimestamp - now);
 
-                            </a>
+                const days = Math.floor(remaining / 86400);
+                remaining %= 86400;
 
-                        </div>
+                const hours = Math.floor(remaining / 3600);
+                remaining %= 3600;
 
-                    </article>
+                const minutes = Math.floor(remaining / 60);
+                const seconds = remaining % 60;
 
-                @endforeach
+                const values = {
+                    days: pad(days),
+                    hours: pad(hours),
+                    minutes: pad(minutes),
+                    seconds: pad(seconds),
+                };
 
-            </div>
+                Object.entries(values).forEach(function ([key, value]) {
+                    const target = element.querySelector(
+                        '[data-' + key + ']'
+                    );
 
-        @endif
+                    if (target) {
+                        target.textContent = value;
+                    }
+                });
 
-    </div>
+                if (endTimestamp <= now) {
+                    element.classList.add('is-ended');
 
-</div>
+                    if (message) {
+                        message.textContent = 'Flash Sale telah berakhir.';
+                    }
+                } else if (message) {
+                    message.textContent = '';
+                }
+            }
 
+            function tick() {
+                countdowns.forEach(updateCountdown);
+            }
+
+            tick();
+
+            window.setInterval(tick, 1000);
+        });
+    </script>
 @endsection

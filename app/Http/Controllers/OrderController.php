@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Services\OrderStockRestorationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -13,15 +14,6 @@ class OrderController extends Controller
 {
     /**
      * Membuat order dari produk yang dipilih di cart.
-     *
-     * Alur:
-     * Cart
-     * → pilih produk
-     * → cek produk & stok database
-     * → buat Order
-     * → buat Order Items
-     * → kurangi stok
-     * → hapus produk dari cart
      */
     public function store(Request $request): RedirectResponse
     {
@@ -31,7 +23,6 @@ class OrderController extends Controller
                 'array',
                 'min:1',
             ],
-
             'selected.*' => [
                 'required',
                 'string',
@@ -42,12 +33,7 @@ class OrderController extends Controller
 
         $order = DB::transaction(function () use ($validated, $user) {
 
-            /*
-            |--------------------------------------------------------------------------
-            | AMBIL CART USER
-            |--------------------------------------------------------------------------
-            */
-
+            // Ambil cart user.
             $cartModel = $user->cart()->first();
 
             if (!$cartModel) {
@@ -56,12 +42,7 @@ class OrderController extends Controller
 
             $cart = $cartModel->items ?? [];
 
-            /*
-            |--------------------------------------------------------------------------
-            | SIAPKAN PRODUK YANG DIPILIH
-            |--------------------------------------------------------------------------
-            */
-
+            // Siapkan produk yang dipilih.
             $selectedProducts = [];
 
             foreach ($validated['selected'] as $slug) {
@@ -74,12 +55,6 @@ class OrderController extends Controller
                 }
 
                 $cartItem = $cart[$slug];
-
-                /*
-                |--------------------------------------------------------------------------
-                | AMBIL PRODUK DARI DATABASE
-                |--------------------------------------------------------------------------
-                */
 
                 $product = Product::query()
                     ->where('slug', $slug)
@@ -96,26 +71,11 @@ class OrderController extends Controller
                     );
                 }
 
-                /*
-                |--------------------------------------------------------------------------
-                | JUMLAH PRODUK
-                |--------------------------------------------------------------------------
-                */
-
                 $quantity = (int) ($cartItem['quantity'] ?? 1);
 
                 if ($quantity < 1) {
-                    abort(
-                        422,
-                        'Jumlah produk tidak valid.'
-                    );
+                    abort(422, 'Jumlah produk tidak valid.');
                 }
-
-                /*
-                |--------------------------------------------------------------------------
-                | CEK STOK DATABASE
-                |--------------------------------------------------------------------------
-                */
 
                 if ($product->stock < $quantity) {
                     abort(
@@ -131,16 +91,10 @@ class OrderController extends Controller
                 ];
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | HITUNG TOTAL ORDER
-            |--------------------------------------------------------------------------
-            */
-
+            // Hitung total order.
             $totalAmount = 0;
 
             foreach ($selectedProducts as $item) {
-
                 $product = $item['product'];
                 $quantity = $item['quantity'];
 
@@ -148,99 +102,59 @@ class OrderController extends Controller
                     (float) $product->price * $quantity;
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | BUAT ORDER
-            |--------------------------------------------------------------------------
-            */
-
+            // Buat order.
             $order = Order::create([
                 'user_id' => $user->id,
-
                 'order_number' => $this->generateOrderNumber(),
-
                 'total_amount' => $totalAmount,
-
                 'payment_method' => null,
-
                 'payment_status' => 'pending',
-
                 'status' => 'pending',
-
                 'shipping_address' => null,
             ]);
 
-            /*
-            |--------------------------------------------------------------------------
-            | BUAT ORDER ITEMS + KURANGI STOK
-            |--------------------------------------------------------------------------
-            */
-
+            // Buat order items dan kurangi stok.
             foreach ($selectedProducts as $item) {
 
                 $product = $item['product'];
                 $quantity = $item['quantity'];
 
                 $price = (float) $product->price;
-
                 $subtotal = $price * $quantity;
-
-                /*
-                | Simpan detail produk yang dibeli
-                */
 
                 $order->items()->create([
                     'product_id' => $product->id,
                     'quantity' => $quantity,
                     'price' => $price,
+                    'discount' => 0,
+                    'is_agent_discount' => false,
+                    'purchase_type' => 'regular',
+
+                    // Metadata untuk pengembalian stok.
+                    'stock_source' => 'regular',
+                    'stock_quantity' => $quantity,
+                    'pcs_per_bag' => null,
+
                     'subtotal' => $subtotal,
                 ]);
 
-                /*
-                | Kurangi stok database
-                */
+                // Kurangi stok database.
+                $product->decrement('stock', $quantity);
 
-                $product->decrement(
-                    'stock',
-                    $quantity
-                );
-
-                /*
-                | Hapus produk dari cart
-                */
-
+                // Hapus produk dari cart.
                 unset($cart[$product->slug]);
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | SIMPAN CART KE DATABASE
-            |--------------------------------------------------------------------------
-            */
-
+            // Simpan cart ke database.
             $cartModel->update([
                 'items' => $cart,
             ]);
 
-            /*
-            |--------------------------------------------------------------------------
-            | UPDATE SESSION CART
-            |--------------------------------------------------------------------------
-            */
-
-            session()->put(
-                'cart',
-                $cart
-            );
+            // Update session cart.
+            session()->put('cart', $cart);
 
             return $order;
         });
-
-        /*
-        |--------------------------------------------------------------------------
-        | REDIRECT SETELAH ORDER BERHASIL
-        |--------------------------------------------------------------------------
-        */
 
         return redirect()
             ->route('cart.index')
@@ -253,80 +167,66 @@ class OrderController extends Controller
     }
 
     /**
-     * Membatalkan order.
+     * Membatalkan order milik user yang sedang login.
      *
-     * Jika order dibatalkan:
-     * → stok dikembalikan
-     * → status order menjadi cancelled
+     * Pengembalian stok dilakukan melalui
+     * OrderStockRestorationService agar sumber stok
+     * tetap sesuai dengan jenis pembeliannya.
      */
-    public function cancel(Order $order): RedirectResponse
-    {
-        /*
-        |--------------------------------------------------------------------------
-        | PASTIKAN ORDER MILIK USER YANG LOGIN
-        |--------------------------------------------------------------------------
-        */
+    public function cancel(
+        Order $order,
+        OrderStockRestorationService $stockRestoration
+    ): RedirectResponse {
 
-        abort_unless(
-            $order->user_id === auth()->id(),
-            403
-        );
+        DB::transaction(function () use (
+            $order,
+            $stockRestoration
+        ) {
 
-        /*
-        |--------------------------------------------------------------------------
-        | CEK STATUS ORDER
-        |--------------------------------------------------------------------------
-        */
+            // Kunci order agar tidak diproses bersamaan.
+            $lockedOrder = Order::query()
+                ->lockForUpdate()
+                ->findOrFail($order->id);
 
-        if ($order->isCancelled()) {
-            return back()->with(
-                'error',
-                'Pesanan sudah dibatalkan.'
+            // Pastikan order milik user yang login.
+            abort_unless(
+                (int) $lockedOrder->user_id === (int) auth()->id(),
+                403
             );
-        }
 
-        if ($order->isCompleted()) {
-            return back()->with(
-                'error',
-                'Pesanan yang sudah selesai tidak dapat dibatalkan.'
-            );
-        }
+            // Cegah pembatalan berulang.
+            if ($lockedOrder->isCancelled()) {
+                abort(422, 'Pesanan sudah dibatalkan.');
+            }
 
-        /*
-        |--------------------------------------------------------------------------
-        | KEMBALIKAN STOK
-        |--------------------------------------------------------------------------
-        */
-
-        DB::transaction(function () use ($order) {
-
-            $order->load('items');
-
-            foreach ($order->items as $item) {
-
-                Product::query()
-                    ->where('id', $item->product_id)
-                    ->lockForUpdate()
-                    ->increment(
-                        'stock',
-                        $item->quantity
-                    );
+            // Pesanan selesai tidak dapat dibatalkan.
+            if ($lockedOrder->isCompleted()) {
+                abort(
+                    422,
+                    'Pesanan yang sudah selesai tidak dapat dibatalkan.'
+                );
             }
 
             /*
-            | Ubah status order
-            */
+             * Kembalikan stok berdasarkan stock_source
+             * dan stock_quantity setiap order item.
+             *
+             * Service juga memiliki perlindungan agar
+             * stok tidak dikembalikan dua kali.
+             */
+            $stockRestoration->restore($lockedOrder);
 
-            $order->update([
-                'status' => 'cancelled',
-            ]);
+            // Pembayaran pending tidak boleh diproses
+            // kembali sebagai pembayaran aktif.
+            if ($lockedOrder->payment_status === 'pending') {
+                $lockedOrder->payment_status = 'failed';
+            }
+
+            // Jika sudah paid, status pembayaran tetap paid.
+            // Proses refund harus dilakukan secara terpisah.
+            $lockedOrder->status = 'cancelled';
+            $lockedOrder->save();
         });
-
-        /*
-        |--------------------------------------------------------------------------
-        | KEMBALI KE HALAMAN SEBELUMNYA
-        |--------------------------------------------------------------------------
-        */
 
         return back()->with(
             'success',
@@ -343,14 +243,11 @@ class OrderController extends Controller
     private function generateOrderNumber(): string
     {
         do {
-
             $orderNumber =
                 'IBEX-' .
                 now()->format('YmdHis') .
                 '-' .
-                strtoupper(
-                    Str::random(5)
-                );
+                strtoupper(Str::random(5));
 
         } while (
             Order::where(

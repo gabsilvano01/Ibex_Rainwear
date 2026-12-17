@@ -1,1266 +1,3227 @@
-@extends('admin.layouts.app')
-
-@section('title', 'Customers')
-
-@section('content')
-
-<style>
-    /* =========================================================
-       CUSTOMER MANAGEMENT
-    ========================================================= */
-
-    .customers-page {
-        color: #111;
-        padding-bottom: 30px;
-    }
-
-    /* =========================================================
-       HEADER
-    ========================================================= */
-
-    .customers-top {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 20px;
-        margin-bottom: 24px;
-    }
-
-    .customers-title {
-        margin: 0 0 5px;
-        font-size: 28px;
-        font-weight: 800;
-        letter-spacing: -0.5px;
-    }
-
-    .customers-subtitle {
-        margin: 0;
-        color: #888;
-        font-size: 14px;
-    }
-
-    .add-customer-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: #b00000;
-        color: #fff;
-        border: 1px solid #b00000;
-        border-radius: 8px;
-        padding: 11px 18px;
-        font-size: 13px;
-        font-weight: 700;
-        text-decoration: none;
-        transition: .2s ease;
-    }
-
-    .add-customer-btn:hover {
-        background: #8f0000;
-        border-color: #8f0000;
-        color: #fff;
-        transform: translateY(-1px);
-    }
-
-    /* =========================================================
-       STATISTICS
-    ========================================================= */
-
-    .customer-stats {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 16px;
-        margin-bottom: 22px;
-    }
-
-    .customer-stat {
-        background: #fff;
-        border: 1px solid #e8e8e8;
-        border-radius: 12px;
-        padding: 20px;
-        min-height: 125px;
-    }
-
-    .customer-stat-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        margin-bottom: 13px;
-    }
-
-    .customer-stat-icon {
-        width: 42px;
-        height: 42px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #f5f5f5;
-        color: #222;
-        font-size: 20px;
-    }
-
-    .customer-stat-icon.red {
-        background: #fff0f0;
-        color: #b00000;
-    }
-
-    .customer-stat-icon.gold {
-        background: #fff8e6;
-        color: #a66a00;
-    }
-
-    .customer-stat-label {
-        color: #888;
-        font-size: 12px;
-        font-weight: 600;
-        margin-bottom: 4px;
-    }
-
-    .customer-stat-number {
-        color: #111;
-        font-size: 26px;
-        font-weight: 800;
-        line-height: 1.1;
-    }
-
-    /* =========================================================
-       MAIN CARD
-    ========================================================= */
-
-    .customers-card {
-        background: #fff;
-        border: 1px solid #e7e7e7;
-        border-radius: 14px;
-        overflow: hidden;
-    }
-
-    /* =========================================================
-       CARD HEADER
-    ========================================================= */
-
-    .customers-header {
-        padding: 20px 22px;
-        border-bottom: 1px solid #eee;
-    }
-
-    .customers-header-title {
-        margin: 0 0 3px;
-        font-size: 18px;
-        font-weight: 750;
-    }
-
-    .customers-header-subtitle {
-        margin: 0;
-        color: #999;
-        font-size: 12px;
-    }
-
-    .customer-count {
-        background: #111;
-        color: #fff;
-        border-radius: 7px;
-        padding: 7px 11px;
-        font-size: 11px;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    /* =========================================================
-       FILTER
-    ========================================================= */
-
-    .customer-filters {
-        padding: 16px 22px;
-        border-bottom: 1px solid #eee;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        flex-wrap: wrap;
-    }
-
-    .customer-search {
-        position: relative;
-        flex: 1;
-        min-width: 260px;
-    }
-
-    .customer-search i {
-        position: absolute;
-        left: 13px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #999;
-        font-size: 15px;
-    }
-
-    .customer-search input {
-        width: 100%;
-        height: 40px;
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        padding: 0 13px 0 38px;
-        font-size: 12px;
-        outline: none;
-        background: #fff;
-    }
-
-    .customer-search input:focus {
-        border-color: #aaa;
-        box-shadow: none;
-    }
-
-    .customer-filter-select {
-        height: 40px;
-        min-width: 145px;
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        padding: 0 12px;
-        background: #fff;
-        color: #444;
-        font-size: 12px;
-        outline: none;
-    }
-
-    .customer-filter-btn {
-        height: 40px;
-        border: 1px solid #b00000;
-        background: #b00000;
-        color: #fff;
-        border-radius: 8px;
-        padding: 0 15px;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-    }
-
-    .customer-filter-btn:hover {
-        background: #8f0000;
-    }
-
-    /* =========================================================
-       TABLE
-    ========================================================= */
-
-    .customers-table-wrapper {
-        overflow-x: auto;
-    }
-
-    .customers-table {
-        width: 100%;
-        margin: 0;
-        border-collapse: collapse;
-    }
-
-    .customers-table thead th {
-        background: #f7f7f7;
-        color: #777;
-        border-bottom: 1px solid #e5e5e5;
-        padding: 13px 16px;
-        font-size: 10px;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: .05em;
-        white-space: nowrap;
-    }
-
-    .customers-table tbody td {
-        padding: 14px 16px;
-        border-bottom: 1px solid #f0f0f0;
-        font-size: 12px;
-        color: #444;
-        vertical-align: middle;
-    }
-
-    .customers-table tbody tr:last-child td {
-        border-bottom: none;
-    }
-
-    .customers-table tbody tr:hover {
-        background: #fafafa;
-    }
-
-    /* =========================================================
-       CUSTOMER
-    ========================================================= */
-
-    .customer-profile {
-        display: flex;
-        align-items: center;
-        min-width: 190px;
-    }
-
-    .customer-avatar {
-        width: 42px;
-        height: 42px;
-        border-radius: 50%;
-        background: #ececec;
-        color: #555;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-right: 11px;
-        flex-shrink: 0;
-        font-size: 14px;
-        font-weight: 800;
-        overflow: hidden;
-    }
-
-    .customer-avatar img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .customer-name {
-        color: #111;
-        font-weight: 700;
-        font-size: 13px;
-        margin-bottom: 2px;
-    }
-
-    .customer-role {
-        color: #999;
-        font-size: 10px;
-    }
-
-    .customer-email {
-        color: #555;
-        font-size: 12px;
-    }
-
-    .customer-phone {
-        color: #555;
-        font-size: 12px;
-        white-space: nowrap;
-    }
-
-    .customer-date {
-        color: #555;
-        font-size: 12px;
-        white-space: nowrap;
-    }
-
-    /* =========================================================
-       MEMBERSHIP BADGE
-    ========================================================= */
-
-    .membership-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        border-radius: 20px;
-        padding: 6px 10px;
-        font-size: 10px;
-        font-weight: 800;
-        white-space: nowrap;
-    }
-
-    .membership-member {
-        background: #eeeeee;
-        color: #333;
-    }
-
-    .membership-premium {
-        background: #fff0f0;
-        color: #b00000;
-    }
-
-    .membership-agent {
-        background: #222;
-        color: #fff;
-    }
-
-    /* =========================================================
-       STATUS BADGE
-    ========================================================= */
-
-    .status-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        border-radius: 20px;
-        padding: 6px 10px;
-        font-size: 10px;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    .status-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: currentColor;
-    }
-
-    .status-active {
-        background: #e7f8ed;
-        color: #168343;
-    }
-
-    .status-pending {
-        background: #fff5d9;
-        color: #9a6900;
-    }
-
-    .status-expired {
-        background: #ffe8e8;
-        color: #c62828;
-    }
-
-    .status-cancelled {
-        background: #eeeeee;
-        color: #555;
-    }
-
-    .status-suspended {
-        background: #eeeeee;
-        color: #555;
-    }
-
-    /* =========================================================
-       ACTION
-    ========================================================= */
-
-    .detail-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        border: 1px solid #ddd;
-        background: #fff;
-        color: #222;
-        border-radius: 7px;
-        padding: 7px 12px;
-        font-size: 11px;
-        font-weight: 700;
-        text-decoration: none;
-        white-space: nowrap;
-        transition: .2s ease;
-    }
-
-    .detail-btn:hover {
-        background: #b00000;
-        border-color: #b00000;
-        color: #fff;
-    }
-
-    /* =========================================================
-       EMPTY
-    ========================================================= */
-
-    .empty-customers {
-        padding: 70px 20px !important;
-        text-align: center;
-    }
-
-    .empty-customers i {
-        color: #ccc;
-        font-size: 40px;
-    }
-
-    .empty-customers h6 {
-        color: #555;
-        margin-top: 15px;
-        margin-bottom: 5px;
-    }
-
-    .empty-customers small {
-        color: #999;
-    }
-
-    /* =========================================================
-       PAGINATION
-    ========================================================= */
-
-    .customers-pagination {
-        padding: 15px 20px;
-        border-top: 1px solid #eee;
-    }
-
-    .customers-pagination nav {
-        display: flex;
-        justify-content: center;
-    }
-
-    /* =========================================================
-       RESPONSIVE
-    ========================================================= */
-
-    @media (max-width: 1100px) {
-        .customer-stats {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
-    @media (max-width: 768px) {
-
-        .customers-top {
-            flex-direction: column;
-        }
-
-        .add-customer-btn {
-            width: 100%;
-            justify-content: center;
-        }
-
-        .customer-stats {
-            grid-template-columns: 1fr;
-        }
-
-        .customer-search {
-            min-width: 100%;
-        }
-
-        .customer-filter-select {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .customer-filter-btn {
-            width: 100%;
-        }
-    }
-</style>
-
-
-<div class="customers-page">
-
-    {{-- =====================================================
-         HEADER
-    ====================================================== --}}
-
-    <div class="customers-top">
-
-        <div>
-            <h1 class="customers-title">
-                Customer Management
-            </h1>
-
-            <p class="customers-subtitle">
-                Kelola seluruh customer IBEX Rainwear.
-            </p>
-        </div>
-
-        {{-- Kalau route create belum ada, bagian ini bisa
-             sementara dihapus. --}}
-        @if(Route::has('admin.customers.create'))
-            <a
-                href="{{ route('admin.customers.create') }}"
-                class="add-customer-btn"
-            >
-                <i class="bi bi-plus-lg"></i>
-                Tambah Customer
-            </a>
-        @endif
-
-    </div>
-
-
-    {{-- =====================================================
-         STATISTICS
-    ====================================================== --}}
-
-    @php
-
-        /*
-        |--------------------------------------------------------------------------
-        | Statistik
-        |--------------------------------------------------------------------------
-        |
-        | Menggunakan data customer yang tersedia.
-        | Jika controller nanti mengirim $totalCustomers,
-        | $totalMembers, $totalPremium, $totalAgents,
-        | nilai tersebut otomatis dipakai.
-        |
-        */
-
-        $totalCustomers = $totalCustomers ?? $customers->total();
-
-        $totalMembers = $totalMembers
-            ?? $customers->getCollection()->filter(function ($customer) {
-                return ($customer->member?->membership_type ?? 'member') === 'member';
-            })->count();
-
-        $totalPremium = $totalPremium
-            ?? $customers->getCollection()->filter(function ($customer) {
-                return ($customer->member?->membership_type ?? null) === 'premium'
-                    || $customer->activeMembership?->plan === 'premium';
-            })->count();
-
-        $totalAgents = $totalAgents
-            ?? $customers->getCollection()->filter(function ($customer) {
-                return ($customer->member?->membership_type ?? null) === 'agent'
-                    || $customer->activeMembership?->plan === 'agent'
-                    || $customer->role === 'agent';
-            })->count();
-
-    @endphp
-
-
-    <div class="customer-stats">
-
-        {{-- TOTAL --}}
-        <div class="customer-stat">
-
-            <div class="customer-stat-top">
-                <div class="customer-stat-icon">
-                    <i class="bi bi-people-fill"></i>
-                </div>
-            </div>
-
-            <div class="customer-stat-label">
-                Total Customer
-            </div>
-
-            <div class="customer-stat-number">
-                {{ number_format($totalCustomers) }}
-            </div>
-
-        </div>
-
-
-        {{-- MEMBER --}}
-        <div class="customer-stat">
-
-            <div class="customer-stat-top">
-                <div class="customer-stat-icon">
-                    <i class="bi bi-person-fill"></i>
-                </div>
-            </div>
-
-            <div class="customer-stat-label">
-                Member
-            </div>
-
-            <div class="customer-stat-number">
-                {{ number_format($totalMembers) }}
-            </div>
-
-        </div>
-
-
-        {{-- PREMIUM --}}
-        <div class="customer-stat">
-
-            <div class="customer-stat-top">
-                <div class="customer-stat-icon red">
-                    <i class="bi bi-star-fill"></i>
-                </div>
-            </div>
-
-            <div class="customer-stat-label">
-                Premium
-            </div>
-
-            <div class="customer-stat-number">
-                {{ number_format($totalPremium) }}
-            </div>
-
-        </div>
-
-
-        {{-- AGEN --}}
-        <div class="customer-stat">
-
-            <div class="customer-stat-top">
-                <div class="customer-stat-icon gold">
-                    <i class="bi bi-award-fill"></i>
-                </div>
-            </div>
-
-            <div class="customer-stat-label">
-                Agen
-            </div>
-
-            <div class="customer-stat-number">
-                {{ number_format($totalAgents) }}
-            </div>
-
-        </div>
-
-    </div>
-
-
-    {{-- =====================================================
-         MAIN CARD
-    ====================================================== --}}
-
-    <div class="customers-card">
-
-        {{-- HEADER --}}
-        <div class="customers-header">
-
-            <div class="d-flex justify-content-between align-items-center gap-3">
-
-                <div>
-                    <h4 class="customers-header-title">
-                        Daftar Customer
-                    </h4>
-
-                    <p class="customers-header-subtitle">
-                        Data customer dan status membership IBEX Rainwear.
-                    </p>
-                </div>
-
-                <span class="customer-count">
-                    <i class="bi bi-people me-1"></i>
-                    {{ $customers->total() }} Customer
-                </span>
-
-            </div>
-
-        </div>
-
-
-        {{-- =================================================
-             FILTER
-        ================================================== --}}
-
-        <form
-            method="GET"
-            action="{{ url()->current() }}"
-            class="customer-filters"
+{{-- ==========================================================
+
+
+
+     IBEX RAINWEAR — RECOMMENDED FOR YOU
+
+
+
+     Harga Mitra di frontend menggunakan harga khusus Mitra yang diatur Admin.
+
+
+
+     Ketentuan harga khusus Mitra diterapkan pada transaksi/checkout.
+
+
+
+=========================================================== --}}
+
+
+
+@php
+
+
+
+    // Default aman jika partial dipanggil tanpa data section dari controller.
+
+
+
+    $homepageSection = $homepageSection ?? null;
+
+
+
+    $recommendedProducts = $recommendedProducts ?? collect();
+
+
+
+    // Ambil wishlist langsung dari model agar tidak bergantung pada relasi User.
+
+
+
+    $wishlistProductIds = auth()->check()
+
+
+
+        ? \App\Models\Wishlist::query()
+
+
+
+            ->where('user_id', auth()->id())
+
+
+
+            ->pluck('product_id')
+
+
+
+            ->map(fn ($id) => (int) $id)
+
+
+
+            ->all()
+
+
+
+        : [];
+
+
+
+@endphp
+
+
+
+<section class="recommended-section">
+
+
+
+    <h2 class="recommended-title">
+
+
+
+        {{ $homepageSection->title ?? 'RECOMMENDED FOR YOU' }}
+
+
+
+    </h2>
+
+
+
+    @if (!empty($homepageSection?->subtitle))
+
+
+
+        <p class="recommended-subtitle">
+
+
+
+            {{ $homepageSection->subtitle }}
+
+
+
+        </p>
+
+
+
+    @endif
+
+
+
+    <div class="recommended-slider-wrapper">
+
+
+
+        {{-- PANAH KIRI --}}
+
+
+
+        <button
+
+
+
+            class="recommended-arrow recommended-arrow-left"
+
+
+
+            type="button"
+
+
+
+            aria-label="Produk sebelumnya"
+
+
+
         >
 
-            {{-- SEARCH --}}
-            <div class="customer-search">
-
-                <i class="bi bi-search"></i>
-
-                <input
-                    type="text"
-                    name="search"
-                    value="{{ request('search') }}"
-                    placeholder="Cari nama, email, atau nomor HP..."
-                >
-
-            </div>
-
-
-            {{-- MEMBERSHIP --}}
-            <select
-                name="membership"
-                class="customer-filter-select"
-            >
-                <option value="">
-                    Semua Type
-                </option>
-
-                <option
-                    value="member"
-                    {{ request('membership') === 'member' ? 'selected' : '' }}
-                >
-                    Member
-                </option>
-
-                <option
-                    value="premium"
-                    {{ request('membership') === 'premium' ? 'selected' : '' }}
-                >
-                    Premium
-                </option>
-
-                <option
-                    value="agent"
-                    {{ request('membership') === 'agent' ? 'selected' : '' }}
-                >
-                    Agen
-                </option>
-            </select>
-
 
-            {{-- STATUS --}}
-            <select
-                name="status"
-                class="customer-filter-select"
-            >
-                <option value="">
-                    Semua Status
-                </option>
 
-                <option
-                    value="active"
-                    {{ request('status') === 'active' ? 'selected' : '' }}
-                >
-                    Aktif
-                </option>
+            <i class="fa-solid fa-chevron-left"></i>
 
-                <option
-                    value="pending"
-                    {{ request('status') === 'pending' ? 'selected' : '' }}
-                >
-                    Pending
-                </option>
-
-                <option
-                    value="expired"
-                    {{ request('status') === 'expired' ? 'selected' : '' }}
-                >
-                    Expired
-                </option>
-            </select>
-
 
-            {{-- FILTER BUTTON --}}
-            <button
-                type="submit"
-                class="customer-filter-btn"
-            >
-                <i class="bi bi-funnel me-1"></i>
-                Filter
-            </button>
 
-        </form>
-
+        </button>
 
-        {{-- =================================================
-             TABLE
-        ================================================== --}}
 
-        <div class="customers-table-wrapper">
 
-            <table class="table customers-table align-middle">
+        {{-- SLIDER PRODUK --}}
 
-                <thead>
 
-                    <tr>
 
-                        <th width="55">
-                            No
-                        </th>
+        <div class="recommended-product-slider">
 
-                        <th>
-                            Customer
-                        </th>
 
-                        <th>
-                            Email
-                        </th>
 
-                        <th>
-                            Phone
-                        </th>
+            @forelse (($recommendedProducts ?? collect()) as $product)
 
-                        <th>
-                            Type
-                        </th>
 
-                        <th>
-                            Status
-                        </th>
 
-                        <th>
-                            Bergabung
-                        </th>
+                @php
 
-                        <th width="100" class="text-center">
-                            Action
-                        </th>
 
-                    </tr>
 
-                </thead>
+                    $viewer = auth()->user();
 
 
-                <tbody>
 
-                    @forelse($customers as $customer)
+                    $isWishlisted = in_array(
 
-                        @php
 
-                            /*
-                            |--------------------------------------------------------------------------
-                            | MEMBER DATA
-                            |--------------------------------------------------------------------------
-                            */
 
-                            $member = $customer->member;
+                        (int) $product->id,
 
-                            /*
-                            |--------------------------------------------------------------------------
-                            | ACTIVE MEMBERSHIP
-                            |--------------------------------------------------------------------------
-                            */
 
-                            $activeMembership = $customer->activeMembership;
 
-                            /*
-                            |--------------------------------------------------------------------------
-                            | DEFAULT TYPE
-                            |--------------------------------------------------------------------------
-                            */
+                        $wishlistProductIds,
 
-                            $membershipType = 'member';
 
-                            /*
-                            |--------------------------------------------------------------------------
-                            | DEFAULT STATUS
-                            |--------------------------------------------------------------------------
-                            */
 
-                            $membershipStatus = 'active';
+                        true
 
-                            /*
-                            |--------------------------------------------------------------------------
-                            | Jika ada paid membership aktif
-                            |--------------------------------------------------------------------------
-                            */
 
-                            if ($activeMembership) {
 
-                                if ($activeMembership->plan === 'premium') {
-                                    $membershipType = 'premium';
-                                }
+                    );
 
-                                if ($activeMembership->plan === 'agent') {
-                                    $membershipType = 'agent';
-                                }
 
-                                $membershipStatus = $activeMembership->status ?? 'active';
 
-                            } elseif ($member) {
+                    $viewerIsAgent = $viewer && (
 
-                                /*
-                                |--------------------------------------------------------------------------
-                                | Member biasa
-                                |--------------------------------------------------------------------------
-                                */
 
-                                $membershipType =
-                                    $member->membership_type ?? 'member';
 
-                                /*
-                                |--------------------------------------------------------------------------
-                                | Status member menggunakan:
-                                | aktif / nonaktif / suspend
-                                |--------------------------------------------------------------------------
-                                */
+                        in_array(
 
-                                $membershipStatus =
-                                    $member->status ?? 'aktif';
-                            }
 
-                            /*
-                            |--------------------------------------------------------------------------
-                            | Role agent lama tetap didukung
-                            |--------------------------------------------------------------------------
-                            */
 
-                            if ($customer->role === 'agent') {
-                                $membershipType = 'agent';
-                                $membershipStatus = 'active';
-                            }
+                            strtolower((string) ($viewer->role ?? '')),
 
-                            /*
-                            |--------------------------------------------------------------------------
-                            | TYPE CLASS + LABEL
-                            |--------------------------------------------------------------------------
-                            */
 
-                            $typeClass = match ($membershipType) {
-                                'premium' => 'membership-premium',
-                                'agent' => 'membership-agent',
-                                default => 'membership-member',
-                            };
 
-                            $typeLabel = match ($membershipType) {
-                                'premium' => 'PREMIUM',
-                                'agent' => 'AGEN',
-                                default => 'MEMBER',
-                            };
+                            ['agent', 'agen'],
 
-                            /*
-                            |--------------------------------------------------------------------------
-                            | STATUS CLASS
-                            |--------------------------------------------------------------------------
-                            */
 
-                            $normalizedStatus = strtolower($membershipStatus);
 
-                            $statusClass = match ($normalizedStatus) {
-                                'active',
-                                'aktif' => 'status-active',
+                            true
 
-                                'pending' => 'status-pending',
 
-                                'expired' => 'status-expired',
 
-                                'cancelled',
-                                'nonaktif',
-                                'suspend' => 'status-cancelled',
+                        )
 
-                                default => 'status-active',
-                            };
 
-                            $statusLabel = match ($normalizedStatus) {
-                                'active',
-                                'aktif' => 'Aktif',
 
-                                'pending' => 'Pending',
+                        || (method_exists($viewer, 'isAgen') && $viewer->isAgen())
 
-                                'expired' => 'Expired',
 
-                                'cancelled' => 'Cancelled',
 
-                                'nonaktif' => 'Nonaktif',
+                        || (method_exists($viewer, 'isAgent') && $viewer->isAgent())
 
-                                'suspend' => 'Suspend',
 
-                                default => ucfirst($normalizedStatus),
-                            };
 
-                            /*
-                            |--------------------------------------------------------------------------
-                            | PHONE
-                            |--------------------------------------------------------------------------
-                            */
+                        || (
 
-                            $phone = $member?->phone;
 
-                            /*
-                            |--------------------------------------------------------------------------
-                            | JOINED DATE
-                            |--------------------------------------------------------------------------
-                            */
 
-                            $joinedDate =
-                                $member?->joined_date
-                                ?? $customer->created_at;
+                            method_exists($viewer, 'isMembershipAgent')
 
-                            /*
-                            |--------------------------------------------------------------------------
-                            | AVATAR INITIAL
-                            |--------------------------------------------------------------------------
-                            */
 
-                            $name = $customer->name ?? 'Customer';
 
-                            $nameParts = preg_split(
-                                '/\s+/',
-                                trim($name)
-                            );
+                            && $viewer->isMembershipAgent()
 
-                            $initials = '';
 
-                            foreach (array_slice($nameParts, 0, 2) as $part) {
-                                $initials .= strtoupper(
-                                    mb_substr($part, 0, 1)
-                                );
-                            }
 
-                        @endphp
+                        )
 
 
-                        <tr>
 
-                            {{-- NO --}}
-                            <td>
-                                {{ $loop->iteration + (($customers->currentPage() - 1) * $customers->perPage()) }}
-                            </td>
+                    );
 
 
-                            {{-- CUSTOMER --}}
-                            <td>
 
-                                <div class="customer-profile">
+                    $viewerIsPremium = $viewer
 
-                                    <div class="customer-avatar">
+                        && method_exists($viewer, 'isPremium')
 
-                                        @if(!empty($customer->photo))
+                        && $viewer->isPremium();
 
-                                            <img
-                                                src="{{ asset('storage/' . $customer->photo) }}"
-                                                alt="{{ $name }}"
-                                            >
 
-                                        @else
 
-                                            {{ $initials ?: 'C' }}
+                    /*
 
-                                        @endif
+                     * Harga dan stok mengikuti role tanpa fallback:
 
-                                    </div>
+                     * Akun Agen memakai agent_price per pcs x pcs_per_bag dan
 
+                     * stock_bags. Premium memakai premium_price dan stok
 
-                                    <div>
+                     * reguler. Member memakai harga final dan stok reguler.
 
-                                        <div class="customer-name">
-                                            {{ $name }}
-                                        </div>
+                     */
 
-                                        <div class="customer-role">
-                                            Customer
-                                        </div>
+                    $agentStock = $viewerIsAgent
 
-                                    </div>
+                        ? $product->agentStocks->first()
+
+                        : null;
+
+
+
+                    $agentPcsPerBag = max(1, (int) ($agentStock?->pcs_per_bag ?? 1));
+
+                    $agentStockBags = max(0, (int) ($agentStock?->stock_bags ?? 0));
+
+                    $regularStock = max(0, (int) ($product->stock ?? 0));
+
+
+
+                    if ($viewerIsAgent) {
+
+                        $agentPricePerPiece = (float) ($product->agent_price ?? 0);
+
+                        $displayPrice = $agentPricePerPiece > 0
+
+                            ? $agentPricePerPiece * $agentPcsPerBag
+
+                            : 0;
+
+                        $availableStock = $agentStockBags;
+
+                    } elseif ($viewerIsPremium) {
+
+                        $displayPrice = (float) ($product->premium_price ?? 0);
+
+                        $availableStock = $regularStock;
+
+                    } else {
+
+                        $displayPrice = method_exists($product, 'getFinalPrice')
+
+                            ? (float) $product->getFinalPrice($viewer)
+
+                            : (float) (($product->discount_price ?? 0) > 0
+
+                                ? $product->discount_price
+
+                                : ($product->price ?? 0));
+
+                        $availableStock = $regularStock;
+
+                    }
+
+
+
+                    $isAvailable = $displayPrice > 0 && $availableStock > 0;
+                    $stockUnitLabel = $viewerIsAgent ? 'karung' : 'pcs';
+
+
+
+                    $productImage = $product->image
+
+
+
+                        ? asset('storage/' . $product->image)
+
+
+
+                        : null;
+
+
+
+                @endphp
+
+
+
+                <article class="recommended-product-card">
+
+
+
+                    {{-- FOTO PRODUK --}}
+
+
+
+                    <div class="recommended-product-image">
+
+
+
+                        <a
+
+
+
+                            href="{{ route('product.detail', $product->slug) }}"
+
+
+
+                            class="recommended-image-link"
+
+
+
+                            aria-label="Lihat {{ $product->name }}"
+
+
+
+                        >
+
+
+
+                            @if ($productImage)
+
+
+
+                                <img
+
+
+
+                                    src="{{ $productImage }}"
+
+
+
+                                    alt="{{ $product->name }}"
+
+
+
+                                    loading="lazy"
+
+
+
+                                >
+
+
+
+                            @else
+
+
+
+                                <div class="recommended-no-image">
+
+
+
+                                    <i class="fa-solid fa-image"></i>
+
+
 
                                 </div>
 
-                            </td>
 
 
-                            {{-- EMAIL --}}
-                            <td>
-
-                                <span class="customer-email">
-                                    {{ $customer->email ?? '-' }}
-                                </span>
-
-                            </td>
+                            @endif
 
 
-                            {{-- PHONE --}}
-                            <td>
 
-                                @if($phone)
-
-                                    <span class="customer-phone">
-                                        {{ $phone }}
-                                    </span>
-
-                                @else
-
-                                    <span class="text-muted">
-                                        -
-                                    </span>
-
-                                @endif
-
-                            </td>
+                        </a>
 
 
-                            {{-- TYPE --}}
-                            <td>
 
-                                <span class="membership-badge {{ $typeClass }}">
-
-                                    @if($membershipType === 'premium')
-
-                                        <i class="bi bi-star-fill"></i>
-
-                                    @elseif($membershipType === 'agent')
-
-                                        <i class="bi bi-award-fill"></i>
-
-                                    @else
-
-                                        <i class="bi bi-person-fill"></i>
-
-                                    @endif
-
-                                    {{ $typeLabel }}
-
-                                </span>
-
-                            </td>
+                        {{-- BADGE FEATURED --}}
 
 
-                            {{-- STATUS --}}
-                            <td>
 
-                                <span class="status-badge {{ $statusClass }}">
-
-                                    <span class="status-dot"></span>
-
-                                    {{ $statusLabel }}
-
-                                </span>
-
-                            </td>
+                        @if ($product->featured)
 
 
-                            {{-- JOINED --}}
-                            <td>
 
-                                <span class="customer-date">
-
-                                    @if($joinedDate)
-
-                                        {{ \Carbon\Carbon::parse($joinedDate)->format('d M Y') }}
-
-                                    @else
-
-                                        -
-
-                                    @endif
-
-                                </span>
-
-                            </td>
+                            <span class="recommended-badge">
 
 
-                            {{-- ACTION --}}
-                            <td class="text-center">
 
-                                @if(Route::has('admin.customers.show'))
+                                FEATURED
 
-                                    <a
-                                        href="{{ route('admin.customers.show', $customer->id) }}"
-                                        class="detail-btn"
-                                    >
-                                        <i class="bi bi-eye"></i>
-                                        Detail
-                                    </a>
 
-                                @else
 
-                                    <span class="text-muted">
-                                        -
-                                    </span>
+                            </span>
 
-                                @endif
 
-                            </td>
 
-                        </tr>
+                        @endif
 
-                    @empty
 
-                        <tr>
 
-                            <td
-                                colspan="8"
-                                class="empty-customers"
+                        {{-- WISHLIST --}}
+
+
+
+                        @auth
+
+
+
+                            <form
+
+
+
+                                action="{{ route('wishlist.toggle', $product->slug) }}"
+
+
+
+                                method="POST"
+
+
+
+                                class="recommended-wishlist-form"
+
+
+
                             >
 
-                                <i class="bi bi-people"></i>
 
-                                <h6 class="fw-semibold">
-                                    Belum ada customer
-                                </h6>
 
-                                <small>
-                                    Data pelanggan akan muncul di sini.
+                                @csrf
+
+
+
+                                <button
+
+
+
+                                    type="submit"
+
+
+
+                                    class="recommended-wishlist-button {{ $isWishlisted ? 'is-active' : '' }}"
+
+
+
+                                    aria-label="{{ $isWishlisted ? 'Hapus dari wishlist' : 'Tambah ke wishlist' }}"
+
+
+
+                                    title="Wishlist"
+
+
+
+                                >
+
+
+
+                                    <i class="{{ $isWishlisted ? 'fa-solid' : 'fa-regular' }} fa-heart"></i>
+
+
+
+                                </button>
+
+
+
+                            </form>
+
+
+
+                        @else
+
+
+
+                            <a
+
+
+
+                                href="{{ route('login') }}"
+
+
+
+                                class="recommended-wishlist-button"
+
+
+
+                                aria-label="Login untuk wishlist"
+
+
+
+                                title="Login untuk wishlist"
+
+
+
+                            >
+
+
+
+                                <i class="fa-regular fa-heart"></i>
+
+
+
+                            </a>
+
+
+
+                        @endauth
+
+
+
+                    </div>
+
+
+
+                    {{-- INFORMASI PRODUK --}}
+
+
+
+                    <div class="recommended-product-info">
+
+
+
+                        <h6 class="recommended-brand">
+
+
+
+                            IBEX RAINWEAR
+
+
+
+                        </h6>
+
+
+
+                        <a
+
+
+
+                            href="{{ route('product.detail', $product->slug) }}"
+
+
+
+                            class="recommended-product-name"
+
+
+
+                        >
+
+
+
+                            {{ $product->name }}
+
+
+
+                        </a>
+
+
+
+                        {{-- HARGA PRODUK --}}
+
+
+
+                        <div class="recommended-price">
+
+
+
+                            @if ($viewerIsAgent)
+
+
+
+                                <small class="recommended-price-label">
+
+
+
+                                    Harga Mitra / karung
+
+
+
                                 </small>
 
-                            </td>
 
-                        </tr>
 
-                    @endforelse
+                            @elseif ($viewerIsPremium)
 
-                </tbody>
 
-            </table>
+
+                                <small class="recommended-price-label">
+
+
+
+                                    Harga Premium
+
+
+
+                                </small>
+
+
+
+                            @elseif ($viewer)
+
+
+
+                                <small class="recommended-price-label">
+
+
+
+                                    Harga Anda
+
+
+
+                                </small>
+
+
+
+                            @endif
+
+                            @if ($isAvailable)
+
+                                <span class="recommended-price-value">
+
+                                    Rp {{ number_format($displayPrice, 0, ',', '.') }}
+
+                                </span>
+
+                            @else
+
+                                <span class="recommended-price-value text-danger">Stok Habis</span>
+
+                            @endif
+
+
+
+                        </div>
+
+
+
+                        {{-- INFORMASI HARGA KHUSUS PREMIUM --}}
+
+
+
+                        @if (!$viewerIsAgent && !$viewerIsPremium)
+
+
+
+                            @php
+
+
+
+                                $premiumPrice = (float) ($product->premium_price ?? 0);
+
+
+
+$premiumPriceFormatted = number_format(
+
+
+
+                                    $premiumPrice,
+
+
+
+                                    0,
+
+
+
+                                    ',',
+
+
+
+                                    '.'
+
+
+
+                                );
+
+
+
+                                $premiumPriceMasked = preg_replace(
+
+
+
+                                    '/(?<=\d)\d/',
+
+
+
+                                    'x',
+
+
+
+                                    $premiumPriceFormatted
+
+
+
+                                );
+
+
+
+                            @endphp
+
+                            @if ($premiumPrice > 0)
+
+                                <div class="recommended-member-info">
+
+                                    <span class="recommended-member-label">
+
+                                        👑 Lebih murah untuk Member Premium
+
+                                    </span>
+
+                                    <span class="recommended-member-price">
+
+                                        Harga Premium mulai Rp {{ $premiumPriceMasked }}
+
+                                    </span>
+
+                                </div>
+
+                            @endif
+
+
+
+                        @endif
+
+
+
+                        {{-- INFORMASI STOK --}}
+
+                        <div class="recommended-product-meta">
+                            <span>
+                                <i class="fa-solid fa-box"></i>
+                                {{ $availableStock > 0 ? 'Tersedia' : 'Habis' }}
+                            </span>
+                            <span>
+                                <i class="fa-regular fa-circle-check"></i>
+                                Original
+                            </span>
+                        </div>
+
+                        {{-- TOMBOL DETAIL DAN KERANJANG --}}
+
+
+
+                        <div class="recommended-product-actions">
+
+
+
+                            <a
+
+
+
+                                href="{{ route('product.detail', $product->slug) }}"
+
+
+
+                                class="recommended-detail-button"
+
+
+
+                            >
+
+
+
+                                Lihat Detail
+
+
+
+                            </a>
+
+
+
+                            @auth
+
+
+
+                                @if ($isAvailable)
+
+
+
+                                    <form
+
+
+
+                                        action="{{ route('cart.add', $product->slug) }}"
+
+
+
+                                        method="POST"
+
+
+
+                                        class="recommended-cart-form"
+
+
+
+                                    >
+
+
+
+                                        @csrf
+
+
+
+                                        <input
+
+
+
+                                            type="hidden"
+
+
+
+                                            name="quantity"
+
+
+
+                                            value="1"
+
+
+
+                                        >
+
+
+
+                                        <button
+
+
+
+                                            type="submit"
+
+
+
+                                            class="recommended-cart-button"
+
+
+
+                                            title="Tambah ke keranjang"
+
+
+
+                                            aria-label="Tambah {{ $product->name }} ke keranjang"
+
+
+
+                                        >
+
+
+
+                                            <i class="fa-solid fa-cart-shopping"></i>
+
+
+
+                                        </button>
+
+
+
+                                    </form>
+
+
+
+                                @else
+
+
+
+                                    <button
+
+
+
+                                        type="button"
+
+
+
+                                        class="recommended-cart-button is-disabled"
+
+
+
+                                        disabled
+
+
+
+                                        title="Stok habis"
+
+
+
+                                        aria-label="Stok habis"
+
+
+
+                                    >
+
+
+
+                                        <i class="fa-solid fa-cart-shopping"></i>
+
+
+
+                                    </button>
+
+
+
+                                @endif
+
+
+
+                            @else
+
+
+
+                                <a
+
+
+
+                                    href="{{ route('login', ['redirect' => url()->current()]) }}"
+
+
+
+                                    class="recommended-cart-button"
+
+
+
+                                    title="Login untuk membeli"
+
+
+
+                                    aria-label="Login untuk membeli"
+
+
+
+                                >
+
+
+
+                                    <i class="fa-solid fa-cart-shopping"></i>
+
+
+
+                                </a>
+
+
+
+                            @endauth
+
+
+
+                        </div>
+
+
+
+                    </div>
+
+
+
+                </article>
+
+
+
+            @empty
+
+
+
+                <div class="recommended-empty">
+
+
+
+                    <p>Belum ada produk rekomendasi.</p>
+
+
+
+                </div>
+
+
+
+            @endforelse
+
+
 
         </div>
 
 
-        {{-- =================================================
-             PAGINATION
-        ================================================== --}}
 
-        @if($customers->hasPages())
+        {{-- PANAH KANAN --}}
 
-            <div class="customers-pagination">
 
-                {{ $customers->withQueryString()->links() }}
 
-            </div>
+        <button
 
-        @endif
+
+
+            class="recommended-arrow recommended-arrow-right"
+
+
+
+            type="button"
+
+
+
+            aria-label="Produk berikutnya"
+
+
+
+        >
+
+
+
+            <i class="fa-solid fa-chevron-right"></i>
+
+
+
+        </button>
+
+
 
     </div>
 
-</div>
 
-@endsection
+
+</section>
+
+
+
+<style>
+
+
+
+/* RECOMMENDED — DASAR */
+
+
+
+.recommended-section {
+
+
+
+    width: 100%;
+
+
+
+    margin: 80px 0;
+
+
+
+    padding: 70px 0;
+
+
+
+    overflow: hidden;
+
+
+
+    background: #fff;
+
+
+
+    color: #111;
+
+
+
+    box-sizing: border-box;
+
+
+
+}
+
+
+
+.recommended-section *,
+
+
+
+.recommended-section *::before,
+
+
+
+.recommended-section *::after {
+
+
+
+    box-sizing: border-box;
+
+
+
+}
+
+
+
+/* JUDUL — DISELARASKAN DENGAN NEW ARRIVALS */
+
+
+
+.recommended-title {
+
+
+
+    margin: 0 0 38px !important;
+
+
+
+    padding: 0 20px;
+
+
+
+    text-align: center !important;
+
+
+
+    font-family: 'Montserrat', Arial, Helvetica, sans-serif !important;
+
+
+
+    font-size: 32px !important;
+
+
+
+    font-weight: 700 !important;
+
+
+
+    letter-spacing: 0.4px !important;
+
+
+
+    line-height: 1.25 !important;
+
+
+
+    color: #111 !important;
+
+
+
+    text-transform: uppercase !important;
+
+
+
+}
+
+
+
+.recommended-subtitle {
+
+
+
+    margin: -20px 0 38px;
+
+
+
+    padding: 0 20px;
+
+
+
+    color: #777;
+
+
+
+    font-size: 14px;
+
+
+
+    line-height: 1.6;
+
+
+
+    text-align: center;
+
+
+
+}
+
+
+
+/* SLIDER */
+
+
+
+.recommended-slider-wrapper {
+
+
+
+    position: relative;
+
+
+
+    width: 100%;
+
+
+
+    max-width: 1500px;
+
+
+
+    margin: 0 auto;
+
+
+
+    padding: 0 55px;
+
+
+
+}
+
+
+
+.recommended-product-slider {
+
+
+
+    display: flex;
+
+
+
+    align-items: stretch;
+
+
+
+    gap: 24px;
+
+
+
+    width: 100%;
+
+
+
+    overflow-x: auto;
+
+
+
+    overflow-y: hidden;
+
+
+
+    padding: 0;
+
+
+
+    scroll-behavior: smooth;
+
+
+
+    scroll-snap-type: x mandatory;
+
+
+
+    scrollbar-width: none;
+
+
+
+    -ms-overflow-style: none;
+
+
+
+}
+
+
+
+.recommended-product-slider::-webkit-scrollbar {
+
+
+
+    display: none;
+
+
+
+}
+
+
+
+/* KARTU PRODUK */
+
+
+
+.recommended-product-card {
+
+
+
+    position: relative;
+
+
+
+    display: flex;
+
+
+
+    flex: 0 0 calc((100% - 72px) / 4);
+
+
+
+    flex-direction: column;
+
+
+
+    width: calc((100% - 72px) / 4);
+
+
+
+    min-width: 0;
+
+
+
+    max-width: none;
+
+
+
+    margin: 0;
+
+
+
+    padding: 0;
+
+
+
+    background: #fff;
+
+
+
+    scroll-snap-align: start;
+
+
+
+    text-align: left;
+
+
+
+}
+
+
+
+/* GAMBAR PRODUK */
+
+
+
+.recommended-product-image {
+
+
+
+    position: relative;
+
+
+
+    width: 100%;
+
+
+
+    height: 390px;
+
+
+
+    flex: 0 0 auto;
+
+
+
+    overflow: hidden;
+
+
+
+    background: #f7f7f7;
+
+
+
+}
+
+
+
+.recommended-image-link {
+
+
+
+    display: block;
+
+
+
+    width: 100%;
+
+
+
+    height: 100%;
+
+
+
+    text-decoration: none;
+
+
+
+}
+
+
+
+.recommended-product-image img {
+
+
+
+    display: block;
+
+
+
+    width: 100%;
+
+
+
+    height: 100%;
+
+
+
+    object-fit: contain;
+
+
+
+    object-position: center;
+
+
+
+    background: #f7f7f7;
+
+
+
+    transition: transform .35s ease;
+
+
+
+}
+
+
+
+.recommended-product-card:hover .recommended-product-image img {
+
+
+
+    transform: scale(1.025);
+
+
+
+}
+
+
+
+.recommended-no-image {
+
+
+
+    display: flex;
+
+
+
+    align-items: center;
+
+
+
+    justify-content: center;
+
+
+
+    width: 100%;
+
+
+
+    height: 100%;
+
+
+
+    color: #aaa;
+
+
+
+    font-size: 32px;
+
+
+
+}
+
+
+
+/* BADGE FEATURED */
+
+
+
+.recommended-badge {
+
+
+
+    position: absolute;
+
+
+
+    top: 12px;
+
+
+
+    left: 12px;
+
+
+
+    z-index: 5;
+
+
+
+    display: inline-flex;
+
+
+
+    align-items: center;
+
+
+
+    justify-content: center;
+
+
+
+    min-width: 48px;
+
+
+
+    height: 25px;
+
+
+
+    padding: 0 9px;
+
+
+
+    background: #111;
+
+
+
+    color: #fff;
+
+
+
+    font-size: 9px;
+
+
+
+    font-weight: 700;
+
+
+
+    letter-spacing: .8px;
+
+
+
+    line-height: 1;
+
+
+
+    text-transform: uppercase;
+
+
+
+}
+
+
+
+/* WISHLIST */
+
+
+
+.recommended-wishlist-form {
+
+
+
+    position: absolute;
+
+
+
+    top: 12px;
+
+
+
+    right: 12px;
+
+
+
+    z-index: 6;
+
+
+
+    margin: 0;
+
+
+
+}
+
+
+
+.recommended-wishlist-button {
+
+
+
+    display: flex;
+
+
+
+    align-items: center;
+
+
+
+    justify-content: center;
+
+
+
+    width: 36px;
+
+
+
+    height: 36px;
+
+
+
+    padding: 0;
+
+
+
+    border: 1px solid #ddd;
+
+
+
+    border-radius: 50%;
+
+
+
+    background: rgba(255, 255, 255, .96);
+
+
+
+    color: #222;
+
+
+
+    font-size: 15px;
+
+
+
+    text-decoration: none;
+
+
+
+    cursor: pointer;
+
+
+
+    transition: .2s ease;
+
+
+
+}
+
+
+
+.recommended-wishlist-button:hover {
+
+
+
+    border-color: #d8232a;
+
+
+
+    background: #fff;
+
+
+
+    color: #d8232a;
+
+
+
+}
+
+
+
+.recommended-wishlist-button.is-active,
+
+
+
+.recommended-wishlist-button.is-active i {
+
+
+
+    color: #d8232a;
+
+
+
+}
+
+
+
+.recommended-wishlist-button.is-active {
+
+
+
+    border-color: #d8232a;
+
+
+
+    background: #fff;
+
+
+
+}
+
+
+
+/* INFORMASI PRODUK */
+
+
+
+.recommended-product-info {
+
+
+
+    display: flex;
+
+
+
+    flex: 0 0 auto;
+
+
+
+    flex-direction: column;
+
+
+
+    align-items: flex-start;
+
+
+
+    width: 100%;
+
+
+
+    min-height: 0;
+
+
+
+    padding: 15px 0 0;
+
+
+
+}
+
+
+
+.recommended-brand {
+
+
+
+    margin: 0 0 7px;
+
+
+
+    color: #999;
+
+
+
+    font-size: 9px;
+
+
+
+    font-weight: 500;
+
+
+
+    letter-spacing: 1.2px;
+
+
+
+    text-transform: uppercase;
+
+
+
+}
+
+
+
+.recommended-product-name {
+
+
+
+    display: -webkit-box;
+
+
+
+    width: 100%;
+
+
+
+    min-height: 36px;
+
+
+
+    margin: 0 0 12px;
+
+
+
+    overflow: hidden;
+
+
+
+    color: #111;
+
+
+
+    font-size: 12px;
+
+
+
+    font-weight: 500;
+
+
+
+    line-height: 1.5;
+
+
+
+    text-decoration: none;
+
+
+
+    -webkit-box-orient: vertical;
+
+
+
+    -webkit-line-clamp: 2;
+
+
+
+}
+
+
+
+.recommended-product-name:hover {
+
+
+
+    color: #b00000;
+
+
+
+}
+
+
+
+/* HARGA */
+
+
+
+.recommended-price {
+
+
+
+    display: flex;
+
+
+
+    flex-direction: column;
+
+
+
+    align-items: flex-start;
+
+
+
+    gap: 3px;
+
+
+
+    width: 100%;
+
+
+
+    margin-top: 8px;
+
+
+
+    color: #111;
+
+
+
+}
+
+
+
+.recommended-price-label {
+
+
+
+    display: block;
+
+
+
+    color: #777;
+
+
+
+    font-size: 9px;
+
+
+
+    font-weight: 600;
+
+
+
+}
+
+
+
+.recommended-price-value {
+
+
+
+    display: block;
+
+
+
+    color: #111;
+
+
+
+    font-size: 13px;
+
+
+
+    font-weight: 700;
+
+
+
+    line-height: 1.5;
+
+
+
+}
+
+
+
+/* INFORMASI MEMBER PREMIUM */
+
+
+
+.recommended-member-info {
+
+
+
+    display: flex;
+
+
+
+    flex-direction: column;
+
+
+
+    gap: 4px;
+
+
+
+    width: 100%;
+
+
+
+    margin-top: 10px;
+
+
+
+    padding: 9px 10px;
+
+
+
+    border: 1px solid #e8e8e8;
+
+
+
+    background: #fafafa;
+
+
+
+    font-size: 9px;
+
+
+
+    line-height: 1.5;
+
+
+
+}
+
+
+
+.recommended-member-label {
+
+
+
+    color: #555;
+
+
+
+}
+
+
+
+.recommended-member-price {
+
+
+
+    color: #b00000;
+
+
+
+    font-weight: 600;
+
+
+
+}
+
+
+
+/* TOMBOL DETAIL DAN KERANJANG */
+
+
+
+.recommended-product-actions {
+
+
+
+    display: flex;
+
+
+
+    align-items: stretch;
+
+
+
+    gap: 8px;
+
+
+
+    width: 100%;
+
+
+
+    margin-top: 14px;
+
+
+
+}
+
+
+
+.recommended-detail-button {
+
+
+
+    display: inline-flex;
+
+
+
+    flex: 1 1 auto;
+
+
+
+    align-items: center;
+
+
+
+    justify-content: center;
+
+
+
+    min-height: 38px;
+
+
+
+    padding: 8px 12px;
+
+
+
+    border: 1px solid #222;
+
+
+
+    background: #fff;
+
+
+
+    color: #222;
+
+
+
+    font-size: 11px;
+
+
+
+    font-weight: 600;
+
+
+
+    text-align: center;
+
+
+
+    text-decoration: none;
+
+
+
+    transition: **background** .2s ease, color .2s ease, border-color .2s ease;
+
+
+
+}
+
+
+
+.recommended-detail-button:hover {
+
+
+
+    border-color: #d8232a;
+
+
+
+    background: #d8232a;
+
+
+
+    color: #fff;
+
+
+
+}
+
+
+
+.recommended-cart-form {
+
+
+
+    display: flex;
+
+
+
+    flex: 0 0 auto;
+
+
+
+    margin: 0;
+
+
+
+}
+
+
+
+.recommended-cart-button {
+
+
+
+    display: inline-flex;
+
+
+
+    align-items: center;
+
+
+
+    justify-content: center;
+
+
+
+    width: 40px;
+
+
+
+    min-width: 40px;
+
+
+
+    min-height: 38px;
+
+
+
+    padding: 0;
+
+
+
+    border: 1px solid #d8232a;
+
+
+
+    background: #d8232a;
+
+
+
+    color: #fff;
+
+
+
+    font-size: 14px;
+
+
+
+    text-decoration: none;
+
+
+
+    cursor: pointer;
+
+
+
+    transition: **background** .2s ease, color .2s ease;
+
+
+
+}
+
+
+
+.recommended-cart-button:hover {
+
+
+
+    background: #b91c22;
+
+
+
+    color: #fff;
+
+
+
+}
+
+
+
+.recommended-cart-button.is-disabled,
+
+
+
+.recommended-cart-button:disabled {
+
+
+
+    border-color: #ccc;
+
+
+
+    background: #e5e5e5;
+
+
+
+    color: #888;
+
+
+
+    cursor: not-allowed;
+
+
+
+}
+
+
+
+/* PANAH SLIDER */
+
+
+
+.recommended-arrow {
+
+
+
+    position: absolute;
+
+
+
+    top: 195px;
+
+
+
+    z-index: 10;
+
+
+
+    display: flex;
+
+
+
+    align-items: center;
+
+
+
+    justify-content: center;
+
+
+
+    width: 44px;
+
+
+
+    height: 44px;
+
+
+
+    padding: 0;
+
+
+
+    border: 1px solid #d5d5d5;
+
+
+
+    border-radius: 50%;
+
+
+
+    background: #fff;
+
+
+
+    color: #111;
+
+
+
+    font-size: 20px;
+
+
+
+    line-height: 1;
+
+
+
+    cursor: pointer;
+
+
+
+    transform: translateY(-50%);
+
+
+
+    transition: .2s ease;
+
+
+
+}
+
+
+
+.recommended-arrow:hover {
+
+
+
+    border-color: #111;
+
+
+
+    background: #111;
+
+
+
+    color: #fff;
+
+
+
+}
+
+
+
+.recommended-arrow-left {
+
+
+
+    left: 7px;
+
+
+
+}
+
+
+
+.recommended-arrow-right {
+
+
+
+    right: 7px;
+
+
+
+}
+
+
+
+/* KOSONG */
+
+
+
+.recommended-empty {
+
+
+
+    width: 100%;
+
+
+
+    padding: 50px 20px;
+
+
+
+    color: #888;
+
+
+
+    text-align: center;
+
+
+
+}
+
+
+
+/* TABLET BESAR */
+
+
+
+@media (max-width: 1200px) {
+
+
+
+    .recommended-slider-wrapper {
+
+
+
+        padding: 0 48px;
+
+
+
+    }
+
+
+
+    .recommended-product-slider {
+
+
+
+        gap: 20px;
+
+
+
+    }
+
+
+
+    .recommended-product-card {
+
+
+
+        flex-basis: calc((100% - 60px) / 4);
+
+
+
+        width: calc((100% - 60px) / 4);
+
+
+
+    }
+
+
+
+    .recommended-product-image {
+
+
+
+        height: 330px;
+
+
+
+    }
+
+
+
+    .recommended-arrow {
+
+
+
+        top: 165px;
+
+
+
+    }
+
+
+
+}
+
+
+
+/* TABLET */
+
+
+
+@media (max-width: 992px) {
+
+
+
+    .recommended-section {
+
+
+
+        margin: 60px 0;
+
+
+
+        padding: 65px 0 60px;
+
+
+
+    }
+
+
+
+    .recommended-title {
+
+
+
+        margin-bottom: 35px;
+
+
+
+        font-size: 30px !important;
+
+
+
+    }
+
+
+
+    .recommended-slider-wrapper {
+
+
+
+        padding: 0 45px;
+
+
+
+    }
+
+
+
+    .recommended-product-slider {
+
+
+
+        gap: 18px;
+
+
+
+    }
+
+
+
+    .recommended-product-card {
+
+
+
+        flex-basis: calc((100% - 36px) / 3);
+
+
+
+        width: calc((100% - 36px) / 3);
+
+
+
+    }
+
+
+
+    .recommended-product-image {
+
+
+
+        height: 300px;
+
+
+
+    }
+
+
+
+    .recommended-arrow {
+
+
+
+        top: 150px;
+
+
+
+        width: 40px;
+
+
+
+        height: 40px;
+
+
+
+        font-size: 18px;
+
+
+
+    }
+
+
+
+}
+
+
+
+/* MOBILE */
+
+
+
+@media (max-width: 700px) {
+
+
+
+    .recommended-section {
+
+
+
+        margin: 45px 0;
+
+
+
+        padding: 55px 0 50px;
+
+
+
+    }
+
+
+
+    .recommended-title {
+
+
+
+        margin-bottom: 28px;
+
+
+
+        font-size: 27px !important;
+
+
+
+        letter-spacing: 0.4px !important;
+
+
+
+    }
+
+
+
+    .recommended-slider-wrapper {
+
+
+
+        padding: 0 28px;
+
+
+
+    }
+
+
+
+    .recommended-product-slider {
+
+
+
+        gap: 16px;
+
+
+
+    }
+
+
+
+    .recommended-product-card {
+
+
+
+        flex: 0 0 calc((100% - 16px) / 2);
+
+
+
+        width: calc((100% - 16px) / 2);
+
+
+
+    }
+
+
+
+    .recommended-product-image {
+
+
+
+        height: 280px;
+
+
+
+    }
+
+
+
+    .recommended-arrow {
+
+
+
+        top: 140px;
+
+
+
+        width: 38px;
+
+
+
+        height: 38px;
+
+
+
+        font-size: 16px;
+
+
+
+    }
+
+
+
+    .recommended-arrow-left {
+
+
+
+        left: 5px;
+
+
+
+    }
+
+
+
+    .recommended-arrow-right {
+
+
+
+        right: 5px;
+
+
+
+    }
+
+
+
+    .recommended-wishlist-button {
+
+
+
+        width: 32px;
+
+
+
+        height: 32px;
+
+
+
+        font-size: 14px;
+
+
+
+    }
+
+
+
+    .recommended-badge {
+
+
+
+        top: 7px;
+
+
+
+        left: 7px;
+
+
+
+        padding: 5px 7px;
+
+
+
+        font-size: 8px;
+
+
+
+    }
+
+
+
+    .recommended-product-name {
+
+
+
+        font-size: 11px;
+
+
+
+    }
+
+
+
+    .recommended-price-value {
+
+
+
+        font-size: 12px;
+
+
+
+    }
+
+
+
+}
+
+
+
+/* MOBILE KECIL */
+
+
+
+@media (max-width: 480px) {
+
+
+
+    .recommended-title {
+
+
+
+        font-size: 24px !important;
+
+
+
+    }
+
+
+
+    .recommended-slider-wrapper {
+
+
+
+        padding: 0 28px;
+
+
+
+    }
+
+
+
+    .recommended-product-slider {
+
+
+
+        gap: 14px;
+
+
+
+    }
+
+
+
+    .recommended-product-card {
+
+
+
+        flex: 0 0 100%;
+
+
+
+        width: 100%;
+
+
+
+    }
+
+
+
+    .recommended-product-image {
+
+
+
+        height: 360px;
+
+
+
+    }
+
+
+
+    .recommended-arrow {
+
+
+
+        top: 180px;
+
+
+
+    }
+
+
+
+}
+
+
+
+
+/* HOMEPAGE ONLY — samakan dimensi Recommended dengan New Arrivals */
+.recommended-product-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #e7e7e7;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 3px 14px rgba(0, 0, 0, .055);
+}
+
+.recommended-product-image {
+    height: 390px;
+    flex: 0 0 390px;
+}
+
+.recommended-product-info {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 245px;
+    padding: 15px 14px 14px;
+}
+
+.recommended-product-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0 0 12px;
+    color: #777;
+    font-size: 8px;
+}
+
+.recommended-product-meta span {
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.recommended-product-meta i {
+    margin-right: 3px;
+    font-size: 8px;
+}
+
+.recommended-product-actions {
+    margin-top: auto;
+}
+
+@media (max-width: 1200px) {
+    .recommended-product-image { height: 330px; flex-basis: 330px; }
+}
+
+@media (max-width: 992px) {
+    .recommended-product-image { height: 300px; flex-basis: 300px; }
+}
+
+@media (max-width: 700px) {
+    .recommended-product-image { height: 280px; flex-basis: 280px; }
+    .recommended-product-info { min-height: 225px; }
+}
+
+@media (max-width: 480px) {
+    .recommended-product-image { height: 360px; flex-basis: 360px; }
+    .recommended-product-info { min-height: 215px; }
+}
+
+
+
+/* HOMEPAGE ONLY — Recommended mengikuti standar kartu New Arrivals */
+.recommended-section .recommended-product-card {
+    display: flex !important;
+    flex: 0 0 calc((100% - 72px) / 4) !important;
+    flex-direction: column !important;
+    width: calc((100% - 72px) / 4) !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border: 1px solid #e7e7e7 !important;
+    border-radius: 12px !important;
+    background: #fff !important;
+    box-shadow: 0 3px 14px rgba(0, 0, 0, .055) !important;
+    box-sizing: border-box !important;
+}
+
+.recommended-section .recommended-product-image {
+    flex: 0 0 390px !important;
+    width: 100% !important;
+    height: 390px !important;
+    overflow: hidden !important;
+    background: #f7f7f7 !important;
+}
+
+.recommended-section .recommended-product-image img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    object-position: center !important;
+}
+
+.recommended-section .recommended-product-info {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: column !important;
+    min-height: 245px !important;
+    padding: 15px 14px 14px !important;
+    box-sizing: border-box !important;
+}
+
+.recommended-section .recommended-brand {
+    margin: 0 0 6px !important;
+    color: #999 !important;
+    font-size: 9px !important;
+    font-weight: 600 !important;
+    letter-spacing: 1.2px !important;
+    line-height: 1.4 !important;
+}
+
+.recommended-section .recommended-product-name {
+    display: block !important;
+    min-height: 38px !important;
+    margin: 0 0 7px !important;
+    color: #111 !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    line-height: 1.45 !important;
+}
+
+.recommended-section .recommended-price {
+    margin: 0 0 10px !important;
+    color: #111 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+}
+
+.recommended-section .recommended-price-label {
+    display: block !important;
+    margin-bottom: 3px !important;
+    color: #777 !important;
+    font-size: 8px !important;
+}
+
+.recommended-section .recommended-member-info {
+    width: 100% !important;
+    min-height: 42px !important;
+    margin: 0 0 10px !important;
+    padding: 8px 10px !important;
+    border: 1px solid #ededed !important;
+    background: #fafafa !important;
+    font-size: 8px !important;
+    line-height: 1.45 !important;
+    box-sizing: border-box !important;
+}
+
+.recommended-section .recommended-product-meta {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin: 0 0 12px !important;
+    color: #777 !important;
+    font-size: 8px !important;
+}
+
+.recommended-section .recommended-product-meta span {
+    min-width: 0 !important;
+    white-space: nowrap !important;
+}
+
+.recommended-section .recommended-product-actions {
+    display: flex !important;
+    align-items: stretch !important;
+    gap: 7px !important;
+    margin-top: auto !important;
+}
+
+@media (max-width: 1200px) {
+    .recommended-section .recommended-product-image { flex-basis: 330px !important; height: 330px !important; }
+}
+@media (max-width: 992px) {
+    .recommended-section .recommended-product-card { flex-basis: calc((100% - 24px) / 2) !important; width: calc((100% - 24px) / 2) !important; }
+    .recommended-section .recommended-product-image { flex-basis: 300px !important; height: 300px !important; }
+}
+@media (max-width: 700px) {
+    .recommended-section .recommended-product-image { flex-basis: 280px !important; height: 280px !important; }
+    .recommended-section .recommended-product-info { min-height: 225px !important; }
+}
+@media (max-width: 480px) {
+    .recommended-section .recommended-product-card { flex-basis: 100% !important; width: 100% !important; }
+    .recommended-section .recommended-product-image { flex-basis: 360px !important; height: 360px !important; }
+    .recommended-section .recommended-product-info { min-height: 215px !important; }
+}
+
+</style>
+
+
+
+<script>
+
+
+
+document.addEventListener('DOMContentLoaded', function () {
+
+
+
+    document.querySelectorAll('.recommended-slider-wrapper').forEach(function (wrapper) {
+
+
+
+        const slider = wrapper.querySelector('.recommended-product-slider');
+
+
+
+        const leftButton = wrapper.querySelector('.recommended-arrow-left');
+
+
+
+        const rightButton = wrapper.querySelector('.recommended-arrow-right');
+
+
+
+        if (!slider || !leftButton || !rightButton) {
+
+
+
+            return;
+
+
+
+        }
+
+
+
+        leftButton.addEventListener('click', function () {
+
+
+
+            slider.scrollBy({
+
+
+
+                left: -slider.clientWidth * 0.8,
+
+
+
+                behavior: 'smooth'
+
+
+
+            });
+
+
+
+        });
+
+
+
+        rightButton.addEventListener('click', function () {
+
+
+
+            slider.scrollBy({
+
+
+
+                left: slider.clientWidth * 0.8,
+
+
+
+                behavior: 'smooth'
+
+
+
+            });
+
+
+
+        });
+
+
+
+    });
+
+
+
+});
+
+
+
+</script>

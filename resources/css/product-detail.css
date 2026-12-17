@@ -1,14 +1,19 @@
 /* =========================================================
+
    IBEX RAINWEAR
+
    PRODUCT DETAIL
+
 ========================================================= */
 
-
 /* =========================================================
+
    PAGE
+
 ========================================================= */
 
 .product-detail-page {
+
     max-width: 1250px;
 
     margin: 0 auto;
@@ -16,125 +21,137 @@
     padding: 45px 30px 80px;
 
     font-family: Arial, sans-serif;
+
 }
 
-
 /* =========================================================
+
    MAIN PRODUCT
+
 ========================================================= */
 
 .product-detail {
+
     display: grid;
 
     grid-template-columns: 52% 48%;
 
     gap: 50px;
+
 }
 
-
 /* =========================================================
+
    PRODUCT GALLERY
+
 ========================================================= */
 
 .product-gallery {
+
     display: flex;
 
     gap: 15px;
 
     min-width: 0;
+
 }
 
-
 /* =========================================================
+
    THUMBNAILS
+
 ========================================================= */
 
 .product-thumbnails {
-    width: 85px;
-
+width: 85px;
     display: flex;
-
     flex-direction: column;
-
     gap: 12px;
-
     flex-shrink: 0;
 }
 
 .product-thumb {
-    width: 80px;
+width: 80px;
     height: 80px;
-
+    min-width: 80px;
+    min-height: 80px;
+    box-sizing: border-box;
     border: 1px solid #ddd;
-
     padding: 4px;
-
     cursor: pointer;
-
     background: #fff;
-
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
     transition: .2s;
 }
 
 .product-thumb:hover {
+
     border-color: #ee4d2d;
+
 }
 
 .product-thumb.active {
+
     border: 2px solid #ee4d2d;
+
 }
 
 .product-thumb img {
+display: block;
     width: 100%;
     height: 100%;
-
-    object-fit: cover;
-
-    display: block;
+    object-fit: contain;
+    object-position: center;
 }
 
-
 /* =========================================================
+
    MAIN IMAGE
+
 ========================================================= */
+
 
 .product-main-image {
     flex: 1;
-
-    height: 520px;
-
+    min-width: 0;
+    height: 340px;
     background: #f5f5f5;
-
     overflow: hidden;
-
     display: flex;
-
     align-items: center;
-
     justify-content: center;
 }
 
 .product-main-image img {
+    display: block;
     width: 100%;
     height: 100%;
-
+    max-width: 100%;
+    max-height: 100%;
     object-fit: contain;
-
-    display: block;
+    object-position: center;
 }
 
 
 /* =========================================================
+
    PRODUCT INFO
+
 ========================================================= */
 
 .product-info {
+
     padding: 5px 0;
 
     min-width: 0;
+
 }
 
 .product-title {
+
     font-size: 27px;
 
     font-weight: 500;
@@ -144,8 +161,8 @@
     margin: 0 0 15px;
 
     color: #222;
-}
 
+}
 
 /* =========================================================
    RATING
@@ -153,48 +170,63 @@
 
 .product-rating {
     display: flex;
-
     align-items: center;
-
-    gap: 15px;
-
-    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+    min-height: 22px;
+    margin: 0 0 20px;
+    line-height: 1;
 }
 
 .product-rating strong {
-    font-size: 15px;
-
+    display: inline-block;
+    flex: 0 0 auto;
     color: #222;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
 }
 
 .product-rating .stars {
-    color: #ffb400;
-
-    font-size: 19px;
-
+    display: inline-block;
+    flex: 0 0 auto;
+    color: #f5a623;
+    font-family: Arial, sans-serif;
+    font-size: 18px;
+    font-weight: 400;
     letter-spacing: 2px;
+    line-height: 1;
+    white-space: nowrap;
+    vertical-align: middle;
 }
 
-.product-rating span:last-child {
+.product-rating > span:last-child {
+    display: inline-block;
+    flex: 0 0 auto;
     color: #555;
-
-    font-size: 14px;
+    font-size: 13px;
+    line-height: 1.2;
+    white-space: nowrap;
 }
-
 
 /* =========================================================
+
    PRICE
+
 ========================================================= */
 
 .product-price {
+
     background: #fafafa;
 
     padding: 22px 20px;
 
     margin-bottom: 25px;
+
 }
 
 .product-price h2 {
+
     margin: 0;
 
     color: #ee4d2d;
@@ -202,22 +234,27 @@
     font-size: 34px;
 
     font-weight: 700;
+
 }
 
-
 /* =========================================================
+
    PRODUCT ROW
+
 ========================================================= */
 
 .product-row {
+
     display: flex;
 
     margin-bottom: 25px;
 
     line-height: 1.6;
+
 }
 
 .product-label {
+
     width: 120px;
 
     flex-shrink: 0;
@@ -225,38 +262,49 @@
     color: #777;
 
     font-size: 15px;
+
 }
 
 .product-value {
+
     color: #333;
 
     font-size: 14px;
+
 }
 
 .product-value small {
+
     color: #777;
+
 }
 
 .stock-empty {
+
     color: #d71920;
 
     font-weight: 600;
+
 }
 
-
 /* =========================================================
+
    COLOR
+
 ========================================================= */
 
 .product-option {
+
     margin-bottom: 25px;
 
     display: flex;
 
     align-items: flex-start;
+
 }
 
 .option-title {
+
     display: inline-block;
 
     width: 120px;
@@ -268,17 +316,21 @@
     font-size: 15px;
 
     padding-top: 10px;
+
 }
 
 .color-buttons {
+
     display: inline-flex;
 
     flex-wrap: wrap;
 
     gap: 10px;
+
 }
 
 .color-button {
+
     background: #fff;
 
     border: 1px solid #ccc;
@@ -290,42 +342,53 @@
     font-size: 14px;
 
     transition: .2s;
+
 }
 
 .color-button:hover {
+
     border-color: #ee4d2d;
 
     color: #ee4d2d;
+
 }
 
 .color-button.active {
+
     border: 2px solid #ee4d2d;
 
     color: #ee4d2d;
+
 }
 
 .no-color {
+
     color: #777;
 
     padding-top: 10px;
 
     font-size: 14px;
+
 }
 
-
 /* =========================================================
+
    QUANTITY
+
 ========================================================= */
 
 .quantity-area {
+
     display: flex;
 
     align-items: center;
 
     margin-bottom: 30px;
+
 }
 
 .quantity-title {
+
     width: 120px;
 
     flex-shrink: 0;
@@ -333,17 +396,21 @@
     color: #777;
 
     font-size: 15px;
+
 }
 
 .quantity-box {
+
     display: flex;
 
     border: 1px solid #ddd;
 
     width: fit-content;
+
 }
 
 .quantity-box button {
+
     width: 40px;
 
     height: 38px;
@@ -357,19 +424,25 @@
     font-size: 20px;
 
     transition: .2s;
+
 }
 
 .quantity-box button:hover:not(:disabled) {
+
     background: #f5f5f5;
+
 }
 
 .quantity-box button:disabled {
+
     opacity: .45;
 
     cursor: not-allowed;
+
 }
 
 .quantity-box input {
+
     width: 50px;
 
     height: 38px;
@@ -385,37 +458,47 @@
     font-size: 16px;
 
     outline: none;
+
 }
 
-
 /* =========================================================
+
    PRODUCT ACTIONS
+
 ========================================================= */
 
 .product-actions {
+
     display: flex;
 
     gap: 15px;
 
     align-items: stretch;
+
 }
 
-
 /* =========================================================
+
    CART FORM
+
 ========================================================= */
 
 .product-actions form {
+
     margin: 0;
+
 }
 
-
 /* =========================================================
+
    BUTTON BASE
+
 ========================================================= */
 
 .btn-cart,
+
 .btn-buy {
+
     min-height: 52px;
 
     padding: 0 30px;
@@ -437,43 +520,55 @@
     justify-content: center;
 
     box-sizing: border-box;
+
 }
 
-
 /* =========================================================
+
    CART
+
 ========================================================= */
 
 .btn-cart {
+
     background: #fff;
 
     border: 1px solid #ee4d2d;
 
     color: #ee4d2d;
+
 }
 
 .btn-cart:hover:not(:disabled) {
+
     background: #fff4f1;
 
     color: #ee4d2d;
+
 }
 
 .btn-cart:disabled {
+
     opacity: .55;
 
     cursor: not-allowed;
+
 }
 
 .btn-login-cart {
+
     white-space: nowrap;
+
 }
 
-
 /* =========================================================
+
    BUY
+
 ========================================================= */
 
 .btn-buy {
+
     background: #ee4d2d;
 
     border: 1px solid #ee4d2d;
@@ -481,28 +576,35 @@
     color: #fff;
 
     min-width: 190px;
+
 }
 
 .btn-buy:hover:not(:disabled) {
+
     background: #d93f21;
 
     border-color: #d93f21;
 
     color: #fff;
+
 }
 
 .btn-buy:disabled {
+
     opacity: .55;
 
     cursor: not-allowed;
+
 }
 
-
 /* =========================================================
+
    GUARANTEE
+
 ========================================================= */
 
 .product-guarantee {
+
     margin-top: 35px;
 
     padding-top: 25px;
@@ -518,30 +620,37 @@
     font-size: 14px;
 
     flex-wrap: wrap;
+
 }
 
-
 /* =========================================================
+
    DESCRIPTION
+
 ========================================================= */
 
 .product-description {
+
     margin-top: 50px;
 
     padding: 30px;
 
     background: #fafafa;
+
 }
 
 .product-description h2 {
+
     font-size: 20px;
 
     margin: 0 0 20px;
 
     color: #222;
+
 }
 
 .product-description p {
+
     margin: 0;
 
     color: #555;
@@ -549,185 +658,836 @@
     line-height: 1.8;
 
     font-size: 14px;
+
 }
 
-
 /* =========================================================
+
    RESPONSIVE
+
 ========================================================= */
 
 @media (max-width: 1000px) {
 
     .product-detail {
+
         grid-template-columns: 1fr;
 
         gap: 35px;
+
     }
 
     .product-main-image {
-        height: 500px;
+
+        height: 320px;
+
     }
 
 }
 
-
 /* =========================================================
+
    TABLET
+
 ========================================================= */
 
 @media (max-width: 800px) {
 
     .product-detail-page {
+
         padding: 30px 20px 60px;
+
     }
 
     .product-gallery {
+
         flex-direction: column;
+
     }
 
     .product-thumbnails {
+
         width: 100%;
 
         flex-direction: row;
 
         overflow-x: auto;
+
     }
 
     .product-main-image {
+
         width: 100%;
 
-        height: 450px;
+        height: 300px;
+
     }
 
     .product-actions {
+
         flex-direction: column;
+
     }
 
     .product-actions form {
+
         width: 100%;
+
     }
 
     .btn-cart,
+
     .btn-buy {
+
         width: 100%;
+
     }
 
 }
 
-
 /* =========================================================
+
    MOBILE
+
 ========================================================= */
 
 @media (max-width: 550px) {
 
     .product-detail-page {
+
         padding: 25px 15px 50px;
+
     }
 
     .product-title {
+
         font-size: 23px;
+
     }
 
     .product-price {
+
         padding: 18px 15px;
+
     }
 
     .product-price h2 {
+
         font-size: 28px;
+
     }
 
     .product-main-image {
-        height: 360px;
+
+        height: 260px;
+
     }
 
     .product-row {
+
         align-items: flex-start;
+
     }
 
     .product-label,
+
     .option-title,
+
     .quantity-title {
+
         width: 95px;
+
     }
 
     .product-option {
+
         align-items: flex-start;
+
     }
 
     .color-buttons {
+
         flex: 1;
+
     }
 
     .product-guarantee {
+
         gap: 12px;
 
         flex-direction: column;
+
     }
 
     .product-description {
+
         margin-top: 35px;
 
         padding: 20px;
+
     }
 
 }
 
 /* =========================================================
+
    BACK TO PRODUCT
+
 ========================================================= */
 
 .product-back-wrapper {
+
     width: 100%;
+
     margin-bottom: 24px;
+
 }
 
 .product-back-button {
+
     display: inline-flex;
+
     align-items: center;
+
     gap: 9px;
 
     min-height: 40px;
+
     padding: 0 16px;
 
     border: 1px solid #222;
+
     background: #fff;
 
     color: #222;
+
     text-decoration: none;
 
     font-size: 14px;
+
     font-weight: 500;
 
     transition: .2s ease;
+
 }
 
 .product-back-button:hover {
+
     background: #222;
+
     color: #fff;
+
 }
 
 .product-back-arrow {
+
     font-size: 18px;
+
     line-height: 1;
+
 }
 
-
 /* =========================================================
+
    BACK BUTTON - MOBILE
+
 ========================================================= */
 
 @media (max-width: 550px) {
 
     .product-back-wrapper {
+
         margin-bottom: 18px;
+
     }
 
     .product-back-button {
+
         min-height: 38px;
+
         padding: 0 13px;
+
         font-size: 13px;
+
     }
 
 }
 
+
+/* =========================================
+   IBEX - AGENT PURCHASE DETAIL
+========================================= */
+
+.agent-purchase-info {
+    margin: 22px 0 18px;
+    padding: 18px 20px;
+    background: #fafafa;
+    border: 1px solid #e8e8e8;
+    border-left: 4px solid #d71920;
+    border-radius: 8px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px 20px;
+}
+
+.agent-purchase-info p {
+    margin: 0;
+    color: #666;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.agent-purchase-info strong {
+    display: block;
+    margin-top: 4px;
+    color: #222;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.agent-purchase-info p:first-child strong {
+    color: #d71920;
+    font-size: 19px;
+}
+
+/* STOCK */
+
+.product-detail-page .product-row {
+    align-items: center;
+}
+
+.product-detail-page .product-value {
+    font-weight: 600;
+}
+
+/* QUANTITY */
+
+.product-detail-page .quantity-area {
+    margin: 18px 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.product-detail-page .quantity-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+}
+
+.product-detail-page .quantity-box {
+    display: flex;
+    align-items: center;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.product-detail-page .quantity-box button {
+    width: 42px;
+    height: 42px;
+    border: 0;
+    background: #f7f7f7;
+    color: #222;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.product-detail-page .quantity-box button:hover:not(:disabled) {
+    background: #feecec;
+    color: #d71920;
+}
+
+.product-detail-page .quantity-box button:disabled {
+    color: #bbb;
+    cursor: not-allowed;
+}
+
+.product-detail-page .quantity-box input {
+    width: 58px;
+    height: 42px;
+    border: 0;
+    border-left: 1px solid #ddd;
+    border-right: 1px solid #ddd;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #222;
+    background: #fff;
+}
+
+/* ACTION BUTTONS */
+
+.product-detail-page .product-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.product-detail-page .product-actions form {
+    margin: 0;
+    min-width: 0;
+}
+
+.product-detail-page .product-actions .btn-cart,
+.product-detail-page .product-actions .btn-buy {
+    width: 100%;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 15px;
+    border-radius: 5px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    white-space: normal;
+    cursor: pointer;
+}
+
+.product-detail-page .product-actions .btn-cart {
+    background: #fff;
+    border: 1px solid #d71920;
+    color: #d71920;
+}
+
+.product-detail-page .product-actions .btn-cart:hover:not(:disabled) {
+    background: #fff4f4;
+}
+
+.product-detail-page .product-actions .btn-buy {
+    background: #d71920;
+    border: 1px solid #d71920;
+    color: #fff;
+}
+
+.product-detail-page .product-actions .btn-buy:hover:not(:disabled) {
+    background: #b9151b;
+}
+
+.product-detail-page .product-actions button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+    .agent-purchase-info {
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .product-detail-page .product-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .product-detail-page .quantity-area {
+        align-items: center;
+    }
+}
+
+/* =========================================================
+   IBEX RAINWEAR - RESPONSIVE REFINEMENT
+   Override responsif di bawah ini mempertahankan seluruh
+   komponen dan fungsi CSS yang sudah ada.
+========================================================= */
+
+.product-detail-page,
+.product-detail-page * {
+    box-sizing: border-box;
+}
+
+.product-detail-page {
+    width: 100%;
+    max-width: 1320px;
+    min-width: 0;
+    margin-inline: auto;
+    padding: clamp(20px, 3.5vw, 46px) clamp(14px, 3vw, 32px) 72px;
+    overflow-x: clip;
+}
+
+.product-detail-page .product-detail {
+    width: 100%;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    align-items: start;
+    gap: clamp(24px, 4vw, 52px);
+}
+
+.product-detail-page .product-gallery {
+    width: 100%;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+}
+
+.product-detail-page .product-thumbnails {
+    width: 100%;
+    min-width: 0;
+    max-height: 540px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.product-detail-page .product-thumb {
+    width: 100%;
+    max-width: 76px;
+    min-width: 0;
+    height: 82px;
+    min-height: 0;
+}
+
+.product-detail-page .product-main-image {
+    width: 100%;
+    min-width: 0;
+    height: clamp(340px, 42vw, 540px);
+    border-radius: 4px;
+}
+
+.product-detail-page .product-main-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.product-detail-page .product-info {
+    width: 100%;
+    min-width: 0;
+}
+
+.product-detail-page .product-title,
+.product-detail-page .product-description,
+.product-detail-page .product-description p,
+.product-detail-page .product-value {
+    overflow-wrap: anywhere;
+}
+
+.product-detail-page .product-row {
+    display: grid;
+    grid-template-columns: minmax(92px, 120px) minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+}
+
+.product-detail-page .product-label,
+.product-detail-page .option-title,
+.product-detail-page .quantity-title {
+    width: auto;
+    min-width: 0;
+}
+
+.product-detail-page .product-option {
+    display: grid;
+    grid-template-columns: minmax(92px, 120px) minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+}
+
+.product-detail-page .color-buttons {
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.product-detail-page .color-button {
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.product-detail-page .quantity-area {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.product-detail-page .product-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 12px;
+}
+
+.product-detail-page .product-actions form {
+    width: 100%;
+    min-width: 0;
+}
+
+.product-detail-page .product-actions .btn-cart,
+.product-detail-page .product-actions .btn-buy {
+    width: 100%;
+    min-width: 0;
+    min-height: 50px;
+    padding: 12px 14px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.product-detail-page .agent-purchase-info {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-width: 0;
+}
+
+.product-detail-page .product-guarantee {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 22px;
+}
+
+.product-detail-page .product-description {
+    width: 100%;
+    min-width: 0;
+}
+
+/* Laptop kecil dan tablet landscape */
+@media (max-width: 1000px) {
+    .product-detail-page .product-detail {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+    }
+
+    .product-detail-page .product-gallery {
+        max-width: 760px;
+        margin-inline: auto;
+    }
+
+    .product-detail-page .product-main-image {
+        height: clamp(320px, 58vw, 500px);
+    }
+
+    .product-detail-page .product-info {
+        max-width: 820px;
+        margin-inline: auto;
+    }
+}
+
+/* Tablet portrait dan ponsel besar */
+@media (max-width: 700px) {
+    .product-detail-page {
+        padding: 20px 16px 48px;
+    }
+
+    .product-detail-page .product-detail {
+        gap: 24px;
+    }
+
+    .product-detail-page .product-gallery {
+        grid-template-columns: 58px minmax(0, 1fr);
+        gap: 9px;
+        max-width: 100%;
+    }
+
+    .product-detail-page .product-thumbnails {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: min(88vw, 390px);
+        overflow-y: auto;
+    }
+
+    .product-detail-page .product-thumb {
+        width: 54px;
+        max-width: 54px;
+        height: 64px;
+        flex: 0 0 auto;
+    }
+
+    .product-detail-page .product-main-image {
+        height: clamp(260px, 78vw, 410px);
+    }
+
+    .product-detail-page .product-title {
+        font-size: clamp(21px, 4.5vw, 25px);
+        line-height: 1.3;
+    }
+
+    .product-detail-page .product-price {
+        padding: 17px 15px;
+        margin-bottom: 20px;
+    }
+
+    .product-detail-page .product-price h2 {
+        font-size: clamp(25px, 6vw, 31px);
+    }
+
+    .product-detail-page .product-row,
+    .product-detail-page .product-option {
+        grid-template-columns: 88px minmax(0, 1fr);
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+
+    .product-detail-page .product-label,
+    .product-detail-page .option-title {
+        font-size: 13px;
+    }
+
+    .product-detail-page .product-value {
+        font-size: 13px;
+    }
+
+    .product-detail-page .color-button {
+        min-height: 38px;
+        padding: 8px 11px;
+        font-size: 13px;
+    }
+
+    .product-detail-page .quantity-area {
+        justify-content: space-between;
+    }
+
+    .product-detail-page .product-actions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .product-detail-page .agent-purchase-info {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .product-detail-page .product-guarantee {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .product-detail-page .product-description {
+        margin-top: 30px;
+        padding: 20px 16px;
+    }
+}
+
+/* Ponsel kecil */
+@media (max-width: 380px) {
+    .product-detail-page {
+        padding-inline: 12px;
+    }
+
+    .product-detail-page .product-gallery {
+        grid-template-columns: 48px minmax(0, 1fr);
+        gap: 7px;
+    }
+
+    .product-detail-page .product-thumb {
+        width: 46px;
+        max-width: 46px;
+        height: 56px;
+    }
+
+    .product-detail-page .product-main-image {
+        height: 250px;
+    }
+
+    .product-detail-page .product-row,
+    .product-detail-page .product-option {
+        grid-template-columns: 76px minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .product-detail-page .agent-purchase-info {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .product-detail-page .product-rating {
+        gap: 7px;
+    }
+
+    .product-detail-page .product-rating .stars {
+        font-size: 15px;
+        letter-spacing: 1px;
+    }
+}
+
+/* Desktop lebar */
+@media (min-width: 1200px) {
+    .product-detail-page .product-main-image {
+        height: 520px;
+    }
+}
+
+/* Kurangi animasi bagi pengguna yang mengaktifkan reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .product-detail-page *,
+    .product-detail-page *::before,
+    .product-detail-page *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
+
+/* =========================================================
+   ULASAN PELANGGAN + MEDIA REVIEW
+========================================================= */
+.product-reviews-section{margin:42px 0 0;padding:28px;background:#fff;border:1px solid #e9e9e9;border-radius:8px}.product-reviews-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:20px;border-bottom:1px solid #eee}.product-reviews-heading h2{margin:0 0 7px;font-size:20px;font-weight:800;color:#222}.product-reviews-heading p{margin:0;color:#777;font-size:12px}.product-reviews-score{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:8px}.product-reviews-score strong{font-size:30px;color:#222}.product-reviews-score span{font-size:23px;color:#f5a623}.product-reviews-score small{grid-column:1/-1;color:#777;text-align:right;font-size:11px}.product-review-item{padding:19px 0;border-bottom:1px solid #eee}.product-review-item:last-of-type{border-bottom:0}.product-review-user{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:12px}.product-review-user strong{color:#222}.product-review-user time{color:#999;font-size:11px}.product-review-stars{color:#f5a623;letter-spacing:2px}.product-review-comment{margin:10px 0 0;color:#444;font-size:13px;line-height:1.7;white-space:pre-line}.product-review-media{display:flex;flex-wrap:wrap;gap:10px;margin-top:13px}.product-review-photo{padding:0;border:0;background:none;cursor:zoom-in}.product-review-photo img{display:block;width:110px;height:110px;object-fit:cover;border:1px solid #ddd;border-radius:5px}.product-review-media video{width:min(280px,100%);max-height:190px;background:#111;border-radius:6px}.product-reviews-empty{padding:25px 0;color:#777;font-size:13px}.product-reviews-pagination{margin-top:18px}.product-review-lightbox{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.9)}.product-review-lightbox.is-open{display:flex}.product-review-lightbox img{max-width:95vw;max-height:90vh;object-fit:contain}.product-review-lightbox button{position:absolute;top:18px;right:22px;width:42px;height:42px;border:0;border-radius:50%;background:#fff;font-size:25px;cursor:pointer}.review-media-gallery{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.review-media-photo{padding:0;border:0;background:none;cursor:zoom-in}.review-media-photo img{width:86px;height:86px;object-fit:cover;border:1px solid #ddd;border-radius:5px}.review-media-video{width:min(220px,100%);max-height:180px;border-radius:6px;background:#111}
+@media(max-width:600px){.product-reviews-section{padding:18px 15px;margin-top:30px}.product-reviews-heading h2{font-size:17px}.product-review-photo img{width:88px;height:88px}}
+
+
+/* =========================================================
+   IBEX RAINWEAR - PRODUCT IMAGE FRAME STANDARD 4:5
+   Bingkai gambar detail produk selalu 4:5 pada desktop,
+   tablet, dan mobile. Tidak mengubah fungsi galeri.
+========================================================= */
+
+.product-detail-page .product-main-image {
+    width: 100%;
+    height: auto !important;
+    aspect-ratio: 4 / 5;
+    background: #fff;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.product-detail-page .product-main-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* Pertahankan rasio 4:5 pada seluruh ukuran layar. */
+@media (max-width: 1000px) {
+    .product-detail-page .product-main-image {
+        height: auto !important;
+        aspect-ratio: 4 / 5;
+    }
+}
+
+@media (max-width: 700px) {
+    .product-detail-page .product-main-image {
+        height: auto !important;
+        aspect-ratio: 4 / 5;
+    }
+}
+
+@media (max-width: 380px) {
+    .product-detail-page .product-main-image {
+        height: auto !important;
+        aspect-ratio: 4 / 5;
+    }
+}
+
+@media (min-width: 1200px) {
+    .product-detail-page .product-main-image {
+        height: auto !important;
+        aspect-ratio: 4 / 5;
+    }
+}

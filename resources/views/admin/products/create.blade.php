@@ -1,1408 +1,768 @@
-@extends('admin.layouts.app')
+﻿@extends('admin.layouts.app')
 
 @section('title', 'Tambah Produk')
 
-@section('content')
-
+@push('styles')
 <style>
-    .product-form-page {
-        max-width: 1180px;
-        margin: 0 auto;
-        padding-bottom: 40px;
+    .product-create-page {
+        --ibex-red: #b00000;
+        --ibex-red-dark: #900000;
+        --ibex-border: #e5e7eb;
+        --ibex-muted: #667085;
+        padding: 8px 4px 28px;
+        color: #171717;
     }
-
-    .page-header {
-        margin-bottom: 24px;
+    .product-create-page * { box-sizing: border-box; }
+    .product-create-page .page-top {
+        display:flex; align-items:center; justify-content:space-between;
+        gap:16px; flex-wrap:wrap; margin-bottom:22px;
     }
-
-    .page-title {
-        font-size: 24px;
-        font-weight: 700;
-        color: #111;
-        margin: 0;
+    .product-create-page .page-heading { display:flex; align-items:flex-start; gap:12px; }
+    .product-create-page .back-button {
+        width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--ibex-border);
+        border-radius:10px;background:#fff;color:#222;text-decoration:none;flex:none;
     }
-
-    .page-subtitle {
-        color: #888;
-        font-size: 13px;
-        margin-top: 5px;
-        margin-bottom: 0;
+    .product-create-page .page-title { font-size:25px;font-weight:800;margin:0 0 4px; }
+    .product-create-page .page-subtitle { color:var(--ibex-muted);margin:0;font-size:13px; }
+    .product-create-page .top-actions { display:flex;gap:9px;flex-wrap:wrap; }
+    .product-create-page .btn-ibex, .product-create-page .btn-draft {
+        border-radius:9px;padding:10px 16px;font-weight:700;display:inline-flex;
+        align-items:center;justify-content:center;gap:8px;text-decoration:none;
     }
-
-    .back-link {
-        color: #555;
-        text-decoration: none;
-        font-size: 13px;
+    .product-create-page .btn-ibex { background:var(--ibex-red);border:1px solid var(--ibex-red);color:#fff; }
+    .product-create-page .btn-ibex:hover { background:var(--ibex-red-dark);color:#fff; }
+    .product-create-page .btn-draft { background:#fff;border:1px solid var(--ibex-border);color:#222; }
+    .product-create-page .create-layout { display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start; }
+    .product-create-page .main-column { min-width:0; }
+    .product-create-page .form-card, .product-create-page .side-card {
+        background:#fff;border:1px solid var(--ibex-border);border-radius:16px;
+        box-shadow:0 1px 2px rgba(16,24,40,.035);margin-bottom:16px;overflow:hidden;
     }
-
-    .back-link:hover {
-        color: #b00000;
+    .product-create-page .form-card-header {
+        display:flex;align-items:flex-start;gap:11px;padding:19px 21px 13px;
     }
-
-    .form-card {
-        background: #fff;
-        border: 1px solid #eeeeee;
-        border-radius: 14px;
-        margin-bottom: 20px;
-        overflow: hidden;
+    .product-create-page .section-icon {
+        width:34px;height:34px;display:grid;place-items:center;border-radius:10px;
+        color:var(--ibex-red);background:#fff0f0;flex:none;font-size:16px;
     }
-
-    .form-card-header {
-        padding: 20px 24px;
-        border-bottom: 1px solid #eeeeee;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
+    .product-create-page .form-card-title { font-size:17px;font-weight:800;margin:1px 0 3px; }
+    .product-create-page .form-card-subtitle { font-size:12px;color:var(--ibex-muted);margin:0; }
+    .product-create-page .form-card-body { padding:8px 21px 21px; }
+    .product-create-page .form-label { font-size:12px;font-weight:700;margin-bottom:7px;color:#242424; }
+    .product-create-page .required { color:var(--ibex-red); }
+    .product-create-page .form-control, .product-create-page .form-select {
+        min-height:42px;border:1px solid #d8dce2;border-radius:9px;font-size:13px;
+        box-shadow:none;padding:9px 12px;
     }
-
-    .section-badge {
-        width: 34px;
-        height: 34px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        background: #111;
-        color: #fff;
-        border-radius: 9px;
-        font-size: 12px;
-        font-weight: 700;
+    .product-create-page textarea.form-control { min-height:110px;resize:vertical; }
+    .product-create-page .form-control:focus, .product-create-page .form-select:focus {
+        border-color:#c94b4b;box-shadow:0 0 0 3px rgba(176,0,0,.08);
     }
-
-    .form-card-title {
-        font-size: 16px;
-        font-weight: 700;
-        color: #111;
-        margin: 0;
+    .product-create-page .field-help { color:var(--ibex-muted);font-size:11px;margin-top:5px; }
+    .product-create-page .field-error { color:#b42318;font-size:11px;margin-top:5px; }
+    .product-create-page .section-divider { border:0;border-top:1px solid #edf0f2;margin:20px 0; }
+    .product-create-page .variant-toolbar { display:flex;align-items:center;justify-content:space-between;gap:12px;margin:3px 0 13px; }
+    .product-create-page .variant-card { border:1px solid #dfe2e6;border-radius:12px;margin-bottom:13px;overflow:hidden; }
+    .product-create-page .variant-card-head {
+        display:flex;align-items:center;justify-content:space-between;gap:10px;
+        padding:11px 14px;background:#fff5f5;border-bottom:1px solid #f1dede;
     }
-
-    .form-card-subtitle {
-        width: 100%;
-        margin: -3px 0 0 46px;
-        color: #999;
-        font-size: 12px;
+    .product-create-page .variant-heading { display:flex;align-items:center;gap:9px;font-weight:800;color:#8f0000;font-size:13px; }
+    .product-create-page .variant-number {
+        width:25px;height:25px;border-radius:7px;background:#ffe1e1;display:grid;place-items:center;
     }
-
-    .form-card-body {
-        padding: 24px;
+    .product-create-page .variant-card-body { padding:15px; }
+    .product-create-page .variant-content { display:grid;grid-template-columns:minmax(0,1.35fr) minmax(220px,.9fr);gap:18px; }
+    .product-create-page .variant-photo-area { border-left:1px solid #e6e8eb;padding-left:18px; }
+    .product-create-page .photo-slots { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px; }
+    .product-create-page .photo-slot {
+        min-width:0;position:relative;height:92px;border:1px dashed #cbd0d6;border-radius:9px;
+        background:#fafafa;display:flex;align-items:center;justify-content:center;overflow:hidden;
     }
-
-    .form-label {
-        font-size: 13px;
-        font-weight: 600;
-        color: #333;
-        margin-bottom: 7px;
+    .product-create-page .photo-slot label {
+        width:100%;height:100%;display:flex;flex-direction:column;align-items:center;
+        justify-content:center;gap:5px;cursor:pointer;color:#555;font-size:11px;text-align:center;
     }
-
-    .required {
-        color: #b00000;
+    .product-create-page .photo-slot i { font-size:19px;color:#777; }
+    .product-create-page .photo-slot input[type=file] {
+        position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;
     }
-
-    .form-control,
-    .form-select {
-        border: 1px solid #dddddd;
-        border-radius: 9px;
-        min-height: 43px;
-        font-size: 13px;
-        box-shadow: none !important;
+    .product-create-page .photo-slot img { width:100%;height:100%;object-fit:cover; }
+    .product-create-page .photo-slot .slot-remove {
+        position:absolute;right:4px;top:4px;width:22px;height:22px;border:0;border-radius:50%;
+        background:rgba(0,0,0,.72);color:#fff;display:none;align-items:center;justify-content:center;
+        font-size:12px;z-index:2;
     }
-
-    .form-control:focus,
-    .form-select:focus {
-        border-color: #111;
+    .product-create-page .photo-slot.has-image .slot-remove { display:flex; }
+    .product-create-page .photo-slot.has-image label { display:none; }
+    .product-create-page .photo-slot.has-image input[type=file] { display:none; }
+    .product-create-page .btn-add-variant {
+        border:1px solid var(--ibex-red);background:#fff;color:var(--ibex-red);
+        border-radius:9px;padding:9px 13px;font-weight:700;font-size:12px;
     }
-
-    textarea.form-control {
-        min-height: 120px;
-        resize: vertical;
+    .product-create-page .btn-add-variant:hover { background:#fff5f5; }
+    .product-create-page .btn-remove-variant {
+        background:#fff;border:1px solid #f0b8b8;color:#b00000;border-radius:7px;
+        padding:5px 9px;font-size:11px;font-weight:600;
     }
-
-    .form-text {
-        color: #999;
-        font-size: 11px;
-        margin-top: 5px;
+    .product-create-page .promo-panel {
+        border:1px solid #e7e8eb;border-radius:11px;padding:15px;margin-top:14px;background:#fcfcfc;
     }
-
-    .image-preview {
-        width: 100%;
-        height: 240px;
-        border: 1px dashed #d7d7d7;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        overflow: hidden;
-        background: #fafafa;
+    .product-create-page .promo-panel-title { font-size:13px;font-weight:800;margin:0 0 13px; }
+    .product-create-page .form-check-input:checked { background-color:var(--ibex-red);border-color:var(--ibex-red); }
+    .product-create-page .setting-tile {
+        display:flex;align-items:center;gap:9px;border:1px solid var(--ibex-border);
+        border-radius:9px;padding:11px 12px;height:100%;
     }
-
-    .image-preview img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
+    .product-create-page .setting-tile .form-check { margin:0; }
+    .product-create-page .side-column { position:sticky;top:18px; }
+    .product-create-page .side-card { padding:17px; }
+    .product-create-page .side-title { font-size:15px;font-weight:800;margin:0 0 13px; }
+    .product-create-page .side-nav { display:grid;gap:5px; }
+    .product-create-page .side-nav a {
+        display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px;
+        color:#292929;text-decoration:none;font-size:12px;font-weight:600;
     }
-
-    .image-placeholder {
-        text-align: center;
-        color: #aaa;
-        font-size: 13px;
+    .product-create-page .side-nav a:hover, .product-create-page .side-nav a.active {
+        background:#fff0f0;color:var(--ibex-red);
     }
-
-    .image-placeholder i {
-        display: block;
-        font-size: 35px;
-        margin-bottom: 8px;
+    .product-create-page .side-nav i { font-size:15px; }
+    .product-create-page .product-preview {
+        border:1px solid var(--ibex-border);border-radius:13px;padding:13px;background:#fff;
     }
-
-    .promo-section {
-        border: 1px solid #eeeeee;
-        border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 18px;
+    .product-create-page .preview-image {
+        height:190px;border-radius:10px;background:#f5f5f6;display:grid;place-items:center;
+        overflow:hidden;color:#a0a4aa;
     }
-
-    .promo-section:last-child {
-        margin-bottom: 0;
+    .product-create-page .preview-image img { width:100%;height:100%;object-fit:cover;display:none; }
+    .product-create-page .preview-name { font-size:13px;font-weight:700;margin:12px 0 5px; }
+    .product-create-page .preview-meta { font-size:11px;color:var(--ibex-muted); }
+    .product-create-page .preview-price { color:var(--ibex-red);font-weight:800;font-size:14px;margin-top:9px; }
+    .product-create-page .action-bottom {
+        display:flex;justify-content:flex-end;gap:9px;padding:15px 0 4px;
     }
-
-    .promo-title {
-        font-size: 14px;
-        font-weight: 700;
-        color: #111;
-        margin-bottom: 4px;
+    @media(max-width:1100px) {
+        .product-create-page .create-layout { grid-template-columns:minmax(0,1fr) 250px; }
+        .product-create-page .variant-content { grid-template-columns:1fr; }
+        .product-create-page .variant-photo-area { border-left:0;border-top:1px solid #e6e8eb;padding:14px 0 0; }
     }
-
-    .promo-description {
-        color: #999;
-        font-size: 12px;
-        margin-bottom: 18px;
+    @media(max-width:800px) {
+        .product-create-page .create-layout { grid-template-columns:1fr; }
+        .product-create-page .side-column { position:static; }
+        .product-create-page .side-column .product-preview { display:none; }
     }
-
-    .form-check-input {
-        cursor: pointer;
-    }
-
-    .form-check-label {
-        cursor: pointer;
-    }
-
-    .manual-sold-box {
-        background: #f8f8f8;
-        border-radius: 10px;
-        padding: 12px 14px;
-        font-size: 11px;
-        color: #777;
-        margin-top: 10px;
-    }
-
-    .action-bar {
-        background: #fff;
-        border: 1px solid #eeeeee;
-        border-radius: 14px;
-        padding: 18px 20px;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 15px;
-    }
-
-    .btn-ibex {
-        background: #111;
-        color: #fff;
-        border: none;
-        border-radius: 9px;
-        padding: 10px 20px;
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    .btn-ibex:hover {
-        background: #b00000;
-        color: #fff;
-    }
-
-    .btn-cancel {
-        background: #fff;
-        color: #555;
-        border: 1px solid #ddd;
-        border-radius: 9px;
-        padding: 10px 20px;
-        font-size: 13px;
-        text-decoration: none;
-    }
-
-    .btn-cancel:hover {
-        background: #f5f5f5;
-        color: #111;
-    }
-
-    @media (max-width: 768px) {
-        .form-card-body {
-            padding: 18px;
-        }
-
-        .form-card-header {
-            padding: 18px;
-        }
-
-        .action-bar {
-            flex-direction: column;
-            align-items: stretch;
-        }
+    @media(max-width:575px) {
+        .product-create-page { padding:4px 0 20px; }
+        .product-create-page .form-card-header { padding:15px 14px 10px; }
+        .product-create-page .form-card-body { padding:8px 14px 16px; }
+        .product-create-page .page-title { font-size:21px; }
+        .product-create-page .top-actions { width:100%; }
+        .product-create-page .top-actions button { flex:1; }
+        .product-create-page .photo-slot { height:78px; }
+        .product-create-page .variant-card-body { padding:11px; }
     }
 </style>
+@endpush
 
-
-<div class="product-form-page">
-
-    {{-- HEADER --}}
-    <div class="page-header">
-
-        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-
+@section('content')
+<div class="product-create-page">
+    <div class="page-top">
+        <div class="page-heading">
+            <a href="{{ route('admin.products.index') }}" class="back-button" aria-label="Kembali">
+                <i class="bi bi-arrow-left"></i>
+            </a>
             <div>
-
-                <a
-                    href="{{ route('admin.products.index') }}"
-                    class="back-link"
-                >
-                    <i class="bi bi-arrow-left me-1"></i>
-                    Kembali ke Produk
-                </a>
-
-                <h1 class="page-title mt-2">
-                    Tambah Produk
-                </h1>
-
-                <p class="page-subtitle">
-                    Tambahkan produk baru ke katalog IBEX Rainwear.
-                </p>
-
+                <h1 class="page-title">Tambah Produk</h1>
+                <p class="page-subtitle">Buat produk baru untuk ditampilkan di toko IBEX Rainwear.</p>
             </div>
-
         </div>
-
+        <div class="top-actions">
+            <button type="submit" form="productCreateForm" class="btn-ibex">
+                <i class="bi bi-check2-circle"></i> Simpan Produk
+            </button>
+        </div>
     </div>
 
-
-    {{-- VALIDATION ERROR --}}
     @if($errors->any())
-
-        <div class="alert alert-danger border-0 rounded-3 mb-4">
-
-            <strong>
-                Ada data yang belum benar.
-            </strong>
-
-            <ul class="mb-0 mt-2 small">
-
+        <div class="alert alert-danger rounded-3">
+            <strong>Ada data yang perlu diperbaiki:</strong>
+            <ul class="mb-0 mt-2">
                 @foreach($errors->all() as $error)
-
-                    <li>
-                        {{ $error }}
-                    </li>
-
+                    <li>{{ $error }}</li>
                 @endforeach
-
             </ul>
-
         </div>
-
     @endif
 
-
-    <form
-        action="{{ route('admin.products.store') }}"
-        method="POST"
-        enctype="multipart/form-data"
-    >
-
+    <form id="productCreateForm" action="{{ route('admin.products.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
 
+        {{-- Field kompatibilitas untuk validasi controller lama.
+             Nilai stok produk akan dihitung dari total stok seluruh varian di controller. --}}
+        <input type="hidden" name="stock" value="0">
+        <div class="create-layout">
+            <div class="main-column">
+                {{-- INFORMASI DASAR --}}
+                <section class="form-card" id="informasi-dasar">
+                    <div class="form-card-header">
+                        <div class="section-icon"><i class="bi bi-card-text"></i></div>
+                        <div>
+                            <h5 class="form-card-title">Informasi Dasar</h5>
+                            <p class="form-card-subtitle">Lengkapi identitas dan deskripsi produk.</p>
+                        </div>
+                    </div>
+                    <div class="form-card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Nama Produk <span class="required">*</span></label>
+                                <input type="text" name="name" id="productName" class="form-control"
+                                       value="{{ old('name') }}" maxlength="255" required
+                                       placeholder="Contoh: Jas Hujan Ponco Modern">
+                                @error('name') <div class="field-error">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Kategori</label>
+                                <select name="category_id" class="form-select">
+                                    <option value="">Pilih kategori</option>
+                                    @foreach($categories as $category)
+                                        <option value="{{ $category->id }}" @selected(old('category_id') == $category->id)>
+                                            {{ $category->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error('category_id') <div class="field-error">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">SKU Produk <span class="text-muted fw-normal">(Opsional, otomatis dibuat jika kosong)</span></label>
+                                <input type="text" name="sku" class="form-control" value="{{ old('sku') }}"
+                                       maxlength="50" placeholder="Contoh: IBX-RW-001">
+                                @error('sku') <div class="field-error">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Deskripsi Produk</label>
+                                <textarea name="description" rows="5" class="form-control"
+                                          placeholder="Tulis deskripsi produk, bahan, keunggulan, dan informasi lainnya...">{{ old('description') }}</textarea>
+                                @error('description') <div class="field-error">{{ $message }}</div> @enderror
+                            </div>
+                        </div>
+                        <hr class="section-divider">
+                        <label class="form-label" for="mainProductImage">Foto Produk Utama (opsional)</label>
+                        <input type="file" id="mainProductImage" name="image" class="form-control" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                        <div class="field-help">Foto utama maksimal 5MB. Foto varian tetap bisa diunggah terpisah pada bagian Varian Produk.</div>
+                        @error('image') <div class="field-error">{{ $message }}</div> @enderror
+                    </div>
+                </section>
 
-        {{-- =====================================================
-             01 PRODUCT INFORMATION
-        ====================================================== --}}
-
-        <div class="form-card">
-
-            <div class="form-card-header">
-
-                <span class="section-badge">
-                    01
-                </span>
-
-                <h5 class="form-card-title">
-                    Informasi Produk
-                </h5>
-
-                <p class="form-card-subtitle">
-                    Informasi dasar produk yang akan ditampilkan di katalog.
-                </p>
-
-            </div>
-
-
-            <div class="form-card-body">
-
-                <div class="row g-3">
-
-                    {{-- CATEGORY --}}
-                    <div class="col-md-6">
-
-                        <label class="form-label">
-                            Kategori <span class="required">*</span>
-                        </label>
-
-                        <select
-                            name="category_id"
-                            class="form-select @error('category_id') is-invalid @enderror"
-                        >
-
-                            <option value="">
-                                Pilih kategori
-                            </option>
-
-                            @foreach($categories as $category)
-
-                                <option
-                                    value="{{ $category->id }}"
-                                    {{ old('category_id') == $category->id ? 'selected' : '' }}
-                                >
-                                    {{ $category->name }}
-                                </option>
-
+                {{-- VARIAN DAN FOTO --}}
+                <section class="form-card" id="varian-produk">
+                    <div class="form-card-header">
+                        <div class="section-icon"><i class="bi bi-layers"></i></div>
+                        <div class="flex-grow-1">
+                            <h5 class="form-card-title">Varian Produk (Warna & Foto)</h5>
+                            <p class="form-card-subtitle">Setiap warna memiliki SKU, stok, dan maksimal 3 foto sendiri.</p>
+                        </div>
+                        <button type="button" class="btn-add-variant" id="addVariant">
+                            <i class="bi bi-plus-lg me-1"></i> Tambah Varian
+                        </button>
+                    </div>
+                    <div class="form-card-body">
+                        <div id="variantContainer">
+                            @php
+                                $oldVariants = old('variants', [[
+                                    'name' => '', 'sku' => '', 'stock' => 0,
+                                    'clearance_stock' => 0, 'flash_sale_stock' => 0,
+                                ]]);
+                            @endphp
+                            @foreach($oldVariants as $index => $variant)
+                                <div class="variant-card" data-index="{{ $index }}">
+                                    <div class="variant-card-head">
+                                        <div class="variant-heading">
+                                            <span class="variant-number"><i class="bi bi-grip-vertical"></i></span>
+                                            <span class="variant-title">Varian {{ $index + 1 }}</span>
+                                        </div>
+                                        <button type="button" class="btn-remove-variant remove-variant">
+                                            <i class="bi bi-trash3 me-1"></i> Hapus
+                                        </button>
+                                    </div>
+                                    <div class="variant-card-body">
+                                        <div class="variant-content">
+                                            <div>
+                                                <div class="row g-3">
+                                                    <div class="col-md-6">
+                                                        <label class="form-label">Nama Warna <span class="required">*</span></label>
+                                                        <input type="text" name="variants[{{ $index }}][name]"
+                                                               value="{{ $variant['name'] ?? '' }}" class="form-control"
+                                                               required placeholder="Contoh: Hitam">
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <label class="form-label">SKU Warna</label>
+                                                        <input type="text" name="variants[{{ $index }}][sku]"
+                                                               value="{{ $variant['sku'] ?? '' }}" class="form-control"
+                                                               placeholder="Otomatis jika dikosongkan">
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label">Stok Reguler <span class="required">*</span></label>
+                                                        <input type="number" min="0" name="variants[{{ $index }}][stock]"
+                                                               value="{{ $variant['stock'] ?? 0 }}" class="form-control" required>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label">Stok Cuci Gudang</label>
+                                                        <input type="number" min="0" name="variants[{{ $index }}][clearance_stock]"
+                                                               value="{{ $variant['clearance_stock'] ?? 0 }}" class="form-control">
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label">Stok Flash Sale</label>
+                                                        <input type="number" min="0" name="variants[{{ $index }}][flash_sale_stock]"
+                                                               value="{{ $variant['flash_sale_stock'] ?? 0 }}" class="form-control">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="variant-photo-area">
+                                                <label class="form-label">Foto Varian (Maksimal 3)</label>
+                                                <div class="photo-slots">
+                                                    @for($photo = 0; $photo < 3; $photo++)
+                                                        <div class="photo-slot">
+                                                            <label>
+                                                                <i class="bi bi-image"></i>
+                                                                <span>+ Pilih Foto</span>
+                                                            </label>
+                                                            <input type="file" name="variants[{{ $index }}][images][]"
+                                                                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                                                   class="variant-image-input">
+                                                        </div>
+                                                    @endfor
+                                                </div>
+                                                <div class="field-help">JPG, JPEG, PNG, WEBP. Maksimal 2MB per foto.</div>
+                                                @error("variants.$index.images") <div class="field-error">{{ $message }}</div> @enderror
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             @endforeach
-
-                        </select>
-
-                        @error('category_id')
-
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-
-                        @enderror
-
+                        </div>
+                        @error('variants') <div class="field-error">{{ $message }}</div> @enderror
+                        <div class="field-help">Foto pertama dari varian pertama otomatis digunakan sebagai foto utama produk jika tersedia.</div>
                     </div>
+                </section>
 
-
-                    {{-- SKU --}}
-                    <div class="col-md-6">
-
-                        <label class="form-label">
-                            SKU <span class="required">*</span>
-                        </label>
-
-                        <input
-                            type="text"
-                            name="sku"
-                            value="{{ old('sku') }}"
-                            class="form-control @error('sku') is-invalid @enderror"
-                            placeholder="Contoh: IBX-RW-001"
-                        >
-
-                        @error('sku')
-
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-
-                        @enderror
-
+                {{-- INFO PENJUALAN --}}
+                <section class="form-card" id="info-penjualan">
+                    <div class="form-card-header">
+                        <div class="section-icon"><i class="bi bi-tag"></i></div>
+                        <div>
+                            <h5 class="form-card-title">Info Penjualan</h5>
+                            <p class="form-card-subtitle">Atur harga, diskon, jumlah terjual, dan ukuran produk.</p>
+                        </div>
                     </div>
-
-
-                    {{-- NAME --}}
-                    <div class="col-12">
-
-                        <label class="form-label">
-                            Nama Produk <span class="required">*</span>
-                        </label>
-
-                        <input
-                            type="text"
-                            name="name"
-                            value="{{ old('name') }}"
-                            class="form-control @error('name') is-invalid @enderror"
-                            placeholder="Masukkan nama produk"
-                        >
-
-                        @error('name')
-
-                            <div class="invalid-feedback">
-                                {{ $message }}
+                    <div class="form-card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Harga Reguler <span class="required">*</span></label>
+                                <input type="number" name="price" min="0" step="1" value="{{ old('price') }}"
+                                       class="form-control" required placeholder="Contoh: 150000">
+                                @error('price') <div class="field-error">{{ $message }}</div> @enderror
                             </div>
-
-                        @enderror
-
-                    </div>
-
-
-                    {{-- DESCRIPTION --}}
-                    <div class="col-12">
-
-                        <label class="form-label">
-                            Deskripsi
-                        </label>
-
-                        <textarea
-                            name="description"
-                            class="form-control @error('description') is-invalid @enderror"
-                            placeholder="Masukkan deskripsi produk..."
-                        >{{ old('description') }}</textarea>
-
-                        @error('description')
-
-                            <div class="invalid-feedback">
-                                {{ $message }}
+                            <div class="col-md-4">
+                                <label class="form-label">Harga Diskon Umum</label>
+                                <input type="number" name="discount_price" min="0" step="1"
+                                       value="{{ old('discount_price') }}" class="form-control" placeholder="Opsional">
+                                @error('discount_price') <div class="field-error">{{ $message }}</div> @enderror
                             </div>
-
-                        @enderror
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        {{-- =====================================================
-             02 HARGA
-        ====================================================== --}}
-
-        <div class="form-card">
-
-            <div class="form-card-header">
-
-                <span class="section-badge">
-                    02
-                </span>
-
-                <h5 class="form-card-title">
-                    Harga Produk
-                </h5>
-
-                <p class="form-card-subtitle">
-                    Atur harga normal, diskon umum, Premium dan Agen.
-                </p>
-
-            </div>
-
-
-            <div class="form-card-body">
-
-                <div class="row g-3">
-
-                    {{-- NORMAL --}}
-                    <div class="col-md-4">
-
-                        <label class="form-label">
-                            Harga Normal <span class="required">*</span>
-                        </label>
-
-                        <input
-                            type="number"
-                            name="price"
-                            value="{{ old('price') }}"
-                            min="0"
-                            step="0.01"
-                            class="form-control @error('price') is-invalid @enderror"
-                            placeholder="70000"
-                        >
-
-                        @error('price')
-
-                            <div class="invalid-feedback">
-                                {{ $message }}
+                            <div class="col-md-4">
+                                <label class="form-label">Jumlah Terjual</label>
+                                <input type="number" name="sold_count" min="0" value="{{ old('sold_count', 0) }}" class="form-control">
+                                <div class="field-help">Diisi manual oleh admin.</div>
                             </div>
-
-                        @enderror
-
-                    </div>
-
-
-                    {{-- DISCOUNT GENERAL --}}
-                    <div class="col-md-4">
-
-                        <label class="form-label">
-                            Harga Diskon Umum
-                        </label>
-
-                        <input
-                            type="number"
-                            name="discount_price"
-                            value="{{ old('discount_price') }}"
-                            min="0"
-                            step="0.01"
-                            class="form-control @error('discount_price') is-invalid @enderror"
-                            placeholder="Opsional"
-                        >
-
-                        <div class="form-text">
-                            Harga khusus untuk pelanggan umum.
+                            <div class="col-md-6">
+                                <label class="form-label">Ukuran / Size</label>
+                                <input type="text" name="size" value="{{ old('size') }}" class="form-control"
+                                       placeholder="Contoh: M, L, XL">
+                            </div>
                         </div>
 
-                        @error('discount_price')
-
-                            <div class="invalid-feedback">
-                                {{ $message }}
+                        <hr class="section-divider">
+                        <h6 class="fw-bold mb-3">Harga Khusus Premium</h6>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Harga Premium</label>
+                                <input type="number" name="premium_price" min="0" step="1" value="{{ old('premium_price') }}" class="form-control">
+                                @error('premium_price') <div class="field-error">{{ $message }}</div> @enderror
                             </div>
-
-                        @enderror
-
-                    </div>
-
-
-                    {{-- PREMIUM --}}
-                    <div class="col-md-4">
-
-                        <label class="form-label">
-                            Harga Premium
-                        </label>
-
-                        <input
-                            type="number"
-                            name="premium_price"
-                            value="{{ old('premium_price') }}"
-                            min="0"
-                            step="0.01"
-                            class="form-control @error('premium_price') is-invalid @enderror"
-                            placeholder="65000"
-                        >
-
-                        <div class="form-text">
-                            Harga khusus member Premium.
+                            <div class="col-md-4">
+                                <label class="form-label">Minimal Pembelian Premium</label>
+                                <input type="number" name="premium_min_qty" min="1" value="{{ old('premium_min_qty') }}" class="form-control">
+                                @error('premium_min_qty') <div class="field-error">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Maksimal Pembelian Premium</label>
+                                <input type="number" name="premium_max_qty" min="1" value="{{ old('premium_max_qty') }}" class="form-control">
+                                @error('premium_max_qty') <div class="field-error">{{ $message }}</div> @enderror
+                            </div>
                         </div>
 
-                        @error('premium_price')
-
-                            <div class="invalid-feedback">
-                                {{ $message }}
+                        <hr class="section-divider">
+                        <h6 class="fw-bold mb-3">Harga Khusus Agen</h6>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Harga Agen</label>
+                                <input type="number" name="agent_price" min="0" step="1" value="{{ old('agent_price') }}" class="form-control">
+                                @error('agent_price') <div class="field-error">{{ $message }}</div> @enderror
                             </div>
-
-                        @enderror
-
-                    </div>
-
-
-                    {{-- PREMIUM LIMIT --}}
-                    <div class="col-md-4">
-
-                        <label class="form-label">
-                            Maks. Pembelian Premium
-                        </label>
-
-                        <input
-                            type="number"
-                            name="premium_max_qty"
-                            value="{{ old('premium_max_qty') }}"
-                            min="1"
-                            class="form-control @error('premium_max_qty') is-invalid @enderror"
-                            placeholder="Contoh: 5"
-                        >
-
-                        <div class="form-text">
-                            Kosongkan jika tidak ada batas.
+                            <div class="col-md-4">
+                                <label class="form-label">Minimal Pembelian Agen</label>
+                                <input type="number" name="agent_min_qty" min="1" value="{{ old('agent_min_qty') }}" class="form-control">
+                                @error('agent_min_qty') <div class="field-error">{{ $message }}</div> @enderror
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Maksimal Pembelian Agen</label>
+                                <input type="number" name="agent_max_qty" min="1" value="{{ old('agent_max_qty') }}" class="form-control">
+                                @error('agent_max_qty') <div class="field-error">{{ $message }}</div> @enderror
+                            </div>
                         </div>
-
-                        @error('premium_max_qty')
-
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-
-                        @enderror
-
                     </div>
+                </section>
 
-
-                    {{-- AGENT --}}
-                    <div class="col-md-4">
-
-                        <label class="form-label">
-                            Harga Agen
-                        </label>
-
-                        <input
-                            type="number"
-                            name="agent_price"
-                            value="{{ old('agent_price') }}"
-                            min="0"
-                            step="0.01"
-                            class="form-control @error('agent_price') is-invalid @enderror"
-                            placeholder="60000"
-                        >
-
-                        <div class="form-text">
-                            Harga khusus Agen.
+                {{-- PROMO --}}
+                <section class="form-card" id="promo-produk">
+                    <div class="form-card-header">
+                        <div class="section-icon"><i class="bi bi-lightning-charge"></i></div>
+                        <div>
+                            <h5 class="form-card-title">Pengaturan Promo</h5>
+                            <p class="form-card-subtitle">Atur harga dan periode promo. Stok promo diambil dari stok setiap varian.</p>
                         </div>
-
-                        @error('agent_price')
-
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-
-                        @enderror
-
                     </div>
-
-
-                    {{-- AGENT LIMIT --}}
-                    <div class="col-md-4">
-
-                        <label class="form-label">
-                            Maks. Pembelian Agen
-                        </label>
-
-                        <input
-                            type="number"
-                            name="agent_max_qty"
-                            value="{{ old('agent_max_qty') }}"
-                            min="1"
-                            class="form-control @error('agent_max_qty') is-invalid @enderror"
-                            placeholder="Contoh: 10"
-                        >
-
-                        <div class="form-text">
-                            Kosongkan jika tidak ada batas.
-                        </div>
-
-                        @error('agent_max_qty')
-
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-
-                        @enderror
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        {{-- =====================================================
-             03 PROMO
-        ====================================================== --}}
-
-        <div class="form-card">
-
-            <div class="form-card-header">
-
-                <span class="section-badge">
-                    03
-                </span>
-
-                <h5 class="form-card-title">
-                    Promo
-                </h5>
-
-                <p class="form-card-subtitle">
-                    Cuci Gudang dan Flash Sale khusus Premium & Agen.
-                </p>
-
-            </div>
-
-
-            <div class="form-card-body">
-
-
-                {{-- CUCI GUDANG --}}
-                <div class="promo-section">
-
-                    <div class="promo-title">
-                        Cuci Gudang
-                    </div>
-
-                    <p class="promo-description">
-                        Atur harga dan stok khusus untuk promo Cuci Gudang.
-                    </p>
-
-
-                    <div class="row g-3">
-
-                        {{-- ACTIVE --}}
-                        <div class="col-md-4">
-
-                            <div class="form-check mt-2">
-
-                                <input
-                                    type="hidden"
-                                    name="clearance_active"
-                                    value="0"
-                                >
-
-                                <input
-                                    class="form-check-input"
-                                    type="checkbox"
-                                    name="clearance_active"
-                                    value="1"
-                                    id="clearance_active"
-                                    {{ old('clearance_active') ? 'checked' : '' }}
-                                >
-
-                                <label
-                                    class="form-check-label"
-                                    for="clearance_active"
-                                >
-                                    Aktifkan Cuci Gudang
-                                </label>
-
-                            </div>
-
-                        </div>
-
-
-                        {{-- PRICE --}}
-                        <div class="col-md-4">
-
-                            <label class="form-label">
-                                Harga Cuci Gudang
-                            </label>
-
-                            <input
-                                type="number"
-                                name="clearance_price"
-                                value="{{ old('clearance_price') }}"
-                                min="0"
-                                step="0.01"
-                                class="form-control @error('clearance_price') is-invalid @enderror"
-                                placeholder="45000"
-                            >
-
-                            @error('clearance_price')
-
-                                <div class="invalid-feedback">
-                                    {{ $message }}
+                    <div class="form-card-body">
+                        <div class="promo-panel mt-0">
+                            <h6 class="promo-panel-title">Cuci Gudang</h6>
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input type="hidden" name="clearance_active" value="0">
+                                        <input type="checkbox" class="form-check-input" name="clearance_active"
+                                               id="clearance_active" value="1" @checked(old('clearance_active'))>
+                                        <label class="form-check-label fw-semibold small" for="clearance_active">Aktifkan Cuci Gudang</label>
+                                    </div>
                                 </div>
-
-                            @enderror
-
-                        </div>
-
-
-                        {{-- STOCK --}}
-                        <div class="col-md-4">
-
-                            <label class="form-label">
-                                Stok Cuci Gudang
-                            </label>
-
-                            <input
-                                type="number"
-                                name="clearance_stock"
-                                value="{{ old('clearance_stock') }}"
-                                min="0"
-                                class="form-control @error('clearance_stock') is-invalid @enderror"
-                                placeholder="Contoh: 20"
-                            >
-
-                            @error('clearance_stock')
-
-                                <div class="invalid-feedback">
-                                    {{ $message }}
+                                <div class="col-md-4">
+                                    <label class="form-label">Harga Cuci Gudang</label>
+                                    <input type="number" name="clearance_price" min="0" step="1"
+                                           value="{{ old('clearance_price') }}" class="form-control">
+                                    @error('clearance_price') <div class="field-error">{{ $message }}</div> @enderror
                                 </div>
-
-                            @enderror
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-
-                {{-- FLASH SALE --}}
-                <div class="promo-section">
-
-                    <div class="promo-title">
-                        Flash Sale
-                    </div>
-
-                    <p class="promo-description">
-                        Atur harga, periode dan stok Flash Sale.
-                    </p>
-
-
-                    <div class="row g-3">
-
-                        {{-- ACTIVE --}}
-                        <div class="col-md-4">
-
-                            <div class="form-check mt-2">
-
-                                <input
-                                    type="hidden"
-                                    name="flash_sale_active"
-                                    value="0"
-                                >
-
-                                <input
-                                    class="form-check-input"
-                                    type="checkbox"
-                                    name="flash_sale_active"
-                                    value="1"
-                                    id="flash_sale_active"
-                                    {{ old('flash_sale_active') ? 'checked' : '' }}
-                                >
-
-                                <label
-                                    class="form-check-label"
-                                    for="flash_sale_active"
-                                >
-                                    Aktifkan Flash Sale
-                                </label>
-
-                            </div>
-
-                        </div>
-
-
-                        {{-- PRICE --}}
-                        <div class="col-md-4">
-
-                            <label class="form-label">
-                                Harga Flash Sale
-                            </label>
-
-                            <input
-                                type="number"
-                                name="flash_sale_price"
-                                value="{{ old('flash_sale_price') }}"
-                                min="0"
-                                step="0.01"
-                                class="form-control @error('flash_sale_price') is-invalid @enderror"
-                                placeholder="40000"
-                            >
-
-                            @error('flash_sale_price')
-
-                                <div class="invalid-feedback">
-                                    {{ $message }}
+                                <div class="col-md-4">
+                                    <label class="form-label">Total Stok Cuci Gudang</label>
+                                    <input type="text" id="clearanceStockTotal" class="form-control" value="0" readonly>
+                                    <div class="field-help">Dihitung dari seluruh varian.</div>
                                 </div>
-
-                            @enderror
-
+                            </div>
                         </div>
-
-
-                        {{-- STOCK --}}
-                        <div class="col-md-4">
-
-                            <label class="form-label">
-                                Stok Flash Sale
-                            </label>
-
-                            <input
-                                type="number"
-                                name="flash_sale_stock"
-                                value="{{ old('flash_sale_stock') }}"
-                                min="0"
-                                class="form-control @error('flash_sale_stock') is-invalid @enderror"
-                                placeholder="Contoh: 10"
-                            >
-
-                            @error('flash_sale_stock')
-
-                                <div class="invalid-feedback">
-                                    {{ $message }}
+                        <div class="promo-panel">
+                            <h6 class="promo-panel-title">Flash Sale</h6>
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-4">
+                                    <div class="form-check">
+                                        <input type="hidden" name="flash_sale_active" value="0">
+                                        <input type="checkbox" class="form-check-input" name="flash_sale_active"
+                                               id="flash_sale_active" value="1" @checked(old('flash_sale_active'))>
+                                        <label class="form-check-label fw-semibold small" for="flash_sale_active">Aktifkan Flash Sale</label>
+                                    </div>
                                 </div>
-
-                            @enderror
-
-                        </div>
-
-
-                        {{-- START --}}
-                        <div class="col-md-6">
-
-                            <label class="form-label">
-                                Mulai Flash Sale
-                            </label>
-
-                            <input
-                                type="datetime-local"
-                                name="flash_sale_start"
-                                value="{{ old('flash_sale_start') }}"
-                                class="form-control @error('flash_sale_start') is-invalid @enderror"
-                            >
-
-                            @error('flash_sale_start')
-
-                                <div class="invalid-feedback">
-                                    {{ $message }}
+                                <div class="col-md-4">
+                                    <label class="form-label">Harga Flash Sale</label>
+                                    <input type="number" name="flash_sale_price" min="0" step="1"
+                                           value="{{ old('flash_sale_price') }}" class="form-control">
+                                    @error('flash_sale_price') <div class="field-error">{{ $message }}</div> @enderror
                                 </div>
-
-                            @enderror
-
-                        </div>
-
-
-                        {{-- END --}}
-                        <div class="col-md-6">
-
-                            <label class="form-label">
-                                Selesai Flash Sale
-                            </label>
-
-                            <input
-                                type="datetime-local"
-                                name="flash_sale_end"
-                                value="{{ old('flash_sale_end') }}"
-                                class="form-control @error('flash_sale_end') is-invalid @enderror"
-                            >
-
-                            @error('flash_sale_end')
-
-                                <div class="invalid-feedback">
-                                    {{ $message }}
+                                <div class="col-md-4">
+                                    <label class="form-label">Total Stok Flash Sale</label>
+                                    <input type="text" id="flashStockTotal" class="form-control" value="0" readonly>
+                                    <div class="field-help">Dihitung dari seluruh varian.</div>
                                 </div>
-
-                            @enderror
-
+                                <div class="col-md-6">
+                                    <label class="form-label">Mulai Flash Sale</label>
+                                    <input type="datetime-local" name="flash_sale_start" value="{{ old('flash_sale_start') }}" class="form-control">
+                                    @error('flash_sale_start') <div class="field-error">{{ $message }}</div> @enderror
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Selesai Flash Sale</label>
+                                    <input type="datetime-local" name="flash_sale_end" value="{{ old('flash_sale_end') }}" class="form-control">
+                                    @error('flash_sale_end') <div class="field-error">{{ $message }}</div> @enderror
+                                </div>
+                            </div>
                         </div>
-
                     </div>
+                </section>
 
+                {{-- PENGATURAN --}}
+                <section class="form-card" id="pengaturan-produk">
+                    <div class="form-card-header">
+                        <div class="section-icon"><i class="bi bi-gear"></i></div>
+                        <div>
+                            <h5 class="form-card-title">Pengaturan Produk</h5>
+                            <p class="form-card-subtitle">Atur status dan penempatan produk di website.</p>
+                        </div>
+                    </div>
+                    <div class="form-card-body">
+                        <div class="row g-3">
+                            @foreach([
+                                'featured' => 'Produk Unggulan',
+                                'is_new' => 'New Arrival',
+                                'is_bestseller' => 'Bestseller',
+                                'status' => 'Produk Aktif',
+                            ] as $field => $label)
+                                <div class="col-md-6">
+                                    <div class="setting-tile">
+                                        <input type="hidden" name="{{ $field }}" value="0">
+                                        <div class="form-check form-switch">
+                                            <input type="checkbox" class="form-check-input setting-checkbox"
+                                                   name="{{ $field }}" id="{{ $field }}" value="1"
+                                                   @checked(old($field, $field === 'status'))>
+                                            <label class="form-check-label fw-semibold small" for="{{ $field }}">{{ $label }}</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                </section>
+
+                <div class="action-bottom">
+                    <a href="{{ route('admin.products.index') }}" class="btn btn-light border">Batal</a>
+                    <button type="submit" class="btn-ibex"><i class="bi bi-check2-circle"></i> Simpan Produk</button>
                 </div>
-
             </div>
 
-        </div>
-
-
-        {{-- =====================================================
-             04 STOCK & VARIANT
-        ====================================================== --}}
-
-        <div class="form-card">
-
-            <div class="form-card-header">
-
-                <span class="section-badge">
-                    04
-                </span>
-
-                <h5 class="form-card-title">
-                    Stok & Penjualan
-                </h5>
-
-                <p class="form-card-subtitle">
-                    Atur stok tersedia dan jumlah produk yang sudah terjual.
-                </p>
-
-            </div>
-
-
-            <div class="form-card-body">
-
-                <div class="row g-3">
-
-                    {{-- STOCK --}}
-                    <div class="col-md-6">
-
-                        <label class="form-label">
-                            Stok <span class="required">*</span>
-                        </label>
-
-                        <input
-                            type="number"
-                            name="stock"
-                            value="{{ old('stock', 0) }}"
-                            min="0"
-                            class="form-control @error('stock') is-invalid @enderror"
-                            placeholder="100"
-                        >
-
-                        @error('stock')
-
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-
-                        @enderror
-
-                    </div>
-
-
-                    {{-- SOLD --}}
-                    <div class="col-md-6">
-
-                        <label class="form-label">
-                            Jumlah Terjual
-                        </label>
-
-                        <input
-                            type="number"
-                            name="sold_count"
-                            value="{{ old('sold_count', 0) }}"
-                            min="0"
-                            class="form-control @error('sold_count') is-invalid @enderror"
-                            placeholder="Contoh: 37"
-                        >
-
-                        <div class="manual-sold-box">
-                            <i class="bi bi-info-circle me-1"></i>
-                            Jumlah terjual diisi secara manual oleh admin.
-                        </div>
-
-                        @error('sold_count')
-
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-
-                        @enderror
-
-                    </div>
-
-
-                    {{-- SIZE --}}
-                    <div class="col-md-6">
-
-                        <label class="form-label">
-                            Size
-                        </label>
-
-                        <input
-                            type="text"
-                            name="size"
-                            value="{{ old('size') }}"
-                            class="form-control @error('size') is-invalid @enderror"
-                            placeholder="Contoh: M, L, XL"
-                        >
-
-                        @error('size')
-
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-
-                        @enderror
-
-                    </div>
-
-
-                    {{-- COLOR --}}
-                    <div class="col-md-6">
-
-                        <label class="form-label">
-                            Warna
-                        </label>
-
-                        <input
-                            type="text"
-                            name="color"
-                            value="{{ old('color') }}"
-                            class="form-control @error('color') is-invalid @enderror"
-                            placeholder="Contoh: Hitam"
-                        >
-
-                        @error('color')
-
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-
-                        @enderror
-
-                    </div>
-
+            {{-- PANEL KANAN --}}
+            <aside class="side-column">
+                <div class="side-card">
+                    <h6 class="side-title">Saran</h6>
+                    <nav class="side-nav">
+                        <a href="#informasi-dasar" class="active"><i class="bi bi-card-text"></i> Informasi Dasar</a>
+                        <a href="#varian-produk"><i class="bi bi-layers"></i> Varian Produk</a>
+                        <a href="#info-penjualan"><i class="bi bi-tag"></i> Info Penjualan</a>
+                        <a href="#promo-produk"><i class="bi bi-lightning-charge"></i> Pengaturan Promo</a>
+                        <a href="#pengaturan-produk"><i class="bi bi-gear"></i> Pengaturan Produk</a>
+                    </nav>
                 </div>
-
-            </div>
-
-        </div>
-
-
-        {{-- =====================================================
-             05 IMAGE
-        ====================================================== --}}
-
-        <div class="form-card">
-
-            <div class="form-card-header">
-
-                <span class="section-badge">
-                    05
-                </span>
-
-                <h5 class="form-card-title">
-                    Foto Produk
-                </h5>
-
-                <p class="form-card-subtitle">
-                    Upload foto utama produk.
-                </p>
-
-            </div>
-
-
-            <div class="form-card-body">
-
-                <div class="row g-4 align-items-center">
-
-                    <div class="col-md-7">
-
-                        <label class="form-label">
-                            Foto Produk
-                        </label>
-
-                        <input
-                            type="file"
-                            name="image"
-                            id="imageInput"
-                            accept=".jpg,.jpeg,.png,.webp"
-                            class="form-control @error('image') is-invalid @enderror"
-                        >
-
-                        <div class="form-text">
-                            JPG, JPEG, PNG atau WEBP. Maksimal 2MB.
+                <div class="side-card">
+                    <h6 class="side-title">Preview Produk</h6>
+                    <div class="product-preview">
+                        <div class="preview-image">
+                            <i class="bi bi-image fs-1" id="previewImageIcon"></i>
+                            <img src="" alt="Preview produk" id="previewProductImage">
                         </div>
-
-                        @error('image')
-
-                            <div class="invalid-feedback">
-                                {{ $message }}
-                            </div>
-
-                        @enderror
-
+                        <div class="preview-name" id="previewProductName">Nama produk akan tampil di sini</div>
+                        <div class="preview-meta" id="previewProductCategory">Kategori produk</div>
+                        <div class="preview-price" id="previewProductPrice">Rp 0</div>
                     </div>
-
-
-                    <div class="col-md-5">
-
-                        <div
-                            class="image-preview"
-                            id="imagePreview"
-                        >
-
-                            <div class="image-placeholder">
-
-                                <i class="bi bi-image"></i>
-
-                                Preview foto produk
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
+                    <div class="field-help mt-2">Preview ini hanya tampilan sementara sebelum produk disimpan.</div>
                 </div>
-
-            </div>
-
+            </aside>
         </div>
-
-
-        {{-- =====================================================
-             06 SETTINGS
-        ====================================================== --}}
-
-        <div class="form-card">
-
-            <div class="form-card-header">
-
-                <span class="section-badge">
-                    06
-                </span>
-
-                <h5 class="form-card-title">
-                    Pengaturan Produk
-                </h5>
-
-                <p class="form-card-subtitle">
-                    Atur status dan penempatan produk.
-                </p>
-
-            </div>
-
-
-            <div class="form-card-body">
-
-                <div class="row g-4">
-
-                    {{-- FEATURED --}}
-                    <div class="col-md-6">
-
-                        <div class="form-check">
-
-                            <input
-                                type="hidden"
-                                name="featured"
-                                value="0"
-                            >
-
-                            <input
-                                class="form-check-input"
-                                type="checkbox"
-                                name="featured"
-                                value="1"
-                                id="featured"
-                                {{ old('featured') ? 'checked' : '' }}
-                            >
-
-                            <label
-                                class="form-check-label"
-                                for="featured"
-                            >
-                                Produk Unggulan
-                            </label>
-
-                        </div>
-
-                        <div class="form-text">
-                            Produk dapat ditampilkan sebagai produk unggulan.
-                        </div>
-
-                    </div>
-
-
-                    {{-- STATUS --}}
-                    <div class="col-md-6">
-
-                        <div class="form-check">
-
-                            <input
-                                type="hidden"
-                                name="status"
-                                value="0"
-                            >
-
-                            <input
-                                class="form-check-input"
-                                type="checkbox"
-                                name="status"
-                                value="1"
-                                id="status"
-                                {{ old('status', true) ? 'checked' : '' }}
-                            >
-
-                            <label
-                                class="form-check-label"
-                                for="status"
-                            >
-                                Produk Aktif
-                            </label>
-
-                        </div>
-
-                        <div class="form-text">
-                            Produk aktif dapat ditampilkan di katalog.
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        {{-- =====================================================
-             ACTION
-        ====================================================== --}}
-
-        <div class="action-bar">
-
-            <a
-                href="{{ route('admin.products.index') }}"
-                class="btn-cancel"
-            >
-                Batal
-            </a>
-
-
-            <button
-                type="submit"
-                class="btn btn-ibex"
-            >
-
-                <i class="bi bi-check-lg me-1"></i>
-
-                Simpan Produk
-
-            </button>
-
-        </div>
-
     </form>
-
 </div>
 
+<template id="variantTemplate">
+    <div class="variant-card" data-index="__INDEX__">
+        <div class="variant-card-head">
+            <div class="variant-heading">
+                <span class="variant-number"><i class="bi bi-grip-vertical"></i></span>
+                <span class="variant-title">Varian</span>
+            </div>
+            <button type="button" class="btn-remove-variant remove-variant"><i class="bi bi-trash3 me-1"></i> Hapus</button>
+        </div>
+        <div class="variant-card-body">
+            <div class="variant-content">
+                <div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Nama Warna <span class="required">*</span></label>
+                            <input type="text" name="variants[__INDEX__][name]" class="form-control" required placeholder="Contoh: Hitam">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">SKU Warna</label>
+                            <input type="text" name="variants[__INDEX__][sku]" class="form-control" placeholder="Otomatis jika dikosongkan">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Stok Reguler <span class="required">*</span></label>
+                            <input type="number" min="0" name="variants[__INDEX__][stock]" value="0" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Stok Cuci Gudang</label>
+                            <input type="number" min="0" name="variants[__INDEX__][clearance_stock]" value="0" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Stok Flash Sale</label>
+                            <input type="number" min="0" name="variants[__INDEX__][flash_sale_stock]" value="0" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="variant-photo-area">
+                    <label class="form-label">Foto Varian (Maksimal 3)</label>
+                    <div class="photo-slots">
+                        <div class="photo-slot"><label><i class="bi bi-image"></i><span>+ Pilih Foto</span></label><input type="file" name="variants[__INDEX__][images][]" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="variant-image-input"></div>
+                        <div class="photo-slot"><label><i class="bi bi-image"></i><span>+ Pilih Foto</span></label><input type="file" name="variants[__INDEX__][images][]" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="variant-image-input"></div>
+                        <div class="photo-slot"><label><i class="bi bi-image"></i><span>+ Pilih Foto</span></label><input type="file" name="variants[__INDEX__][images][]" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="variant-image-input"></div>
+                    </div>
+                    <div class="field-help">JPG, JPEG, PNG, WEBP. Maksimal 2MB per foto.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+@endsection
 
+@push('scripts')
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('productCreateForm');
+    const container = document.getElementById('variantContainer');
+    const template = document.getElementById('variantTemplate');
+    const addButton = document.getElementById('addVariant');
+    const nameInput = document.getElementById('productName');
+    const priceInput = form.querySelector('[name="price"]');
+    const categorySelect = form.querySelector('[name="category_id"]');
+    let nextIndex = Math.max(-1, ...Array.from(container.querySelectorAll('.variant-card'))
+        .map(card => Number(card.dataset.index || 0))) + 1;
 
-document.addEventListener(
-    'DOMContentLoaded',
-    function () {
+    function updateVariantTitles() {
+        const cards = container.querySelectorAll('.variant-card');
+        cards.forEach((card, index) => {
+            const title = card.querySelector('.variant-title');
+            if (title) title.textContent = 'Varian ' + (index + 1);
+            const remove = card.querySelector('.remove-variant');
+            if (remove) remove.style.visibility = cards.length === 1 ? 'hidden' : 'visible';
+        });
+    }
 
-        const input =
-            document.getElementById('imageInput');
+    function updateStockTotals() {
+        let clearance = 0;
+        let flash = 0;
+        container.querySelectorAll('[name$="[clearance_stock]"]').forEach(input => {
+            clearance += Math.max(0, parseInt(input.value || 0, 10));
+        });
+        container.querySelectorAll('[name$="[flash_sale_stock]"]').forEach(input => {
+            flash += Math.max(0, parseInt(input.value || 0, 10));
+        });
+        document.getElementById('clearanceStockTotal').value = clearance;
+        document.getElementById('flashStockTotal').value = flash;
+    }
 
-        const preview =
-            document.getElementById('imagePreview');
+    function updatePreview() {
+        const name = nameInput.value.trim();
+        document.getElementById('previewProductName').textContent = name || 'Nama produk akan tampil di sini';
+        const selectedCategory = categorySelect.options[categorySelect.selectedIndex];
+        document.getElementById('previewProductCategory').textContent =
+            selectedCategory && selectedCategory.value ? selectedCategory.text : 'Kategori produk';
+        const price = Number(priceInput.value || 0);
+        document.getElementById('previewProductPrice').textContent =
+            'Rp ' + new Intl.NumberFormat('id-ID').format(price);
+    }
 
+    function showProductPreview(file) {
+        if (!file) return;
+        const image = document.getElementById('previewProductImage');
+        const icon = document.getElementById('previewImageIcon');
+        image.src = URL.createObjectURL(file);
+        image.style.display = 'block';
+        icon.style.display = 'none';
+    }
 
-        if (!input || !preview) {
+    function attachPhotoInput(input) {
+        input.addEventListener('change', function () {
+            const file = input.files && input.files[0];
+            const slot = input.closest('.photo-slot');
+            if (!file) return;
+
+            const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!allowed.includes(file.type)) {
+                alert('Format foto harus JPG, JPEG, PNG, atau WEBP.');
+                input.value = '';
+                return;
+            }
+            if (file.size > 2 * 1024 * 1024) {
+                alert('Ukuran setiap foto maksimal 2MB.');
+                input.value = '';
+                return;
+            }
+
+            slot.classList.add('has-image');
+            const label = slot.querySelector('label');
+            const preview = document.createElement('img');
+            preview.src = URL.createObjectURL(file);
+            preview.alt = 'Preview foto varian';
+            slot.insertBefore(preview, input);
+
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'slot-remove';
+            remove.innerHTML = '&times;';
+            remove.setAttribute('aria-label', 'Hapus foto');
+            remove.addEventListener('click', function () {
+                input.value = '';
+                preview.remove();
+                remove.remove();
+                slot.classList.remove('has-image');
+                if (label) label.style.display = '';
+            });
+            slot.appendChild(remove);
+            if (label) label.style.display = 'none';
+
+            const firstCard = container.querySelector('.variant-card');
+            const firstImageInput = firstCard ? firstCard.querySelector('.variant-image-input') : null;
+            if (firstImageInput === input && !(mainImageInput && mainImageInput.files.length)) showProductPreview(file);
+        });
+    }
+
+    function attachCard(card) {
+        card.querySelectorAll('.variant-image-input').forEach(attachPhotoInput);
+        card.querySelectorAll('[name$="[clearance_stock]"], [name$="[flash_sale_stock]"]').forEach(input => {
+            input.addEventListener('input', updateStockTotals);
+        });
+    }
+
+    const mainImageInput = document.getElementById('mainProductImage');
+    if (mainImageInput) mainImageInput.addEventListener('change', function () {
+        const file = this.files && this.files[0];
+        if (!file) return;
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+            alert('Foto utama harus JPG, PNG, atau WEBP dan maksimal 5MB.');
+            this.value = '';
             return;
         }
+        showProductPreview(file);
+    });
 
+    container.querySelectorAll('.variant-card').forEach(attachCard);
+    updateVariantTitles();
+    updateStockTotals();
 
-        input.addEventListener(
-            'change',
-            function (event) {
+    addButton.addEventListener('click', function () {
+        const html = template.innerHTML.replaceAll('__INDEX__', String(nextIndex++));
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = html.trim();
+        const card = wrapper.firstElementChild;
+        container.appendChild(card);
+        attachCard(card);
+        updateVariantTitles();
+        updateStockTotals();
+    });
 
-                const file =
-                    event.target.files[0];
+    container.addEventListener('click', function (event) {
+        const removeButton = event.target.closest('.remove-variant');
+        if (!removeButton) return;
+        const cards = container.querySelectorAll('.variant-card');
+        if (cards.length <= 1) return;
+        removeButton.closest('.variant-card').remove();
+        updateVariantTitles();
+        updateStockTotals();
+    });
 
-                if (!file) {
+    nameInput.addEventListener('input', updatePreview);
+    priceInput.addEventListener('input', updatePreview);
+    categorySelect.addEventListener('change', updatePreview);
+    updatePreview();
 
-                    preview.innerHTML = `
-                        <div class="image-placeholder">
-                            <i class="bi bi-image"></i>
-                            Preview foto produk
-                        </div>
-                    `;
-
-                    return;
-                }
-
-
-                const reader =
-                    new FileReader();
-
-
-                reader.onload =
-                    function (e) {
-
-                        preview.innerHTML = `
-                            <img
-                                src="${e.target.result}"
-                                alt="Preview Produk"
-                            >
-                        `;
-
-                    };
-
-
-                reader.readAsDataURL(file);
-
-            }
-        );
-
-    }
-);
-
+});
 </script>
-
-@endsection
+@endpush

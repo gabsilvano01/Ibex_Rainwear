@@ -690,17 +690,14 @@
 
                 $normalPrice = (float) $product->price;
 
-                $discountPrice = $product->discount_price
-                    ? (float) $product->discount_price
-                    : null;
+                $agentPrice = (float) ($product->agent_price ?? 0);
+                $premiumPrice = (float) ($product->premium_price ?? 0);
+                $discountPrice = (float) ($product->discount_price ?? 0);
 
-                $premiumPrice = $product->premium_price
-                    ? (float) $product->premium_price
-                    : null;
-
-                $agentPrice = $product->agent_price
-                    ? (float) $product->agent_price
-                    : null;
+                $agentStockRecord = $product->agentStocks->first();
+                $agentStockBags = max(0, (int) ($agentStockRecord?->stock_bags ?? 0));
+                $agentPcsPerBag = max(1, (int) ($agentStockRecord?->pcs_per_bag ?? 1));
+                $agentStockPcs = $agentStockBags * $agentPcsPerBag;
 
             @endphp
 
@@ -743,7 +740,7 @@
                         </div>
 
 
-                        @if($discountPrice && $discountPrice < $normalPrice)
+                        @if($discountPrice > 0 && $normalPrice > 0 && $discountPrice < $normalPrice)
 
                             @php
 
@@ -809,9 +806,9 @@
                         </div>
 
 
-                        @if($premiumPrice)
+                        @if($premiumPrice > 0)
 
-                            @if($premiumPrice < $normalPrice)
+                            @if($premiumPrice < $normalPrice && $normalPrice > 0)
 
                                 @php
 
@@ -902,13 +899,13 @@
                     <div class="price-box">
 
                         <div class="price-box-title">
-                            Harga Agen
+                            Harga Agen (per PCS)
                         </div>
 
 
-                        @if($agentPrice)
+                        @if($agentPrice > 0)
 
-                            @if($agentPrice < $normalPrice)
+                            @if($agentPrice < $normalPrice && $normalPrice > 0)
 
                                 @php
 
@@ -956,13 +953,22 @@
                             </div>
 
 
+                            <div class="price-limit">
+                                Isi per karung: {{ number_format($agentPcsPerBag, 0, ',', '.') }} pcs
+                            </div>
+
+                            <div class="price-limit">
+                                Harga per karung:
+                                Rp {{ number_format($agentPrice * $agentPcsPerBag, 0, ',', '.') }}
+                            </div>
+
                             @if($product->agent_max_qty)
 
                                 <div class="price-limit">
 
                                     Maksimal
                                     {{ $product->agent_max_qty }}
-                                    pcs / transaksi
+                                    karung / transaksi
 
                                 </div>
 
@@ -1012,7 +1018,7 @@
             </h5>
 
             <p class="section-subtitle">
-                Informasi promo khusus Premium & Agen.
+                Informasi promo khusus pengguna Premium.
             </p>
 
         </div>
@@ -1052,13 +1058,8 @@
 
 
                             <div class="promo-meta">
-
                                 Status:
-
-                                <strong>
-                                    Aktif
-                                </strong>
-
+                                <strong>{{ $product->isClearanceAvailable() ? 'Tersedia' : 'Tidak tersedia (harga/stok habis)' }}</strong>
                             </div>
 
 
@@ -1068,7 +1069,7 @@
 
                                 <strong>
 
-                                    {{ $product->clearance_stock ?? 'Tidak dibatasi' }}
+                                    {{ number_format((int) ($product->clearance_stock ?? 0), 0, ',', '.') }} pcs
 
                                 </strong>
 
@@ -1080,7 +1081,7 @@
                                 Berlaku untuk:
 
                                 <strong>
-                                    Premium & Agen
+                                    Premium
                                 </strong>
 
                             </div>
@@ -1151,6 +1152,12 @@
                                         Sudah berakhir
                                     </strong>
 
+                                @elseif((float) ($product->flash_sale_price ?? 0) <= 0 || (int) ($product->flash_sale_stock ?? 0) <= 0)
+
+                                    <strong>
+                                        Tidak tersedia (harga/stok habis)
+                                    </strong>
+
                                 @else
 
                                     <strong>
@@ -1168,7 +1175,7 @@
 
                                 <strong>
 
-                                    {{ $product->flash_sale_stock ?? 'Tidak dibatasi' }}
+                                    {{ number_format((int) ($product->flash_sale_stock ?? 0), 0, ',', '.') }} pcs
 
                                 </strong>
 
@@ -1180,7 +1187,7 @@
                                 Berlaku untuk:
 
                                 <strong>
-                                    Premium & Agen
+                                    Premium
                                 </strong>
 
                             </div>
@@ -1310,6 +1317,23 @@
 
                         </tr>
 
+                        <tr>
+                            <td>Stok Agen</td>
+                            <td>
+                                {{ number_format($agentStockBags, 0, ',', '.') }} karung
+                                ({{ number_format($agentStockPcs, 0, ',', '.') }} pcs)
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Stok Cuci Gudang</td>
+                            <td>{{ number_format((int) ($product->clearance_stock ?? 0), 0, ',', '.') }} pcs</td>
+                        </tr>
+
+                        <tr>
+                            <td>Stok Flash Sale</td>
+                            <td>{{ number_format((int) ($product->flash_sale_stock ?? 0), 0, ',', '.') }} pcs</td>
+                        </tr>
 
 
                         {{-- SOLD --}}

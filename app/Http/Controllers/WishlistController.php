@@ -4,123 +4,111 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Wishlist;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class WishlistController extends Controller
 {
-    /*
-    |--------------------------------------------------------------------------
-    | INDEX
-    |--------------------------------------------------------------------------
-    |
-    | Menampilkan semua wishlist milik user yang sedang login.
-    |
-    */
-
+    /**
+     * Menampilkan semua Wishlist milik user yang login.
+     */
     public function index(): View
     {
+        $userId = Auth::guard('web')->id();
+
         $wishlists = Wishlist::query()
             ->with('product')
-            ->where('user_id', auth()->id())
+            ->where('user_id', $userId)
             ->latest()
             ->get();
 
-        return view(
-            'wishlist.index',
-            compact('wishlists')
-        );
+        return view('wishlist.index', compact('wishlists'));
     }
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | TOGGLE
-    |--------------------------------------------------------------------------
-    |
-    | Jika produk belum ada di wishlist:
-    |     → tambahkan
-    |
-    | Jika produk sudah ada:
-    |     → hapus
-    |
-    | Product otomatis dicari berdasarkan slug karena
-    | Product::getRouteKeyName() menggunakan "slug".
-    |
-    */
-
-    public function toggle(Product $product): RedirectResponse
+    /**
+     * Toggle Wishlist: tambah jika belum ada, hapus jika sudah ada.
+     */
+    public function toggle(Product $product): JsonResponse|RedirectResponse
     {
-        $userId = auth()->id();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | CARI WISHLIST
-        |--------------------------------------------------------------------------
-        */
+        $userId = Auth::guard('web')->id();
 
         $wishlist = Wishlist::query()
             ->where('user_id', $userId)
             ->where('product_id', $product->id)
             ->first();
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | JIKA SUDAH ADA → HAPUS
-        |--------------------------------------------------------------------------
-        */
-
         if ($wishlist) {
-
             $wishlist->delete();
+            $added = false;
+            $message = $product->name . ' dihapus dari Wishlist.';
+        } else {
+            Wishlist::create([
+                'user_id' => $userId,
+                'product_id' => $product->id,
+            ]);
 
-            return back()->with(
-                'wishlist_removed',
-                $product->name . ' dihapus dari wishlist.'
-            );
+            $added = true;
+            $message = $product->name . ' ditambahkan ke Wishlist.';
         }
 
+        $count = Wishlist::query()
+            ->where('user_id', $userId)
+            ->count();
 
-        /*
-        |--------------------------------------------------------------------------
-        | JIKA BELUM ADA → TAMBAHKAN
-        |--------------------------------------------------------------------------
-        */
-
-        Wishlist::create([
-            'user_id' => $userId,
-            'product_id' => $product->id,
-        ]);
-
+        if (request()->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'added' => $added,
+                'count' => $count,
+                'message' => $message,
+            ]);
+        }
 
         return back()->with(
-            'wishlist_added',
-            $product->name . ' ditambahkan ke wishlist.'
+            $added ? 'wishlist_added' : 'wishlist_removed',
+            $message
         );
     }
 
-
-    /*
-    |--------------------------------------------------------------------------
-    | DESTROY
-    |--------------------------------------------------------------------------
-    |
-    | Menghapus produk tertentu dari wishlist user yang sedang login.
-    |
-    */
-
-    public function destroy(Product $product): RedirectResponse
+    /**
+     * Menghapus produk tertentu dari Wishlist.
+     */
+    public function destroy(Product $product): JsonResponse|RedirectResponse
     {
-        Wishlist::query()
-            ->where('user_id', auth()->id())
+        $userId = Auth::guard('web')->id();
+
+        $deleted = Wishlist::query()
+            ->where('user_id', $userId)
             ->where('product_id', $product->id)
             ->delete();
 
+        $count = Wishlist::query()
+            ->where('user_id', $userId)
+            ->count();
+
+        if (request()->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'removed' => $deleted > 0,
+                'count' => $count,
+                'message' => $deleted
+                    ? $product->name . ' dihapus dari Wishlist.'
+                    : 'Produk tidak ditemukan di Wishlist.',
+            ]);
+        }
+
+        if ($deleted) {
+            return back()->with(
+                'wishlist_removed',
+                $product->name . ' berhasil dihapus dari Wishlist.'
+            );
+        }
+
         return back()->with(
-            'wishlist_removed',
-            $product->name . ' dihapus dari wishlist.'
+            'info',
+            'Produk tersebut tidak ditemukan di Wishlist.'
         );
     }
 }

@@ -10,11 +10,11 @@ class Category extends Model
         'name',
         'slug',
         'description',
+        'image',
         'status',
     ];
 
-    public function products()
-    {
-        return $this->hasMany(Product::class);
-    }
+    protected $casts = [
+        'status' => 'boolean',
+    ];
 }

@@ -11,14 +11,39 @@ class SuperAdminMiddleware
     /**
      * Handle an incoming request.
      */
-    public function handle(Request $request, Closure $next): Response
-    {
-        if (!auth()->check()) {
-            return redirect()->route('login');
+    public function handle(
+        Request $request,
+        Closure $next
+    ): Response {
+
+        /*
+        |--------------------------------------------------------------------------
+        | CEK LOGIN ADMIN
+        |--------------------------------------------------------------------------
+        */
+
+        if (!auth('admin')->check()) {
+
+            return redirect()
+                ->route('admin.login', [
+                    'redirect' => $request->fullUrl(),
+                ]);
         }
 
-        if (auth()->user()->role !== 'super_admin') {
-            abort(403, 'Halaman ini hanya dapat diakses oleh Super Admin.');
+        /*
+        |--------------------------------------------------------------------------
+        | CEK SUPER ADMIN
+        |--------------------------------------------------------------------------
+        */
+
+        $user = auth('admin')->user();
+
+        if ($user->role !== 'super_admin') {
+
+            abort(
+                403,
+                'Halaman ini hanya dapat diakses oleh Super Admin.'
+            );
         }
 
         return $next($request);

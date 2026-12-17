@@ -336,19 +336,21 @@
                                     </div>
                                 </td>
 
-                                <td>
-                                    @if($contact->status)
-                                        <span class="contact-status read">
-                                            <i class="bi bi-check2"></i>
-                                            Sudah Dibaca
-                                        </span>
-                                    @else
-                                        <span class="contact-status unread">
-                                            <i class="bi bi-circle-fill" style="font-size: 5px;"></i>
-                                            Belum Dibaca
-                                        </span>
-                                    @endif
-                                </td>
+                               
+<td>
+    @if (strtolower(trim((string) $contact->status)) === 'dibaca')
+        <span class="contact-status read">
+            <i class="bi bi-check2"></i>
+            Sudah Dibaca
+        </span>
+    @else
+        <span class="contact-status unread">
+            <i class="bi bi-circle-fill" style="font-size: 5px;"></i>
+            Belum Dibaca
+        </span>
+    @endif
+</td>
+
 
                                 <td>
                                     <span class="contact-date">

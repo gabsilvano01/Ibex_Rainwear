@@ -30,3 +30,17 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# File sementara / salinan kode
+/adminProductController.php
+/create-faq.txt
+/login-full.txt
+
+# File backup route
+/routes/web.php.broken-
+
+# Catatan dan file pemeriksaan sementara
+/information-pages-migrations.txt
+/kode-tampilan-stok.txt
+/routes-list.txt
+/routes/web.php.broken-20261128

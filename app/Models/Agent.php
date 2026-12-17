@@ -18,13 +18,18 @@ class Agent extends Model
         'store_address',
         'status',
         'registered_date',
+        'discount_percentage',
     ];
 
     protected $casts = [
         'status' => 'boolean',
         'registered_date' => 'datetime',
+        'discount_percentage' => 'decimal:2',
     ];
 
+    /**
+     * Akun pengguna pemilik Agen.
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(

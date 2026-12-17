@@ -1,0 +1,587 @@
+/* =========================================================
+   IBEX RAINWEAR — PUBLIC CATEGORY PAGE
+   Jaket Celana dan Ponchos
+   Product card mengikuti desain Cuci Gudang
+========================================================= */
+
+.ibex-category-page {
+    --category-red: #e51b23;
+    --category-black: #111111;
+    --category-muted: #6b7280;
+    --category-border: #e8e8e8;
+    background: #fff;
+    color: var(--category-black);
+}
+
+/* =========================================================
+   CATEGORY HEADER
+========================================================= */
+
+.ibex-category-page .ibex-new-header {
+    padding: 48px 20px 30px;
+    text-align: left;
+}
+
+.ibex-category-page .ibex-new-header-inner {
+    width: min(1200px, 100%);
+    margin: 0 auto;
+}
+
+.ibex-category-page .ibex-new-eyebrow {
+    margin-bottom: 10px;
+    font-size: 10px;
+    letter-spacing: 1.8px;
+}
+
+.ibex-category-page .ibex-new-header h1 {
+    margin: 0;
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 600;
+    letter-spacing: -.6px;
+}
+
+.ibex-category-page .ibex-new-header p {
+    margin-top: 10px;
+    color: var(--category-muted);
+    font-size: 14px;
+}
+
+/* =========================================================
+   PRODUCT SECTION
+========================================================= */
+
+.ibex-category-page .ibex-new-products {
+    padding: 8px 0 64px;
+}
+
+.ibex-category-page .ibex-new-products-container {
+    width: min(1200px, calc(100% - 48px));
+    margin: 0 auto;
+}
+
+/* =========================================================
+   CATEGORY TOOLBAR
+========================================================= */
+
+.ibex-category-page .ibex-category-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--category-border);
+}
+
+.ibex-category-page .ibex-category-toolbar p {
+    margin: 0;
+    color: var(--category-muted);
+    font-size: 13px;
+}
+
+.ibex-category-page .ibex-category-toolbar strong {
+    color: var(--category-black);
+}
+
+.ibex-category-page .ibex-category-sort select {
+    max-width: 100%;
+    min-height: 38px;
+    padding: 0 32px 0 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fff;
+    color: var(--category-black);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+/* =========================================================
+   PRODUCT GRID
+========================================================= */
+
+.ibex-category-page .ibex-new-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+}
+
+/* =========================================================
+   PRODUCT CARD
+   Mengikuti clearance-card
+========================================================= */
+
+.ibex-category-page .ibex-product-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--category-border);
+    border-radius: 5px;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.ibex-category-page .ibex-product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .07);
+}
+
+/* =========================================================
+   PRODUCT IMAGE
+========================================================= */
+
+.ibex-category-page .ibex-product-image-wrap {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: #f5f5f5;
+}
+
+.ibex-category-page .ibex-product-image-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.ibex-category-page .ibex-product-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 12px;
+    object-fit: contain;
+    object-position: center;
+    transition: transform .35s ease;
+}
+
+.ibex-category-page .ibex-product-card:hover .ibex-product-image {
+    transform: scale(1.03);
+}
+
+.ibex-category-page .ibex-product-image-placeholder {
+    width: 100%;
+    height: 100%;
+    background: #f1f1f1;
+}
+
+/* =========================================================
+   PRODUCT BADGE
+========================================================= */
+
+.ibex-category-page .ibex-product-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 27px;
+    padding: 7px 10px;
+    background: var(--category-red);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+.ibex-category-page .ibex-product-badge.new {
+    background: var(--category-red);
+}
+
+.ibex-category-page .ibex-product-badge.bestseller {
+    background: #111;
+}
+
+/* =========================================================
+   WISHLIST
+========================================================= */
+
+.ibex-category-page .ibex-product-wishlist {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .96);
+    color: #111;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 18px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+    transition: color .2s ease, transform .2s ease;
+}
+
+.ibex-category-page .ibex-product-wishlist:hover {
+    color: var(--category-red);
+    transform: scale(1.05);
+}
+
+/* =========================================================
+   PRODUCT CONTENT
+========================================================= */
+
+.ibex-category-page .ibex-product-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    padding: 17px 16px 19px;
+}
+
+.ibex-category-page .ibex-product-brand {
+    margin-bottom: 6px;
+    color: #888;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.ibex-category-page .ibex-product-name {
+    display: -webkit-box;
+    min-height: 44px;
+    overflow: hidden;
+    margin: 0 0 12px;
+    color: #202020;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.6;
+    text-decoration: none;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+.ibex-category-page .ibex-product-name:hover {
+    color: var(--category-red);
+}
+
+/* =========================================================
+   PRODUCT PRICE
+========================================================= */
+
+.ibex-category-page .ibex-product-price {
+    margin: 0;
+    color: #111;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+/* =========================================================
+   PRODUCT META
+========================================================= */
+
+.ibex-category-page .ibex-product-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    color: var(--category-muted);
+    font-size: 10px;
+}
+
+.ibex-category-page .ibex-product-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* =========================================================
+   PRODUCT ACTIONS
+========================================================= */
+
+.ibex-category-page .ibex-product-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 16px;
+}
+
+.ibex-category-page .ibex-detail-button {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid var(--category-black);
+    border-radius: 3px;
+    background: #fff;
+    color: var(--category-black);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    transition: background .2s ease, color .2s ease;
+}
+
+.ibex-category-page .ibex-detail-button:hover {
+    background: var(--category-black);
+    color: #fff;
+}
+
+.ibex-category-page .ibex-cart-form {
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.ibex-category-page .ibex-cart-button {
+    display: flex;
+    flex: 0 0 42px;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--category-black);
+    border-radius: 3px;
+    background: var(--category-black);
+    color: #fff;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.ibex-category-page .ibex-cart-button:hover {
+    border-color: var(--category-red);
+    background: var(--category-red);
+}
+
+.ibex-category-page .ibex-cart-button:disabled,
+.ibex-category-page .ibex-cart-button.disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+/* =========================================================
+   PAGINATION & EMPTY STATE
+========================================================= */
+
+.ibex-category-page .ibex-category-pagination {
+    margin-top: 36px;
+}
+
+.ibex-category-page .ibex-new-empty {
+    padding: 72px 20px;
+    text-align: center;
+}
+
+/* =========================================================
+   CATEGORY ADMIN BANNER
+   Responsive single image
+========================================================= */
+
+.ibex-category-admin-banners {
+    --ibex-category-banner-position-desktop: center center;
+    --ibex-category-banner-position-tablet: center center;
+    --ibex-category-banner-position-mobile: center center;
+    width: 100%;
+    max-width: none;
+    margin: 0 0 32px;
+    padding: 0;
+    overflow: hidden;
+}
+
+.ibex-category-admin-banner {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1920 / 650;
+    overflow: hidden;
+    background: #f3f3f3;
+}
+
+.ibex-category-admin-banner a {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.ibex-category-admin-banner img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    /* Tampilkan seluruh gambar tanpa memotong bagian banner. */
+    object-fit: contain;
+    object-position: center center;
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1000px) {
+    .ibex-category-page .ibex-new-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+    .ibex-category-admin-banner img {
+        object-position: var(--ibex-category-banner-position-tablet);
+    }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 700px) {
+    .ibex-category-page .ibex-new-header {
+        padding: 34px 20px 24px;
+    }
+
+    .ibex-category-page .ibex-new-products-container {
+        width: calc(100% - 30px);
+    }
+
+    .ibex-category-page .ibex-category-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .ibex-category-page .ibex-category-sort,
+    .ibex-category-page .ibex-category-sort select {
+        width: 100%;
+    }
+
+    .ibex-category-page .ibex-new-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .ibex-category-page .ibex-product-content {
+        padding: 13px 11px 14px;
+    }
+
+    .ibex-category-page .ibex-product-name {
+        min-height: 40px;
+        margin-bottom: 10px;
+        font-size: 12px;
+    }
+
+    .ibex-category-page .ibex-product-price {
+        font-size: 14px;
+    }
+
+    .ibex-category-page .ibex-product-meta {
+        display: none;
+    }
+
+    .ibex-category-page .ibex-product-actions {
+        gap: 6px;
+        padding-top: 13px;
+    }
+
+    .ibex-category-page .ibex-detail-button {
+        min-height: 38px;
+        padding: 8px 6px;
+        font-size: 11px;
+    }
+
+    .ibex-category-page .ibex-cart-button {
+        flex-basis: 38px;
+        width: 38px;
+        height: 38px;
+    }
+
+    .ibex-category-admin-banners {
+        margin-bottom: 24px;
+    }
+
+
+    .ibex-category-admin-banner img {
+        object-position: var(--ibex-category-banner-position-mobile);
+    }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 450px) {
+    .ibex-category-page .ibex-new-grid {
+        gap: 10px;
+    }
+
+    .ibex-category-page .ibex-product-brand {
+        font-size: 8px;
+    }
+
+    .ibex-category-page .ibex-product-name {
+        min-height: 39px;
+        font-size: 12px;
+    }
+
+    .ibex-category-page .ibex-product-price {
+        font-size: 13px;
+    }
+
+    .ibex-category-page .ibex-detail-button {
+        font-size: 10px;
+    }
+
+    .ibex-category-page .ibex-product-badge {
+        top: 9px;
+        left: 9px;
+        min-height: 23px;
+        padding: 0 7px;
+        font-size: 8px;
+    }
+
+    .ibex-category-page .ibex-product-wishlist {
+        top: 9px;
+        right: 9px;
+        width: 34px;
+        height: 34px;
+        font-size: 15px;
+    }
+
+    .ibex-category-page .ibex-cart-button {
+        flex-basis: 36px;
+        width: 36px;
+        height: 36px;
+    }
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .ibex-category-page .ibex-product-card,
+    .ibex-category-page .ibex-product-image,
+    .ibex-category-page .ibex-detail-button,
+    .ibex-category-page .ibex-cart-button,
+    .ibex-category-page .ibex-product-wishlist {
+        transition: none;
+    }
+}
+
+/* =========================================================
+   IBEX SHARED CATEGORY PRODUCT CARD OVERRIDE
+========================================================= */
+
+.ibex-category-page .ibex-product-card {
+    border: 1px solid var(--ibex-card-border, #e8e8e8);
+    border-radius: var(--ibex-card-radius, 5px);
+    box-shadow: var(--ibex-card-shadow, none);
+}
+
+.ibex-category-page .ibex-product-card:hover {
+    border-color: #d8d8d8;
+    box-shadow: var(--ibex-card-shadow-hover, 0 10px 28px rgba(0, 0, 0, .07));
+    transform: translateY(-3px);
+}

@@ -8,416 +8,178 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class AgentController extends Controller
 {
     /**
-     * =========================================================
-     * INDEX
-     * =========================================================
+     * Menampilkan daftar agen, dengan pencarian dan filter status.
      */
     public function index(Request $request)
     {
         $query = Agent::with('user');
 
         if ($request->filled('search')) {
-
-            $search = $request->search;
+            $search = trim((string) $request->input('search'));
 
             $query->where(function ($q) use ($search) {
+                $q->where('agent_code', 'like', "%{$search}%")
+                    ->orWhere('store_name', 'like', "%{$search}%")
+                    ->orWhere('store_address', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($userQuery) use ($search) {
+                        $userQuery->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
 
-                $q->where(
-                    'agent_code',
-                    'like',
-                    "%{$search}%"
-                )
-
-                ->orWhere(
-                    'store_name',
-                    'like',
-                    "%{$search}%"
-                )
-
-                ->orWhere(
-                    'store_address',
-                    'like',
-                    "%{$search}%"
-                )
-
-                ->orWhereHas(
-                    'user',
-                    function ($userQuery) use ($search) {
-
-                        $userQuery
-                            ->where(
-                                'name',
-                                'like',
-                                "%{$search}%"
-                            )
-                            ->orWhere(
-                                'email',
-                                'like',
-                                "%{$search}%"
-                            )
-                            ->orWhere(
-                                'phone',
-                                'like',
-                                "%{$search}%"
-                            );
-                    }
-                );
+                        // Kolom users.phone tidak tersedia pada database saat ini.
+                        // Tambahkan pencarian telepon hanya jika kolom tersebut ada.
+                        if (Schema::hasColumn('users', 'phone')) {
+                            $userQuery->orWhere('phone', 'like', "%{$search}%");
+                        }
+                    });
             });
         }
 
         if ($request->filled('status')) {
-
-            $query->where(
-                'status',
-                $request->status
-            );
+            $query->where('status', $request->input('status'));
         }
 
-        $agents = $query
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+        $agents = $query->latest()->paginate(10)->withQueryString();
 
         $totalAgents = Agent::count();
+        $activeAgents = Agent::where('status', true)->count();
+        $inactiveAgents = Agent::where('status', false)->count();
 
-        $activeAgents = Agent::where(
-            'status',
-            true
-        )->count();
-
-        $inactiveAgents = Agent::where(
-            'status',
-            false
-        )->count();
-
-        return view(
-            'admin.agents.index',
-            compact(
-                'agents',
-                'totalAgents',
-                'activeAgents',
-                'inactiveAgents'
-            )
-        );
+        return view('admin.agents.index', compact(
+            'agents',
+            'totalAgents',
+            'activeAgents',
+            'inactiveAgents'
+        ));
     }
 
-
-    /**
-     * =========================================================
-     * CREATE
-     * =========================================================
-     */
+    /** Menampilkan formulir tambah agen. */
     public function create()
     {
-        return view(
-            'admin.agents.create'
-        );
+        return view('admin.agents.create');
     }
 
-
-    /**
-     * =========================================================
-     * STORE
-     * =========================================================
-     */
+    /** Menyimpan akun pengguna dan data agen dalam satu transaksi. */
     public function store(Request $request)
     {
         $validated = $request->validate([
-
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                'unique:users,email',
-            ],
-
-            'phone' => [
-                'nullable',
-                'string',
-                'max:30',
-            ],
-
-            'password' => [
-                'required',
-                'string',
-                'min:8',
-                'confirmed',
-            ],
-
-            'store_name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'store_address' => [
-                'nullable',
-                'string',
-            ],
-
-            'status' => [
-                'required',
-                'boolean',
-            ],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'store_name' => ['required', 'string', 'max:255'],
+            'store_address' => ['nullable', 'string'],
+            'status' => ['required', 'boolean'],
         ]);
 
-
         DB::transaction(function () use ($validated) {
+            $userData = [
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'role' => 'agent',
+            ];
 
-            /*
-            |--------------------------------------------------------------------------
-            | CREATE USER
-            |--------------------------------------------------------------------------
-            */
+            // Jangan mengirim kolom phone ke query jika kolomnya tidak tersedia.
+            if (Schema::hasColumn('users', 'phone')) {
+                $userData['phone'] = $validated['phone'] ?? null;
+            }
 
-            $user = User::create([
-
-                'name' =>
-                    $validated['name'],
-
-                'email' =>
-                    $validated['email'],
-
-                'password' =>
-                    Hash::make(
-                        $validated['password']
-                    ),
-
-                'role' =>
-                    'agent',
-
-                'phone' =>
-                    $validated['phone'] ?? null,
-            ]);
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | CREATE AGENT
-            |--------------------------------------------------------------------------
-            */
+            $user = User::create($userData);
 
             Agent::create([
-
-                'user_id' =>
-                    $user->id,
-
-                'member_id' =>
-                    null,
-
-                'agent_code' =>
-                    $this->generateAgentCode(),
-
-                'store_name' =>
-                    $validated['store_name'],
-
-                'store_address' =>
-                    $validated['store_address'] ?? null,
-
-                'status' =>
-                    $validated['status'],
-
-                'registered_date' =>
-                    now(),
+                'user_id' => $user->id,
+                'member_id' => null,
+                'agent_code' => $this->generateAgentCode(),
+                'store_name' => $validated['store_name'],
+                'store_address' => $validated['store_address'] ?? null,
+                'status' => $validated['status'],
+                'registered_date' => now(),
             ]);
         });
 
-
         return redirect()
             ->route('admin.agents.index')
-            ->with(
-                'success',
-                'Akun Agen berhasil dibuat.'
-            );
+            ->with('success', 'Akun Agen berhasil dibuat.');
     }
 
-
-    /**
-     * =========================================================
-     * SHOW
-     * =========================================================
-     */
+    /** Menampilkan detail agen. */
     public function show(Agent $agent)
     {
         $agent->load('user');
 
-        return view(
-            'admin.agents.show',
-            compact('agent')
-        );
+        return view('admin.agents.show', compact('agent'));
     }
 
-
-    /**
-     * =========================================================
-     * EDIT
-     * =========================================================
-     */
+    /** Menampilkan formulir edit agen. */
     public function edit(Agent $agent)
     {
         $agent->load('user');
 
-        return view(
-            'admin.agents.edit',
-            compact('agent')
-        );
+        return view('admin.agents.edit', compact('agent'));
     }
 
-
-    /**
-     * =========================================================
-     * UPDATE
-     * =========================================================
-     */
-    public function update(
-        Request $request,
-        Agent $agent
-    ) {
+    /** Memperbarui akun pengguna dan data agen. */
+    public function update(Request $request, Agent $agent)
+    {
         $agent->load('user');
 
+        if (!$agent->user) {
+            return redirect()
+                ->route('admin.agents.index')
+                ->with('error', 'User Agen tidak ditemukan.');
+        }
+
         $validated = $request->validate([
-
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'email' => [
-                'required',
-                'email',
-                'max:255',
-                'unique:users,email,' . $agent->user_id,
-            ],
-
-            'phone' => [
-                'nullable',
-                'string',
-                'max:30',
-            ],
-
-            'password' => [
-                'nullable',
-                'string',
-                'min:8',
-                'confirmed',
-            ],
-
-            'store_name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'store_address' => [
-                'nullable',
-                'string',
-            ],
-
-            'status' => [
-                'required',
-                'boolean',
-            ],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $agent->user_id],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'store_name' => ['required', 'string', 'max:255'],
+            'store_address' => ['nullable', 'string'],
+            'status' => ['required', 'boolean'],
         ]);
 
+        DB::transaction(function () use ($validated, $agent) {
+            $userData = [
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+            ];
 
-        DB::transaction(function () use (
-            $validated,
-            $agent
-        ) {
+            if (Schema::hasColumn('users', 'phone')) {
+                $userData['phone'] = $validated['phone'] ?? null;
+            }
 
-            /*
-            |--------------------------------------------------------------------------
-            | UPDATE USER
-            |--------------------------------------------------------------------------
-            */
+            $agent->user->update($userData);
 
-            $agent->user->update([
-
-                'name' =>
-                    $validated['name'],
-
-                'email' =>
-                    $validated['email'],
-
-                'phone' =>
-                    $validated['phone'] ?? null,
-            ]);
-
-
-            /*
-            |--------------------------------------------------------------------------
-            | UPDATE PASSWORD
-            |--------------------------------------------------------------------------
-            */
-
-            if (
-                !empty(
-                    $validated['password']
-                )
-            ) {
-
+            if (!empty($validated['password'])) {
                 $agent->user->update([
-
-                    'password' =>
-                        Hash::make(
-                            $validated['password']
-                        ),
+                    'password' => Hash::make($validated['password']),
                 ]);
             }
 
-
-            /*
-            |--------------------------------------------------------------------------
-            | UPDATE AGENT
-            |--------------------------------------------------------------------------
-            */
-
             $agent->update([
-
-                'store_name' =>
-                    $validated['store_name'],
-
-                'store_address' =>
-                    $validated['store_address'] ?? null,
-
-                'status' =>
-                    $validated['status'],
+                'store_name' => $validated['store_name'],
+                'store_address' => $validated['store_address'] ?? null,
+                'status' => $validated['status'],
             ]);
         });
 
-
         return redirect()
             ->route('admin.agents.index')
-            ->with(
-                'success',
-                'Data Agen berhasil diperbarui.'
-            );
+            ->with('success', 'Data Agen berhasil diperbarui.');
     }
 
-
-    /**
-     * =========================================================
-     * DELETE
-     * =========================================================
-     */
+    /** Menghapus data agen dan akun pengguna terkait. */
     public function destroy(Agent $agent)
     {
         DB::transaction(function () use ($agent) {
-
             $agent->load('user');
-
             $user = $agent->user;
 
             $agent->delete();
@@ -427,74 +189,39 @@ class AgentController extends Controller
             }
         });
 
-
         return redirect()
             ->route('admin.agents.index')
-            ->with(
-                'success',
-                'Akun Agen berhasil dihapus.'
-            );
+            ->with('success', 'Akun Agen berhasil dihapus.');
     }
 
-
-    /**
-     * =========================================================
-     * RESET PASSWORD
-     * =========================================================
-     */
+    /** Mereset password agen dan menampilkan password baru melalui flash message. */
     public function resetPassword(Agent $agent)
     {
         $agent->load('user');
 
         if (!$agent->user) {
-
             return redirect()
                 ->route('admin.agents.index')
-                ->with(
-                    'error',
-                    'User Agen tidak ditemukan.'
-                );
+                ->with('error', 'User Agen tidak ditemukan.');
         }
 
         $password = Str::random(10);
 
         $agent->user->update([
-
-            'password' =>
-                Hash::make($password),
+            'password' => Hash::make($password),
         ]);
-
 
         return redirect()
             ->route('admin.agents.index')
-            ->with(
-                'success',
-                "Password Agen berhasil direset. Password baru: {$password}"
-            );
+            ->with('success', "Password Agen berhasil direset. Password baru: {$password}");
     }
 
-
-    /**
-     * =========================================================
-     * GENERATE AGENT CODE
-     * =========================================================
-     */
+    /** Membuat kode agen unik. */
     private function generateAgentCode(): string
     {
         do {
-
-            $code =
-                'AG-' .
-                strtoupper(
-                    Str::random(6)
-                );
-
-        } while (
-            Agent::where(
-                'agent_code',
-                $code
-            )->exists()
-        );
+            $code = 'AG-' . strtoupper(Str::random(6));
+        } while (Agent::where('agent_code', $code)->exists());
 
         return $code;
     }

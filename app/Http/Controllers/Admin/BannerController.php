@@ -4,382 +4,148 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Banner;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class BannerController extends Controller
 {
-    /**
-     * Daftar semua banner.
-     */
-    public function index()
+    private const TYPES = [
+        'hero' => 'Hero Banner',
+        'promo' => 'Promo Banner',
+        'full_width' => 'Full Width Banner',
+    ];
+
+    public function index(): View
     {
-        $banners = Banner::orderBy('sort_order')
+        $banners = Banner::query()
+            ->orderBy('sort_order')
             ->orderByDesc('id')
-            ->get();
+            ->paginate(12);
 
         return view('admin.banners.index', compact('banners'));
     }
 
-    /**
-     * Form tambah banner.
-     */
-    public function create()
+    public function create(): View
     {
-        return view('admin.banners.create');
+        $pageOptions = $this->buildPageOptions();
+
+        return view('admin.banners.create', compact('pageOptions'));
     }
 
-    /**
-     * Menentukan informasi banner berdasarkan tipe.
-     */
-    private function getBannerSettings(string $type): array
+    public function store(Request $request): RedirectResponse
     {
-        return match ($type) {
-            'hero' => [
-                'recommended_size' => '1920 × 650 px',
-                'placement' => 'Homepage - Bagian Atas',
-            ],
+        $validated = $this->validateBanner($request, true);
 
-            'promo' => [
-                'recommended_size' => '600 × 300 px',
-                'placement' => 'Homepage - Bagian Tengah',
-            ],
+        $validated['image'] = $request->file('image')->store('banners', 'public');
+        $validated['status'] = $request->boolean('status');
+        $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
+        $validated = $this->applyPageRecommendation($validated);
 
-            'full_width' => [
-                'recommended_size' => '1920 × 450 px',
-                'placement' => 'Homepage - Bagian Bawah',
-            ],
-
-            default => [
-                'recommended_size' => '1920 × 650 px',
-                'placement' => 'Homepage - Bagian Atas',
-            ],
-        };
-    }
-
-    /**
-     * Menentukan urutan banner berikutnya.
-     */
-    private function getNextSortOrder(): int
-    {
-        return ((int) Banner::max('sort_order')) + 1;
-    }
-
-    /**
-     * Menyimpan banner baru.
-     */
-    public function store(Request $request)
-    {
-        $request->validate([
-            'title' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'subtitle' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
-
-            'description' => [
-                'nullable',
-                'string',
-            ],
-
-            'image' => [
-                'required',
-                'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:4096',
-            ],
-
-            'type' => [
-                'required',
-                Rule::in([
-                    'hero',
-                    'promo',
-                    'full_width',
-                ]),
-            ],
-
-            'link' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
-
-            'button_text' => [
-                'nullable',
-                'string',
-                'max:100',
-            ],
-
-            'button_link' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
-
-            'sort_order' => [
-                'nullable',
-                'integer',
-                'min:0',
-            ],
-
-            'status' => [
-                'nullable',
-                'boolean',
-            ],
-        ]);
-
-        /*
-        |--------------------------------------------------------------------------
-        | Upload gambar
-        |--------------------------------------------------------------------------
-        */
-
-        $image = $request->file('image')
-            ->store('banners', 'public');
-
-        /*
-        |--------------------------------------------------------------------------
-        | Tipe & ukuran banner
-        |--------------------------------------------------------------------------
-        */
-
-        $type = $request->input('type', 'hero');
-
-        $settings = $this->getBannerSettings($type);
-
-        /*
-        |--------------------------------------------------------------------------
-        | Urutan
-        |--------------------------------------------------------------------------
-        */
-
-        $sortOrder = $request->filled('sort_order')
-            ? (int) $request->input('sort_order')
-            : $this->getNextSortOrder();
-
-        /*
-        |--------------------------------------------------------------------------
-        | Simpan banner
-        |--------------------------------------------------------------------------
-        */
-
-        Banner::create([
-            'title' => $request->input('title'),
-            'subtitle' => $request->input('subtitle'),
-            'description' => $request->input('description'),
-
-            'image' => $image,
-
-            'type' => $type,
-
-            'sort_order' => $sortOrder,
-
-            'recommended_size' => $settings['recommended_size'],
-
-            'placement' => $settings['placement'],
-
-            'link' => $request->input('link'),
-
-            'button_text' => $request->input('button_text'),
-
-            'button_link' => $request->input('button_link'),
-
-            'status' => $request->boolean('status'),
-        ]);
+        Banner::create($validated);
 
         return redirect()
             ->route('admin.banners.index')
             ->with('success', 'Banner berhasil ditambahkan.');
     }
 
-    /**
-     * Form edit banner.
-     */
-    public function edit(Banner $banner)
+    public function edit(Banner $banner): View
     {
-        return view('admin.banners.edit', compact('banner'));
+        $pageOptions = $this->buildPageOptions();
+
+        return view('admin.banners.edit', compact('banner', 'pageOptions'));
     }
 
-    /**
-     * Update banner.
-     */
-    public function update(Request $request, Banner $banner)
+    public function update(Request $request, Banner $banner): RedirectResponse
     {
-        $request->validate([
-            'title' => [
-                'required',
-                'string',
-                'max:255',
-            ],
+        $validated = $this->validateBanner($request, false);
 
-            'subtitle' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
-
-            'description' => [
-                'nullable',
-                'string',
-            ],
-
-            'image' => [
-                'nullable',
-                'image',
-                'mimes:jpg,jpeg,png,webp',
-                'max:4096',
-            ],
-
-            'type' => [
-                'required',
-                Rule::in([
-                    'hero',
-                    'promo',
-                    'full_width',
-                ]),
-            ],
-
-            'link' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
-
-            'button_text' => [
-                'nullable',
-                'string',
-                'max:100',
-            ],
-
-            'button_link' => [
-                'nullable',
-                'string',
-                'max:255',
-            ],
-
-            'sort_order' => [
-                'nullable',
-                'integer',
-                'min:0',
-            ],
-
-            'status' => [
-                'nullable',
-                'boolean',
-            ],
-        ]);
-
-        /*
-        |--------------------------------------------------------------------------
-        | Gambar lama
-        |--------------------------------------------------------------------------
-        */
-
-        $image = $banner->image;
-
-        /*
-        |--------------------------------------------------------------------------
-        | Jika upload gambar baru
-        |--------------------------------------------------------------------------
-        */
+        $validated['status'] = $request->boolean('status');
+        $validated['sort_order'] = (int) ($validated['sort_order'] ?? 0);
+        $validated = $this->applyPageRecommendation($validated);
 
         if ($request->hasFile('image')) {
+            $newImage = $request->file('image')->store('banners', 'public');
 
-            if (
-                $banner->image &&
-                Storage::disk('public')->exists($banner->image)
-            ) {
+            if ($banner->image && Storage::disk('public')->exists($banner->image)) {
                 Storage::disk('public')->delete($banner->image);
             }
 
-            $image = $request->file('image')
-                ->store('banners', 'public');
+            $validated['image'] = $newImage;
         }
 
-        /*
-        |--------------------------------------------------------------------------
-        | Tipe & ukuran banner
-        |--------------------------------------------------------------------------
-        */
-
-        $type = $request->input('type', $banner->type);
-
-        $settings = $this->getBannerSettings($type);
-
-        /*
-        |--------------------------------------------------------------------------
-        | Update banner
-        |--------------------------------------------------------------------------
-        */
-
-        $banner->update([
-            'title' => $request->input('title'),
-
-            'subtitle' => $request->input('subtitle'),
-
-            'description' => $request->input('description'),
-
-            'image' => $image,
-
-            'type' => $type,
-
-            'sort_order' => $request->filled('sort_order')
-                ? (int) $request->input('sort_order')
-                : $banner->sort_order,
-
-            'recommended_size' => $settings['recommended_size'],
-
-            'placement' => $settings['placement'],
-
-            'link' => $request->input('link'),
-
-            'button_text' => $request->input('button_text'),
-
-            'button_link' => $request->input('button_link'),
-
-            'status' => $request->boolean('status'),
-        ]);
+        $banner->update($validated);
 
         return redirect()
             ->route('admin.banners.index')
             ->with('success', 'Banner berhasil diperbarui.');
     }
 
-    /**
-     * Hapus banner.
-     */
-    public function destroy(Banner $banner)
+    public function destroy(Banner $banner): RedirectResponse
     {
-        /*
-        |--------------------------------------------------------------------------
-        | Hapus file gambar
-        |--------------------------------------------------------------------------
-        */
-
-        if (
-            $banner->image &&
-            Storage::disk('public')->exists($banner->image)
-        ) {
+        if ($banner->image && Storage::disk('public')->exists($banner->image)) {
             Storage::disk('public')->delete($banner->image);
         }
-
-        /*
-        |--------------------------------------------------------------------------
-        | Hapus database
-        |--------------------------------------------------------------------------
-        */
 
         $banner->delete();
 
         return redirect()
             ->route('admin.banners.index')
             ->with('success', 'Banner berhasil dihapus.');
+    }
+
+    /**
+     * Mengambil tujuan banner dari menu navbar yang aktif.
+     * Tidak menambahkan halaman yang tidak tersedia di navbar.
+     */
+    private function buildPageOptions(): array
+    {
+        return Banner::pageOptions();
+    }
+
+    private function validateBanner(
+        Request $request,
+        bool $imageRequired
+    ): array {
+        $pageOptions = $this->buildPageOptions();
+
+        return $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'subtitle' => ['nullable', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
+            'image' => [
+                $imageRequired ? 'required' : 'nullable',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:5120',
+            ],
+            'type' => ['required', Rule::in(array_keys(self::TYPES))],
+            'target_page' => [
+                'required',
+                Rule::in(array_keys($pageOptions)),
+            ],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
+            'link' => ['nullable', 'string', 'max:2048'],
+            'button_text' => ['nullable', 'string', 'max:100'],
+            'button_link' => ['nullable', 'string', 'max:2048'],
+            'status' => ['nullable', 'boolean'],
+        ], [
+            'target_page.in' => 'Pilih halaman tujuan yang tersedia pada navbar.',
+            'image.max' => 'Ukuran gambar maksimal 5 MB.',
+        ]);
+    }
+
+    private function applyPageRecommendation(array $validated): array
+    {
+        $settings = Banner::pageSettingsFor($validated['target_page']);
+
+        if ($settings) {
+            $validated['recommended_size'] = $settings['size'];
+            $validated['placement'] = $settings['placement'];
+        }
+
+        return $validated;
     }
 }

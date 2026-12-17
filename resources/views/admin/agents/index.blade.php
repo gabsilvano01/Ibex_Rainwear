@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Agents')
+@section('title', 'Mitra')
 
 @section('content')
 
@@ -320,11 +320,11 @@
         <div>
 
             <h4 class="fw-bold mb-1">
-                Agents
+                Mitra
             </h4>
 
             <p class="text-muted mb-0" style="font-size:13px;">
-                Kelola data dan akun Agen IBEX Rainwear.
+                Kelola data dan akun Mitra IBEX Rainwear.
             </p>
 
         </div>
@@ -337,7 +337,7 @@
 
             <i class="bi bi-plus-lg me-1"></i>
 
-            Tambah Agent
+            Tambah Mitra
 
         </a>
 
@@ -369,7 +369,7 @@
                     <div>
 
                         <div class="stat-title">
-                            Total Agents
+                            Total Mitra
                         </div>
 
                         <div class="stat-number">
@@ -406,7 +406,7 @@
                     <div>
 
                         <div class="stat-title">
-                            Active Agents
+                            Mitra Aktif
                         </div>
 
                         <div class="stat-number">
@@ -440,7 +440,7 @@
                     <div>
 
                         <div class="stat-title">
-                            Inactive Agents
+                            Mitra Nonaktif
                         </div>
 
                         <div class="stat-number">
@@ -515,7 +515,7 @@
                             name="search"
                             value="{{ request('search') }}"
                             class="search-input"
-                            placeholder="Cari nama, email, kode agen, toko..."
+                            placeholder="Cari nama, email, kode mitra, toko..."
                         >
 
                     </div>
@@ -590,7 +590,7 @@
                 <div>
 
                     <h5 class="agent-table-title">
-                        Daftar Agent
+                        Daftar Mitra
                     </h5>
 
                 </div>
@@ -598,7 +598,7 @@
 
                 <div class="agent-count">
 
-                    {{ $agents->total() }} agent
+                    {{ $agents->total() }} mitra
 
                 </div>
 
@@ -624,11 +624,11 @@
                             </th>
 
                             <th>
-                                AGENT
+                                MITRA
                             </th>
 
                             <th>
-                                KODE AGEN
+                                KODE MITRA
                             </th>
 
                             <th>
@@ -644,7 +644,7 @@
                             </th>
 
                             <th>
-                                ACTION
+                                AKSI
                             </th>
 
                         </tr>
@@ -774,7 +774,7 @@
 
                                             <span>●</span>
 
-                                            Active
+                                            Aktif
 
                                         </span>
 
@@ -784,7 +784,7 @@
 
                                             <span>●</span>
 
-                                            Inactive
+                                            Nonaktif
 
                                         </span>
 
@@ -835,7 +835,7 @@
                                             action="{{ route('admin.agents.reset-password', $agent) }}"
                                             method="POST"
                                             class="d-inline"
-                                            onsubmit="return confirm('Reset password Agen ini?');"
+                                            onsubmit="return confirm('Reset password Mitra ini?');"
                                         >
 
                                             @csrf
@@ -862,7 +862,7 @@
                                             action="{{ route('admin.agents.destroy', $agent) }}"
                                             method="POST"
                                             class="d-inline"
-                                            onsubmit="return confirm('Yakin ingin menghapus Agen ini?');"
+                                            onsubmit="return confirm('Yakin ingin menghapus Mitra ini?');"
                                         >
 
                                             @csrf
@@ -927,13 +927,13 @@
 
                 <div class="fw-semibold mb-1">
 
-                    Belum ada Agen
+                    Belum ada Mitra
 
                 </div>
 
                 <div style="font-size:12px;">
 
-                    Belum ada akun Agen yang terdaftar.
+                    Belum ada akun Mitra yang terdaftar.
 
                 </div>
 

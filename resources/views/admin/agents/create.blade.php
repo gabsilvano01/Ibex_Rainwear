@@ -1,6 +1,6 @@
 @extends('admin.layouts.app')
 
-@section('title', 'Tambah Agen')
+@section('title', 'Tambah Mitra')
 
 @section('content')
 
@@ -218,11 +218,11 @@
         <div>
 
             <h4 class="fw-bold mb-1">
-                Tambah Agen
+                Tambah Mitra
             </h4>
 
             <p class="text-muted mb-0" style="font-size:13px;">
-                Buat akun Agen baru dari panel admin.
+                Buat akun Mitra baru dari panel admin.
             </p>
 
         </div>
@@ -273,7 +273,7 @@
 
             <i class="bi bi-info-circle me-1"></i>
 
-            Informasi Akun Agen
+            Informasi Akun Mitra
 
         </div>
 
@@ -281,7 +281,7 @@
 
             Akun yang dibuat dari halaman ini otomatis memiliki
             role <strong>agent</strong>. Setelah berhasil dibuat,
-            Agen dapat login menggunakan email dan password
+            Mitra dapat login menggunakan email dan password
             yang telah ditentukan.
 
         </p>
@@ -318,7 +318,7 @@
                 </h5>
 
                 <p class="agent-card-subtitle">
-                    Data yang digunakan Agen untuk login.
+                    Data yang digunakan Mitra untuk login.
                 </p>
 
             </div>
@@ -329,13 +329,13 @@
                 <div class="row g-3">
 
 
-                    {{-- NAMA --}}
+                    {{-- NAMA MITRA --}}
 
                     <div class="col-md-6">
 
                         <label class="form-label">
 
-                            Nama Agen
+                            Nama Mitra
 
                             <span class="required">*</span>
 
@@ -379,7 +379,7 @@
                             name="email"
                             value="{{ old('email') }}"
                             class="form-control @error('email') is-invalid @enderror"
-                            placeholder="agen@email.com"
+                            placeholder="mitra@email.com"
                             autocomplete="email"
                             required
                         >
@@ -600,11 +600,11 @@
                 </span>
 
                 <h5 class="agent-card-title">
-                    Data Toko Agen
+                    Data Toko Mitra
                 </h5>
 
                 <p class="agent-card-subtitle">
-                    Informasi toko yang dimiliki oleh Agen.
+                    Informasi toko yang dimiliki oleh Mitra.
                 </p>
 
             </div>
@@ -681,7 +681,7 @@
 
 
         {{-- =====================================================
-             03 FASILITAS AGEN
+             03 FASILITAS MITRA
         ====================================================== --}}
 
         <div class="agent-card">
@@ -693,11 +693,11 @@
                 </span>
 
                 <h5 class="agent-card-title">
-                    Fasilitas Agen
+                    Fasilitas Mitra
                 </h5>
 
                 <p class="agent-card-subtitle">
-                    Hak akun Agen dalam sistem IBEX Rainwear.
+                    Hak akun Mitra dalam sistem IBEX Rainwear.
                 </p>
 
             </div>
@@ -716,7 +716,7 @@
 
                                 <i class="bi bi-tag me-1"></i>
 
-                                Harga Agen
+                                Harga Mitra
 
                             </div>
 
@@ -725,8 +725,8 @@
                                 style="font-size:12px; line-height:1.6;"
                             >
 
-                                Agen akan menggunakan
-                                <strong>Harga Agen</strong>
+                                Mitra akan menggunakan
+                                <strong>Harga Mitra</strong>
                                 yang telah diatur pada produk.
 
                             </div>
@@ -744,7 +744,7 @@
 
                                 <i class="bi bi-cart-check me-1"></i>
 
-                                Promo Agen
+                                Promo Mitra
 
                             </div>
 
@@ -753,8 +753,8 @@
                                 style="font-size:12px; line-height:1.6;"
                             >
 
-                                Agen dapat menggunakan promo yang
-                                memang diperuntukkan bagi Agen.
+                                Mitra dapat menggunakan promo yang
+                                memang diperuntukkan bagi Mitra.
 
                             </div>
 
@@ -792,7 +792,7 @@
 
                 <i class="bi bi-person-plus me-1"></i>
 
-                Buat Akun Agen
+                Buat Akun Mitra
 
             </button>
 

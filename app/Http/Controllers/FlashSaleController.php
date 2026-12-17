@@ -3,107 +3,56 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
-use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class FlashSaleController extends Controller
 {
     /**
      * Menampilkan halaman Flash Sale.
+     * Hanya Member Premium yang dapat mengaksesnya.
      */
     public function index(Request $request)
     {
         $user = $request->user();
 
-        /*
-        |--------------------------------------------------------------------------
-        | CEK LOGIN
-        |--------------------------------------------------------------------------
-        */
-
+        // Wajib login
         if (!$user) {
-            return redirect()
-                ->route('login', [
+            return redirect()->guest(
+                route('login', [
                     'redirect' => url()->full(),
-                ]);
+                ])
+            );
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | CEK PREMIUM
-        |--------------------------------------------------------------------------
-        */
-
+        // Flash Sale hanya untuk Premium, bukan Agen.
         if (!$user->isPremium()) {
             return redirect()
                 ->route('premium.upgrade')
                 ->with(
                     'info',
-                    'Flash Sale hanya tersedia untuk Member Premium. Silakan upgrade ke Premium terlebih dahulu.'
+                    'Flash Sale hanya tersedia untuk Member Premium. Silakan upgrade ke Premium untuk menikmati fitur ini.'
                 );
         }
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | WAKTU INDONESIA
-        |--------------------------------------------------------------------------
-        */
-
+        // Waktu Indonesia
         $now = Carbon::now('Asia/Jakarta');
 
-
-        /*
-        |--------------------------------------------------------------------------
-        | AMBIL PRODUK FLASH SALE
-        |--------------------------------------------------------------------------
-        */
-
+        // Ambil produk dengan stok Flash Sale khusus.
+        // Tidak boleh menggunakan products.stock sebagai cadangan.
         $products = Product::query()
-
-            // Produk harus aktif
             ->where('status', true)
-
-            // Flash Sale harus diaktifkan
             ->where('flash_sale_active', true)
-
-            // Harus mempunyai harga Flash Sale
             ->whereNotNull('flash_sale_price')
-
-            // Harus mempunyai waktu mulai
+            ->where('flash_sale_price', '>', 0)
             ->whereNotNull('flash_sale_start')
-
-            // Harus mempunyai waktu berakhir
             ->whereNotNull('flash_sale_end')
-
-            // Flash Sale sudah dimulai
             ->where('flash_sale_start', '<=', $now)
-
-            // Flash Sale belum berakhir
             ->where('flash_sale_end', '>=', $now)
-
-            // Stok produk normal masih tersedia
-            ->where('stock', '>', 0)
-
-            // Stok Flash Sale masih tersedia
-            ->where(function ($query) {
-                $query
-                    ->whereNull('flash_sale_stock')
-                    ->orWhere('flash_sale_stock', '>', 0);
-            })
-
-            // Yang paling dekat berakhir ditampilkan dahulu
+            ->whereNotNull('flash_sale_stock')
+            ->where('flash_sale_stock', '>', 0)
             ->orderBy('flash_sale_end', 'asc')
-
             ->get();
-
-
-        /*
-        |--------------------------------------------------------------------------
-        | KIRIM KE VIEW
-        |--------------------------------------------------------------------------
-        */
 
         return view('flash-sale.index', [
             'products' => $products,

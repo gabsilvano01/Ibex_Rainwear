@@ -1,0 +1,659 @@
+/* ==========================================================
+   IBEX RAINWEAR - REGISTER PAGE
+   Semua style khusus halaman register berada di file ini.
+   ========================================================== */
+.ibex-register {
+    width: 100%;
+    min-height: calc(100vh - 110px);
+    padding: 60px 30px 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f4f4f4;
+    box-sizing: border-box;
+}
+.ibex-register-box {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    min-height: 680px;
+    display: grid;
+    grid-template-columns: 43% 57%;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 18px 55px rgba(0, 0, 0, 0.09);
+}
+/* ==========================================================
+   LEFT SIDE
+   ========================================================== */
+.ibex-register-left {
+    position: relative;
+    min-height: 680px;
+    overflow: hidden;
+    background: #111;
+    color: #fff;
+    isolation: isolate;
+}
+.ibex-register-image {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+    object-fit: cover !important;
+    object-position: center center !important;
+    z-index: 0 !important;
+    transform: none !important;
+    pointer-events: none;
+}
+.ibex-register-left::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.82) 0%,
+        rgba(0, 0, 0, 0.65) 45%,
+        rgba(0, 0, 0, 0.35) 100%
+    );
+}
+.ibex-register-left-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    min-height: 680px;
+    padding: 65px 55px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+}
+.ibex-register-eyebrow {
+    display: inline-block;
+    margin-bottom: 70px;
+    color: #e5232a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+}
+.ibex-register-left h1 {
+    margin: 0 0 25px;
+    color: #fff;
+    font-size: 45px;
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -1px;
+}
+.ibex-register-intro {
+    max-width: 410px;
+    margin: 0 0 45px;
+    color: #aaa;
+    font-size: 14px;
+    line-height: 1.8;
+}
+.ibex-register-benefits {
+    display: flex;
+    flex-direction: column;
+    gap: 27px;
+}
+.ibex-benefit {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    gap: 15px;
+}
+.ibex-benefit-number {
+    color: #e5232a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+.ibex-benefit h3 {
+    margin: 0 0 6px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+.ibex-benefit p {
+    margin: 0;
+    color: #888;
+    font-size: 12px;
+    line-height: 1.6;
+}
+/* ==========================================================
+   RIGHT SIDE
+   ========================================================== */
+.ibex-register-right {
+    min-width: 0;
+    padding: 60px 65px;
+    background: #fff;
+    box-sizing: border-box;
+}
+.ibex-register-form-header {
+    margin-bottom: 30px;
+}
+.ibex-register-form-header span {
+    display: block;
+    margin-bottom: 10px;
+    color: #e5232a;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+}
+.ibex-register-form-header h2 {
+    margin: 0 0 10px;
+    color: #111;
+    font-size: 34px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.5px;
+}
+.ibex-register-form-header p {
+    margin: 0;
+    color: #888;
+    font-size: 13px;
+    line-height: 1.7;
+}
+/* ==========================================================
+   ALERTS
+   ========================================================== */
+.ibex-register-alert {
+    margin: 0 0 22px;
+    padding: 13px 15px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.6;
+}
+.ibex-register-alert.success {
+    color: #176b38;
+    background: #f1faf4;
+    border-color: #bfe5cc;
+}
+.ibex-register-alert.error {
+    color: #a9161e;
+    background: #fff4f4;
+    border-color: #efc3c6;
+}
+.ibex-register-alert strong {
+    display: block;
+    margin-bottom: 4px;
+    font-weight: 700;
+}
+.ibex-register-alert p {
+    margin: 0;
+}
+.ibex-register-alert ul {
+    margin: 7px 0 0;
+    padding-left: 18px;
+}
+.ibex-register-alert li {
+    margin: 2px 0;
+}
+/* ==========================================================
+   FORM
+   ========================================================== */
+.ibex-register-form {
+    width: 100%;
+}
+.ibex-form-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+.ibex-form-group {
+    min-width: 0;
+    margin-bottom: 18px;
+}
+.ibex-form-group label {
+    display: block;
+    margin: 0 0 7px;
+    color: #222;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    line-height: 1.4;
+}
+.ibex-form-group input,
+.ibex-form-group textarea,
+.ibex-form-group select {
+    width: 100%;
+    border: 1px solid #d9d9d9;
+    border-radius: 3px;
+    outline: none;
+    background: #fff;
+    color: #111;
+    font-family: inherit;
+    font-size: 13px;
+    box-sizing: border-box;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.ibex-form-group input,
+.ibex-form-group select {
+    height: 46px;
+    padding: 0 13px;
+}
+.ibex-form-group textarea {
+    min-height: 90px;
+    padding: 12px 13px;
+    resize: vertical;
+    line-height: 1.5;
+}
+.ibex-form-group input::placeholder,
+.ibex-form-group textarea::placeholder {
+    color: #aaa;
+}
+.ibex-form-group input:focus,
+.ibex-form-group textarea:focus,
+.ibex-form-group select:focus {
+    border-color: #111;
+    box-shadow: 0 0 0 1px #111;
+    background: #fff;
+}
+.ibex-form-group input:disabled,
+.ibex-form-group textarea:disabled,
+.ibex-form-group select:disabled {
+    cursor: not-allowed;
+    background: #f5f5f5;
+}
+/* ==========================================================
+   SECTION TITLE
+   ========================================================== */
+.ibex-register-section-title {
+    margin: 27px 0 20px;
+    padding-top: 23px;
+    border-top: 1px solid #ededed;
+    color: #111;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+}
+/* ==========================================================
+   PASSWORD
+   ========================================================== */
+.ibex-password-wrapper {
+    position: relative;
+    width: 100%;
+}
+.ibex-password-wrapper input {
+    width: 100%;
+    padding-right: 52px !important;
+}
+.ibex-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #777;
+    cursor: pointer;
+    z-index: 2;
+    transition: color 0.2s ease, background 0.2s ease;
+}
+.ibex-password-toggle:hover {
+    color: #111;
+    background: #f3f3f3;
+}
+.ibex-password-toggle:focus-visible {
+    outline: 2px solid #e31b23;
+    outline-offset: 2px;
+}
+.ibex-eye-icon {
+    display: block;
+}
+.ibex-eye-icon.eye-closed {
+    display: none;
+}
+.ibex-password-toggle.is-visible .eye-open {
+    display: none;
+}
+.ibex-password-toggle.is-visible .eye-closed {
+    display: block;
+}
+.ibex-password-requirements {
+    margin-top: 9px;
+    padding: 10px 12px;
+    border: 1px solid #e7e7e7;
+    border-radius: 8px;
+    background: #fafafa;
+    color: #777;
+    font-size: 11px;
+    line-height: 1.5;
+}
+.ibex-password-requirements-title {
+    margin: 0 0 5px;
+    color: #333;
+    font-size: 11px;
+    font-weight: 700;
+}
+.ibex-password-rule {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 3px 0;
+    color: #777;
+    transition: color 0.2s ease;
+}
+.ibex-password-rule .rule-icon {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #bbb;
+    border-radius: 50%;
+    color: transparent;
+    font-size: 9px;
+    font-weight: 800;
+    box-sizing: border-box;
+    transition: all 0.2s ease;
+}
+.ibex-password-rule.valid {
+    color: #16803c;
+}
+.ibex-password-rule.valid .rule-icon {
+    border-color: #16803c;
+    background: #16803c;
+    color: #fff;
+}
+.ibex-password-rule.invalid .rule-icon {
+    color: transparent;
+}
+.ibex-password-match {
+    display: none;
+    margin-top: 7px;
+    font-size: 11px;
+    font-weight: 600;
+}
+.ibex-password-match.show {
+    display: block;
+}
+.ibex-password-match.match {
+    color: #16803c;
+}
+.ibex-password-match.no-match {
+    color: #d71920;
+}
+/* ==========================================================
+   PROMO CHECKBOX
+   ========================================================== */
+.ibex-register-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 5px 0 22px;
+    color: #666;
+    font-size: 11px;
+    line-height: 1.6;
+    cursor: pointer;
+}
+.ibex-register-checkbox input {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+    margin: 2px 0 0;
+    accent-color: #111;
+    cursor: pointer;
+}
+.ibex-register-checkbox span {
+    display: block;
+}
+/* ==========================================================
+   SUBMIT
+   ========================================================== */
+.ibex-register-submit {
+    width: 100%;
+    min-height: 50px;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    border: 1px solid #111;
+    border-radius: 3px;
+    background: #111;
+    color: #fff;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+.ibex-register-submit:hover {
+    background: #d8232a;
+    border-color: #d8232a;
+    transform: translateY(-1px);
+}
+.ibex-register-submit .arrow {
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1;
+}
+/* ==========================================================
+   DIVIDER
+   ========================================================== */
+.ibex-register-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0;
+}
+.ibex-register-divider span {
+    flex: 1;
+    height: 1px;
+    background: #e8e8e8;
+}
+.ibex-register-divider small {
+    color: #999;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+/* ==========================================================
+   GOOGLE REGISTER
+   ========================================================== */
+.ibex-google-register-button {
+    width: 100%;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 18px;
+    border: 1px solid #d8d8d8;
+    border-radius: 3px;
+    background: #fff;
+    color: #222;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.ibex-google-register-button:hover {
+    background: #fafafa;
+    border-color: #bbb;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+.ibex-google-register-icon {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.ibex-google-register-icon svg {
+    display: block;
+}
+/* ==========================================================
+   LOGIN LINK
+   ========================================================== */
+.ibex-register-login {
+    margin-top: 20px;
+    text-align: center;
+    color: #888;
+    font-size: 11px;
+    line-height: 1.6;
+}
+.ibex-register-login span {
+    margin-right: 5px;
+}
+.ibex-register-login a {
+    color: #111;
+    font-weight: 700;
+    text-decoration: none;
+    letter-spacing: 0.8px;
+}
+.ibex-register-login a:hover {
+    color: #d8232a;
+}
+/* ==========================================================
+   RESPONSIVE - TABLET
+   ========================================================== */
+@media (max-width: 1050px) {
+    .ibex-register {
+        padding: 45px 20px 70px;
+    }
+    .ibex-register-box {
+        grid-template-columns: 42% 58%;
+    }
+    .ibex-register-left-content {
+        padding: 50px 38px;
+    }
+    .ibex-register-left h1 {
+        font-size: 38px;
+    }
+    .ibex-register-eyebrow {
+        margin-bottom: 50px;
+    }
+    .ibex-register-right {
+        padding: 50px 40px;
+    }
+}
+/* ==========================================================
+   RESPONSIVE - MOBILE
+   ========================================================== */
+@media (max-width: 800px) {
+    .ibex-register {
+        min-height: auto;
+        padding: 30px 15px 50px;
+    }
+    .ibex-register-box {
+        grid-template-columns: 1fr;
+        max-width: 650px;
+    }
+    .ibex-register-left {
+        min-height: 430px;
+    }
+    .ibex-register-left-content {
+        min-height: 430px;
+        padding: 45px 35px;
+    }
+    .ibex-register-eyebrow {
+        margin-bottom: 35px;
+    }
+    .ibex-register-left h1 {
+        font-size: 36px;
+    }
+    .ibex-register-intro {
+        margin-bottom: 30px;
+    }
+    .ibex-register-benefits {
+        gap: 18px;
+    }
+    .ibex-register-right {
+        padding: 40px 30px 45px;
+    }
+}
+@media (max-width: 600px) {
+    .ibex-register {
+        padding: 20px 10px 35px;
+    }
+    .ibex-register-box {
+        min-height: 0;
+    }
+    .ibex-register-left {
+        min-height: 390px;
+    }
+    .ibex-register-left-content {
+        min-height: 390px;
+        padding: 35px 25px;
+    }
+    .ibex-register-left h1 {
+        font-size: 31px;
+    }
+    .ibex-register-intro {
+        font-size: 13px;
+    }
+    .ibex-register-right {
+        padding: 35px 22px 40px;
+    }
+    .ibex-register-form-header h2 {
+        font-size: 29px;
+    }
+    .ibex-form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+    .ibex-form-group {
+        margin-bottom: 16px;
+    }
+    .ibex-register-section-title {
+        margin-top: 20px;
+        padding-top: 20px;
+    }
+    .ibex-password-requirements {
+        font-size: 10px;
+    }
+}
+@media (max-width: 380px) {
+    .ibex-register-left-content {
+        padding: 30px 20px;
+    }
+    .ibex-register-right {
+        padding: 30px 18px 35px;
+    }
+    .ibex-register-left h1 {
+        font-size: 28px;
+    }
+    .ibex-register-form-header h2 {
+        font-size: 26px;
+    }
+}
+
+/* ==========================================================
+   DROPDOWN WILAYAH REGISTER
+   ========================================================== */
+.ibex-region-status {
+    margin: -8px 0 18px;
+    color: #888;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.ibex-form-group select {
+    cursor: pointer;
+}
+
+.ibex-form-group select:disabled {
+    cursor: not-allowed;
+    color: #888;
+    background-color: #f5f5f5;
+}

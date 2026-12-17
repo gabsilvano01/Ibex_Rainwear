@@ -1,0 +1,130 @@
+/* resources/css/category.css */
+:root {
+    --ibex-red: #e60012;
+    --ibex-black: #111111;
+    --ibex-gray: #6f6f6f;
+    --ibex-border: #e8e8e8;
+    --ibex-soft: #f7f7f7;
+}
+* { box-sizing: border-box; }
+.ibex-category-body { margin: 0; color: var(--ibex-black); background: #fff; font-family: Montserrat, Arial, sans-serif; }
+.ibex-shell { width: min(1420px, calc(100% - 64px)); margin-inline: auto; }
+.ibex-promo-bar { min-height: 38px; background: var(--ibex-black); color: #fff; font-size: 12px; }
+.ibex-promo-inner { min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.ibex-site-header { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid #ededed; }
+.ibex-nav { min-height: 78px; display: flex; align-items: center; gap: 22px; }
+.ibex-logo { flex: 0 0 70px; display: flex; flex-direction: column; align-items: center; color: var(--ibex-red); text-decoration: none; font-size: 11px; font-weight: 800; }
+.ibex-logo-mark { font-size: 28px; line-height: 1; }
+.ibex-main-nav { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 1.6vw, 28px); flex: 1; }
+.ibex-main-nav a { color: #191919; text-decoration: none; font-size: 12px; white-space: nowrap; font-weight: 500; }
+.ibex-main-nav a.is-active { color: var(--ibex-red); font-weight: 800; }
+.ibex-main-nav .ibex-nav-pill { border: 1px solid var(--ibex-red); color: var(--ibex-red); border-radius: 30px; padding: 12px 18px; font-weight: 700; }
+.ibex-search { height: 42px; min-width: 160px; max-width: 230px; flex: 0 1 220px; display: flex; align-items: center; gap: 8px; border-radius: 30px; padding: 0 14px; background: #f5f5f5; color: #777; }
+.ibex-search span { font-size: 23px; line-height: 1; }
+.ibex-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 12px; }
+.ibex-nav-icon { color: #111; text-decoration: none; font-size: 28px; line-height: 1; }
+.ibex-account { display: inline-flex; align-items: center; gap: 8px; max-width: 190px; padding: 12px 14px; border: 1px solid #bbb; border-radius: 10px; color: #222; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+.ibex-category-main { padding-bottom: 70px; }
+.ibex-breadcrumb { display: flex; align-items: center; gap: 14px; padding: 22px 10px 20px; color: #777; font-size: 13px; }
+.ibex-breadcrumb a { color: #666; text-decoration: none; }
+.ibex-breadcrumb a:hover { color: var(--ibex-red); }
+.ibex-category-hero { position: relative; display: flex; align-items: center; min-height: 205px; overflow: hidden; border-radius: 14px; background: linear-gradient(110deg, #fff 0%, #fafafa 60%, #f0f0f0 100%); }
+.ibex-category-hero-copy { position: relative; z-index: 2; width: 62%; padding: 38px 36px; }
+.ibex-eyebrow { color: var(--ibex-red); font-size: 12px; font-weight: 800; }
+.ibex-category-hero h1 { margin: 9px 0 7px; font-size: clamp(28px, 3vw, 42px); line-height: 1.1; letter-spacing: -.8px; }
+.ibex-category-hero p { max-width: 650px; margin: 0; color: #555; font-size: 15px; line-height: 1.6; }
+.ibex-category-hero-art { position: absolute; inset: 0 0 0 auto; width: 45%; overflow: hidden; display: flex; align-items: end; justify-content: center; }
+.ibex-category-hero-art img { position: relative; z-index: 1; max-width: 85%; max-height: 100%; object-fit: contain; object-position: bottom center; }
+.ibex-hero-shape { position: absolute; top: -30%; height: 160%; width: 18%; border-left: 2px solid rgba(255,255,255,.9); transform: skewX(-35deg); }
+.ibex-hero-shape-one { right: 30%; }
+.ibex-hero-shape-two { right: 12%; }
+.ibex-hero-monogram { color: rgba(230,0,18,.08); font-size: 80px; font-weight: 900; }
+.ibex-products-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 22px 0 14px; }
+.ibex-products-toolbar p { margin: 0; font-size: 14px; }
+.ibex-toolbar-controls { display: flex; align-items: center; gap: 8px; }
+.ibex-view-toggle { width: 40px; height: 40px; border: 1px solid #e5e5e5; border-radius: 9px; background: #fff; color: #333; font-size: 21px; cursor: pointer; }
+.ibex-view-toggle.is-selected { border-color: var(--ibex-red); background: var(--ibex-red); color: #fff; }
+.ibex-view-toggle:disabled { opacity: .8; cursor: default; }
+.ibex-toolbar-controls select { min-width: 185px; height: 40px; border: 1px solid #e5e5e5; border-radius: 9px; padding: 0 12px; background: #fff; color: #222; font: inherit; font-size: 12px; }
+.ibex-category-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.ibex-category-card { min-width: 0; overflow: hidden; border-radius: 12px; background: #fff; border: 1px solid #f0f0f0; transition: box-shadow .2s ease, transform .2s ease; }
+.ibex-category-card:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,0,0,.07); }
+.ibex-category-card-image { position: relative; aspect-ratio: 4 / 4.4; overflow: hidden; background: #fafafa; }
+.ibex-card-image-link { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.ibex-card-image-link img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; transition: transform .3s ease; }
+.ibex-category-card:hover .ibex-card-image-link img { transform: scale(1.025); }
+.ibex-image-placeholder { display: grid; place-items: center; width: 100%; height: 100%; color: #bbb; font-size: 12px; font-weight: 700; }
+.ibex-card-badge { position: absolute; top: 14px; left: 14px; padding: 8px 12px; border-radius: 7px; background: var(--ibex-red); color: #fff; font-size: 11px; font-weight: 800; }
+.ibex-card-wishlist-form { margin: 0; }
+.ibex-card-wishlist { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(255,255,255,.96); box-shadow: 0 2px 12px rgba(0,0,0,.1); color: #111; font-size: 24px; line-height: 1; text-decoration: none; cursor: pointer; }
+.ibex-card-wishlist:hover { color: var(--ibex-red); }
+.ibex-category-card-content { padding: 15px 16px 16px; }
+.ibex-card-brand { margin-bottom: 6px; color: #888; font-size: 10px; letter-spacing: .6px; }
+.ibex-card-name { display: block; min-height: 40px; color: #111; font-size: 13px; font-weight: 500; line-height: 1.5; text-decoration: none; }
+.ibex-card-name:hover { color: var(--ibex-red); }
+.ibex-card-price { margin-top: 9px; color: #111; font-size: 14px; font-weight: 800; }
+.ibex-card-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; color: #777; font-size: 11px; }
+.ibex-card-actions { display: flex; align-items: stretch; gap: 8px; margin-top: 14px; }
+.ibex-detail-button { display: flex; flex: 1; align-items: center; justify-content: center; min-height: 42px; padding: 0 10px; border: 1px solid #222; border-radius: 5px; background: #fff; color: #111; text-decoration: none; font-size: 12px; font-weight: 700; }
+.ibex-detail-button:hover { background: #111; color: #fff; }
+.ibex-card-actions form { margin: 0; }
+.ibex-cart-button { display: grid; place-items: center; width: 42px; min-height: 42px; border: 1px solid #111; border-radius: 5px; background: #111; color: #fff; font-size: 17px; text-decoration: none; cursor: pointer; }
+.ibex-cart-button:hover { border-color: var(--ibex-red); background: var(--ibex-red); }
+.ibex-cart-button:disabled { opacity: .35; cursor: not-allowed; }
+.ibex-category-empty { margin: 0 0 40px; padding: 65px 20px; border-radius: 12px; background: #fafafa; text-align: center; }
+.ibex-empty-icon { color: #aaa; font-size: 36px; }
+.ibex-category-empty h2 { margin: 12px 0 8px; font-size: 21px; }
+.ibex-category-empty p { color: #777; font-size: 14px; }
+.ibex-category-empty a { display: inline-block; margin-top: 10px; color: var(--ibex-red); text-decoration: none; font-size: 13px; }
+.ibex-pagination { padding: 28px 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@media (max-width: 1200px) {
+    .ibex-shell { width: min(100% - 40px, 1100px); }
+    .ibex-nav { gap: 14px; }
+    .ibex-main-nav { gap: 12px; }
+    .ibex-main-nav a { font-size: 10px; }
+    .ibex-main-nav .ibex-nav-pill { padding: 10px 12px; }
+    .ibex-category-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+    .ibex-promo-inner span:last-child { display: none; }
+    .ibex-nav { flex-wrap: wrap; padding: 12px 0; }
+    .ibex-logo { flex-basis: 52px; }
+    .ibex-main-nav { order: 3; width: 100%; flex: 1 0 100%; justify-content: flex-start; overflow-x: auto; padding: 8px 0 2px; }
+    .ibex-search { margin-left: auto; }
+    .ibex-category-hero-copy { width: 70%; padding: 30px 26px; }
+    .ibex-category-hero-art { width: 38%; opacity: .8; }
+    .ibex-category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+    .ibex-shell { width: calc(100% - 28px); }
+    .ibex-promo-inner { font-size: 10px; }
+    .ibex-nav { gap: 10px; }
+    .ibex-main-nav { gap: 15px; }
+    .ibex-main-nav a { font-size: 10px; }
+    .ibex-main-nav .ibex-nav-pill { padding: 9px 11px; }
+    .ibex-search { order: 2; flex: 1; max-width: none; }
+    .ibex-nav-icon { font-size: 23px; }
+    .ibex-account { max-width: 125px; padding: 10px; }
+    .ibex-breadcrumb { padding: 18px 2px 14px; font-size: 12px; }
+    .ibex-category-hero { min-height: 190px; }
+    .ibex-category-hero-copy { width: 100%; padding: 25px 20px; }
+    .ibex-category-hero h1 { font-size: 27px; max-width: 75%; }
+    .ibex-category-hero p { max-width: 75%; font-size: 12px; }
+    .ibex-eyebrow { font-size: 10px; }
+    .ibex-category-hero-art { width: 42%; opacity: .45; }
+    .ibex-products-toolbar { align-items: flex-start; flex-direction: column; }
+    .ibex-toolbar-controls { width: 100%; }
+    .ibex-toolbar-controls form { margin-left: auto; }
+    .ibex-toolbar-controls select { min-width: 155px; }
+    .ibex-category-grid { gap: 12px; }
+    .ibex-category-card-content { padding: 11px; }
+    .ibex-card-name { font-size: 12px; min-height: 48px; }
+    .ibex-card-price { font-size: 12px; }
+    .ibex-card-meta { gap: 6px; font-size: 9px; }
+    .ibex-card-actions { gap: 5px; }
+    .ibex-detail-button { font-size: 10px; min-height: 36px; }
+    .ibex-cart-button { width: 36px; min-height: 36px; }
+    .ibex-card-wishlist { width: 32px; height: 32px; top: 9px; right: 9px; }
+    .ibex-card-badge { top: 9px; left: 9px; padding: 6px 8px; font-size: 9px; }
+}

@@ -3,283 +3,274 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\Membership;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
     /**
-     * =========================================================
-     * TAMPILKAN HALAMAN LOGIN
-     * =========================================================
-     *
-     * Jika user datang dari tombol Login pada halaman tertentu,
-     * parameter ?redirect=... akan disimpan sebagai intended URL.
+     * Memastikan redirect member hanya menuju halaman website sendiri.
+     */
+    private function isSafeUserRedirect(Request $request, ?string $url): bool
+    {
+        if (!$url || str_contains($url, '\\')) {
+            return false;
+        }
+
+        $parsedUrl = parse_url($url);
+
+        if ($parsedUrl === false) {
+            return false;
+        }
+
+        if (
+            isset($parsedUrl['host']) &&
+            strcasecmp($parsedUrl['host'], $request->getHost()) !== 0
+        ) {
+            return false;
+        }
+
+        if (
+            isset($parsedUrl['scheme']) &&
+            !in_array(strtolower($parsedUrl['scheme']), ['http', 'https'], true)
+        ) {
+            return false;
+        }
+
+        $path = $parsedUrl['path'] ?? '/';
+
+        // Member tidak boleh diarahkan ke area Admin.
+        if (
+            preg_match('#^/admin(?:/|$)#i', $path) ||
+            preg_match('#^/login/admin(?:/|$)#i', $path)
+        ) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Redirect setelah login member.
+     */
+    private function redirectUserAfterLogin(Request $request)
+    {
+        $intendedUrl = $request->session()->get('url.intended');
+
+        $request->session()->forget('url.intended');
+
+        if ($this->isSafeUserRedirect($request, $intendedUrl)) {
+            return redirect()->to($intendedUrl);
+        }
+
+        return redirect()->route('dashboard');
+    }
+
+    /**
+     * Form login member.
      */
     public function showLoginForm(Request $request)
     {
         $redirectUrl = $request->query('redirect');
 
-        if ($redirectUrl) {
-            $parsedUrl = parse_url($redirectUrl);
-
-            /*
-             * Hanya izinkan URL dari website sendiri.
-             * Ini mencegah open redirect ke website luar.
-             */
-            $isValidRedirect =
-                !isset($parsedUrl['host']) ||
-                $parsedUrl['host'] === $request->getHost();
-
-            if ($isValidRedirect) {
-                $request->session()->put(
-                    'url.intended',
-                    $redirectUrl
-                );
-            }
+        if ($this->isSafeUserRedirect($request, $redirectUrl)) {
+            $request->session()->put('url.intended', $redirectUrl);
         }
 
         return view('auth.login');
     }
 
     /**
-     * =========================================================
-     * PROSES LOGIN
-     * =========================================================
-     *
-     * Jenis login:
-     * - member
-     * - premium
-     * - agen
-     *
-     * CATATAN:
-     * Premium TIDAK disimpan sebagai role di users.
-     * Premium ditentukan dari membership aktif di tabel memberships.
+     * Login member, premium, dan agen.
      */
     public function login(Request $request)
     {
         $request->validate([
-            'email' => [
-                'required',
-                'email',
-            ],
-
-            'password' => [
-                'required',
-            ],
-
-            'login_type' => [
-                'required',
-                'in:member,premium,agen',
-            ],
+            'email' => ['required', 'email'],
+            'password' => ['required'],
+            'login_type' => ['required', 'in:member,premium,agen'],
         ]);
 
-        $credentials = [
-            'email' => $request->email,
-            'password' => $request->password,
-        ];
-
-        /*
-         * =====================================================
-         * CEK EMAIL + PASSWORD
-         * =====================================================
-         */
-        if (!Auth::attempt(
-            $credentials,
+        if (!Auth::guard('web')->attempt(
+            [
+                'email' => $request->email,
+                'password' => $request->password,
+            ],
             $request->boolean('remember')
         )) {
             return back()
                 ->withErrors([
-                    'email' =>
-                        'Email atau kata sandi yang kamu masukkan salah.',
+                    'email' => 'Email atau kata sandi yang kamu masukkan salah.',
                 ])
-                ->withInput(
-                    $request->only(
-                        'email',
-                        'login_type'
-                    )
-                );
+                ->withInput($request->only('email', 'login_type'));
         }
 
-        /*
-         * Regenerate session setelah login berhasil.
-         */
-        $request->session()->regenerate();
-
-        $user = Auth::user();
+        $user = Auth::guard('web')->user();
 
         /*
-         * =====================================================
-         * MEMBER
-         * =====================================================
-         *
-         * Semua akun dengan role member tetap dapat login
-         * sebagai Member, termasuk Member yang sudah Premium.
+         * PENTING:
+         * Jangan logout guard admin di sini.
+         * Guard web dan admin harus bisa aktif bersamaan.
          */
+
+        // MEMBER BIASA
         if ($request->login_type === 'member') {
-            if ($user->role !== 'member') {
-                Auth::logout();
+            if (
+                $user->role !== 'customer' ||
+                $user->isPremium() ||
+                $user->isAgen()
+            ) {
+                Auth::guard('web')->logout();
 
                 return back()
                     ->withErrors([
-                        'login_type' =>
-                            'Akun ini bukan akun Member. Silakan pilih jenis login yang sesuai.',
+                        'login_type' => 'Akun ini bukan Member biasa. Silakan pilih jenis akun yang sesuai.',
                     ])
-                    ->withInput(
-                        $request->only(
-                            'email',
-                            'login_type'
-                        )
-                    );
+                    ->withInput($request->only('email', 'login_type'));
             }
-
-            return redirect()
-                ->intended(
-                    route('dashboard.member')
-                )
-                ->with(
-                    'success',
-                    'Selamat datang kembali, ' .
-                    ($user->full_name ?? $user->name) .
-                    '!'
-                );
         }
 
-        /*
-         * =====================================================
-         * PREMIUM
-         * =====================================================
-         *
-         * PREMIUM TIDAK dicek melalui:
-         *
-         *     $user->role === 'premium'
-         *
-         * Karena role database hanya menyimpan:
-         *
-         *     member / agen
-         *
-         * Premium ditentukan dari membership yang:
-         * - milik user tersebut
-         * - status = active
-         * - payment_status = paid
-         * - expired_at masih lebih besar dari waktu sekarang
-         */
-        if ($request->login_type === 'premium') {
-            $premiumMembership = Membership::query()
-                ->where('user_id', $user->id)
-                ->where('status', 'active')
-                ->where('payment_status', 'paid')
-                ->whereNotNull('expired_at')
-                ->where('expired_at', '>', now())
-                ->latest('expired_at')
-                ->first();
-
-            /*
-             * Jika tidak ada membership aktif,
-             * user bukan Premium atau Premium sudah expired.
-             */
-            if (!$premiumMembership) {
-                Auth::logout();
+        // PREMIUM
+        elseif ($request->login_type === 'premium') {
+            if (
+                $user->role !== 'customer' ||
+                !$user->isPremium()
+            ) {
+                Auth::guard('web')->logout();
 
                 return back()
                     ->withErrors([
-                        'login_type' =>
-                            'Akun ini belum memiliki Premium aktif atau masa Premium kamu sudah berakhir.',
+                        'login_type' => 'Akun ini belum memiliki Premium aktif atau masa Premium kamu sudah berakhir.',
                     ])
-                    ->withInput(
-                        $request->only(
-                            'email',
-                            'login_type'
-                        )
-                    );
+                    ->withInput($request->only('email', 'login_type'));
             }
-
-            return redirect()
-                ->intended(
-                    route('dashboard.member')
-                )
-                ->with(
-                    'success',
-                    'Selamat datang kembali, Premium Member ' .
-                    ($user->full_name ?? $user->name) .
-                    '!'
-                );
         }
 
-        /*
-         * =====================================================
-         * AGEN
-         * =====================================================
-         */
-        if ($request->login_type === 'agen') {
-            if ($user->role !== 'agen') {
-                Auth::logout();
+        // AGEN
+        elseif ($request->login_type === 'agen') {
+            if (!in_array($user->role, ['agen', 'agent'], true)) {
+                Auth::guard('web')->logout();
 
                 return back()
                     ->withErrors([
-                        'login_type' =>
-                            'Akun ini bukan akun Agen. Silakan pilih jenis login yang sesuai.',
+                        'login_type' => 'Akun ini bukan akun Agen. Silakan pilih jenis login yang sesuai.',
                     ])
-                    ->withInput(
-                        $request->only(
-                            'email',
-                            'login_type'
-                        )
-                    );
+                    ->withInput($request->only('email', 'login_type'));
             }
-
-            return redirect()
-                ->intended(
-                    route('dashboard.agen')
-                )
-                ->with(
-                    'success',
-                    'Selamat datang kembali, Agen ' .
-                    ($user->full_name ?? $user->name) .
-                    '!'
-                );
         }
 
         /*
-         * =====================================================
-         * FALLBACK
-         * =====================================================
+         * SessionGuard Laravel sudah melakukan regenerasi
+         * session ketika attempt berhasil.
+         * Tidak perlu regenerate kedua kalinya di sini.
          */
-        Auth::logout();
 
-        return back()
-            ->withErrors([
-                'login_type' =>
-                    'Jenis login tidak valid.',
-            ])
-            ->withInput();
+        return $this->redirectUserAfterLogin($request)
+            ->with(
+                'success',
+                'Selamat datang kembali, ' .
+                ($user->full_name ?? $user->name) .
+                '!'
+            );
     }
 
     /**
-     * =========================================================
-     * LOGOUT
-     * =========================================================
+     * Halaman login Admin.
+     */
+    public function showAdminLoginForm()
+    {
+        if (Auth::guard('admin')->check()) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return view('auth.admin-login');
+    }
+
+    /**
+     * Login Admin dan Super Admin.
+     */
+    public function adminLogin(Request $request)
+    {
+        $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required'],
+        ]);
+
+        if (!Auth::guard('admin')->attempt(
+            [
+                'email' => $request->email,
+                'password' => $request->password,
+            ],
+            $request->boolean('remember')
+        )) {
+            return back()
+                ->withErrors([
+                    'email' => 'Email atau kata sandi admin salah.',
+                ])
+                ->withInput($request->only('email'));
+        }
+
+        $user = Auth::guard('admin')->user();
+
+        // Hanya Admin dan Super Admin yang diperbolehkan.
+        if (!in_array($user->role, ['admin', 'super_admin'], true)) {
+            Auth::guard('admin')->logout();
+
+            return back()
+                ->withErrors([
+                    'email' => 'Akun ini tidak memiliki akses ke halaman Admin.',
+                ])
+                ->withInput($request->only('email'));
+        }
+
+        /*
+         * Jangan logout guard web.
+         * Member tetap boleh aktif bersamaan dengan Admin.
+         */
+
+        return redirect()
+            ->route('admin.dashboard')
+            ->with(
+                'success',
+                'Selamat datang, ' .
+                ($user->full_name ?? $user->name) .
+                '!'
+            );
+    }
+
+    /**
+     * Logout member saja.
      */
     public function logout(Request $request)
     {
-        Auth::logout();
+        Auth::guard('web')->logout();
 
         /*
-         * Hapus session lama.
+         * Jangan invalidate seluruh session.
+         * Guard admin mungkin masih aktif di browser ini.
          */
-        $request->session()->invalidate();
 
-        /*
-         * Buat CSRF token baru.
-         */
-        $request->session()->regenerateToken();
+        $request->session()->forget('url.intended');
 
         return redirect()
             ->route('home')
-            ->with(
-                'success',
-                'Kamu berhasil keluar dari akun.'
-            );
+            ->with('success', 'Kamu berhasil keluar dari akun.');
+    }
+
+    /**
+     * Logout Admin saja.
+     */
+    public function adminLogout(Request $request)
+    {
+        Auth::guard('admin')->logout();
+
+        /*
+         * Jangan invalidate seluruh session.
+         * Guard web mungkin masih aktif di browser ini.
+         */
+
+        return redirect()
+            ->route('admin.login')
+            ->with('success', 'Kamu berhasil keluar dari Admin.');
     }
 }

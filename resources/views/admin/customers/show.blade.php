@@ -964,57 +964,73 @@
 
         $membership = $customer->activeMembership;
 
-        /*
-        |--------------------------------------------------------------------------
-        | MEMBERSHIP TYPE
-        |--------------------------------------------------------------------------
-        */
+        
+    /*
+    |--------------------------------------------------------------------------
+    | MEMBERSHIP TYPE
+    |--------------------------------------------------------------------------
+    */
 
-        $membershipType = 'member';
+    $membershipType = 'member';
 
-        if ($membership) {
+    if ($membership) {
+        $rawPlan = strtolower(trim((string) $membership->plan));
 
-            $membershipType = $membership->plan;
-
-        } elseif ($member) {
-
-            $membershipType = $member->membership_type ?? 'member';
-
-        }
-
-        /*
-        |--------------------------------------------------------------------------
-        | LEGACY AGENT
-        |--------------------------------------------------------------------------
-        */
-
-        if ($customer->role === 'agent') {
+        if (str_contains($rawPlan, 'premium')) {
+            $membershipType = 'premium';
+        } elseif (str_contains($rawPlan, 'agent')) {
             $membershipType = 'agent';
+        } else {
+            $membershipType = $rawPlan ?: 'member';
         }
+    } elseif ($member) {
+        $rawMemberType = strtolower(trim(
+            (string) ($member->membership_type ?? 'member')
+        ));
 
-        /*
-        |--------------------------------------------------------------------------
-        | TYPE LABEL
-        |--------------------------------------------------------------------------
-        */
+        if (str_contains($rawMemberType, 'premium')) {
+            $membershipType = 'premium';
+        } elseif (str_contains($rawMemberType, 'agent')) {
+            $membershipType = 'agent';
+        } else {
+            $membershipType = 'member';
+        }
+    }
 
-        $typeLabel = match ($membershipType) {
-            'premium' => 'Premium',
-            'agent' => 'Agen',
-            default => 'Member',
-        };
+    /*
+    |--------------------------------------------------------------------------
+    | LEGACY AGENT
+    |--------------------------------------------------------------------------
+    */
 
-        /*
-        |--------------------------------------------------------------------------
-        | TYPE ICON
-        |--------------------------------------------------------------------------
-        */
+    if ($customer->role === 'agent') {
+        $membershipType = 'agent';
+    }
 
-        $typeIcon = match ($membershipType) {
-            'premium' => 'bi-star-fill',
-            'agent' => 'bi-award-fill',
-            default => 'bi-person-fill',
-        };
+    /*
+    |--------------------------------------------------------------------------
+    | TYPE LABEL
+    |--------------------------------------------------------------------------
+    */
+
+    $typeLabel = match ($membershipType) {
+        'premium' => 'Premium',
+        'agent' => 'Agen',
+        default => 'Member',
+    };
+
+    /*
+    |--------------------------------------------------------------------------
+    | TYPE ICON
+    |--------------------------------------------------------------------------
+    */
+
+    $typeIcon = match ($membershipType) {
+        'premium' => 'bi-star-fill',
+        'agent' => 'bi-award-fill',
+        default => 'bi-person-fill',
+    };
+
 
         /*
         |--------------------------------------------------------------------------
